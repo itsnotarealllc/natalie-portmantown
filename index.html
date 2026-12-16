@@ -354,7 +354,7 @@ function renderList(v){
     ${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
   }
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
-  $('sub').textContent = q ? `For “${query.trim()}”` : 'Tap a name on the map, or pick one here. Places with a vote going come first.';
+  $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>`<li><button data-go="${esc(p.id)}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button></li>`).join('')
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
 }
