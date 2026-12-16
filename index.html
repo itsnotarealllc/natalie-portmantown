@@ -568,7 +568,9 @@ document.addEventListener('click',e=>{
   else if (t.dataset.celeb!=null){ const i=$(t.dataset.for); if(i){ i.value=celebSugg[+t.dataset.celeb]||i.value; draft[i.id]=i.value; } t.closest('ul').innerHTML=''; }
   else if (t.id==='signOut') Store.signOut();
   else if (t.id==='adminSend'){ const em=$('adminEmail')?.value.trim(); if(!em) return; $('adminMsg').textContent='Sending…';
-    Store.sendSignInLink(em).then(()=>$('adminMsg').textContent='Check your email and open the link on this same phone or computer, in this browser.').catch(()=>$('adminMsg').textContent='That didn’t work. Is this the admin email?'); }
+    Store.sendSignInLink(em).then(()=>$('adminMsg').textContent='Check your email and open the link on this same phone or computer, in this browser.').catch(err=>{ const m=String(err?.message||err?.code||'');
+      $('adminMsg').textContent = /rate|seconds|too many/i.test(m) ? 'Too many sign-in emails just now. Use the newest link already in your inbox, or try again in an hour.'
+        : /not allowed|signups|not found|invalid/i.test(m) ? 'That email isn’t an admin.' : 'That didn’t work: '+m; }); }
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();
