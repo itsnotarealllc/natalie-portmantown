@@ -371,10 +371,11 @@ function renderList(v){
     return {p,c,rank};
   }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
   if (!$('plist')){
-    v.innerHTML = `<div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
+    <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>
-    ${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
+
   }
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
   $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
@@ -567,7 +568,7 @@ document.addEventListener('click',e=>{
   else if (t.dataset.celeb!=null){ const i=$(t.dataset.for); if(i){ i.value=celebSugg[+t.dataset.celeb]||i.value; draft[i.id]=i.value; } t.closest('ul').innerHTML=''; }
   else if (t.id==='signOut') Store.signOut();
   else if (t.id==='adminSend'){ const em=$('adminEmail')?.value.trim(); if(!em) return; $('adminMsg').textContent='Sending…';
-    Store.sendSignInLink(em).then(()=>$('adminMsg').textContent='Check your email for the sign-in link.').catch(()=>$('adminMsg').textContent='That didn’t work. Is this the admin email?'); }
+    Store.sendSignInLink(em).then(()=>$('adminMsg').textContent='Check your email and open the link on this same phone or computer, in this browser.').catch(()=>$('adminMsg').textContent='That didn’t work. Is this the admin email?'); }
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -667,6 +668,7 @@ function refresh(){
   else if (!selected && !composing) renderList($('view'));
 }
 
+addEventListener('hashchange',()=>{ $('plist')?.remove(); if(location.hash==='#admin') setSheet('full'); render(); });
 $('search').addEventListener('input',e=>{ query=e.target.value; if(selected||composing){ selected=null; stopAdding(true); } if(sheetState!=='full') setSheet('full'); renderList($('view')); $('plist')||render(); });
 $('search').addEventListener('focus',()=>{ if(!selected&&!composing&&query) setSheet('full'); });
 $('search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=document.querySelector('#plist button'); if(b){ b.click(); } } });
@@ -674,6 +676,7 @@ $('search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=documen
 (async()=>{
   const timer = setTimeout(()=>{ if(!ready) $('view').innerHTML='<p class="status">Can’t reach the names yet. They’ll appear when the connection comes back.</p>'; },10000);
   me = await Store.init();
+  if (location.hash==='#admin' && !me.isAdmin) setSheet('full');
   if (!me.ok){ clearTimeout(timer); failed=true; render(); return; }
   Store.onNames((list,final)=>{
     names = list.filter(n=>n.text&&n.placeId&&isFinite(n.lat)&&isFinite(n.lng)).map(n=>({...n,text:String(n.text),celeb:String(n.celeb||''),place:String(n.place||'')}));
