@@ -270,8 +270,11 @@ function drawMarkers(){
       m.setLatLng([p.lat,p.lng]);
       if (m._html!==html){ const el=m.getElement(); if(el) el.innerHTML=html; }
     }
-    m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._tier = p.tier; m._new = p.newOnly;
-    m._pri = (p.id===selected?1e9:0) + (5-p.tier)*1e5 + p.total*100 + p.cands.length;
+    m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._new = p.newOnly;
+    // a place with a vote going (2+ names) shows its label one zoom tier earlier and wins over single-name neighbours
+    const rivals = p.cands.filter(okd).length;
+    m._tier = rivals>1 ? Math.max(2, p.tier-1) : p.tier;
+    m._pri = (p.id===selected?1e9:0) + (5-m._tier)*1e5 + (rivals>1?rivals*1e5:0) + p.total*100 + p.cands.length;
   }
   for (const [id,m] of markers) if (!seen.has(id)){ map.removeLayer(m); markers.delete(id); }
   declutter();
@@ -494,7 +497,7 @@ async function wikiLookup(celeb){ // -> {celeb, wiki, img} or null when there is
     const r = await fetch(`${WP}/api/rest_v1/page/summary/${encodeURIComponent(k.replace(/ /g,'_'))}?redirect=true`);
     if (r.ok){ const d=await r.json();
       if (d.type==='standard' && d.titles?.canonical){
-        const img = (d.thumbnail?.source||'').replace(/\?.*$/,'').replace(/\/\d+px-/,'/320px-');
+        const img = (d.thumbnail?.source||'').replace(/\?.*$/,'').replace(/\/\d+px-/,'/330px-');
         out = {celeb:d.titles.normalized||d.title||k, wiki:`${WP}/wiki/${d.titles.canonical}`, img:okImg(img)?img:''};
       }
     }
