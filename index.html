@@ -137,7 +137,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VIEWS = {world:[[-50,-170],[72,175]], usa:[[24,-125],[50,-66]], nyc:[[40.56,-74.1],[40.8,-73.8]], europe:[[35,-12],[62,32]]};
 const MINZOOM = {1:2, 2:4, 3:5.5, 4:9.5};   // tier -> zoom at which its label appears
-const NEWZOOM = 11;   // names not yet approved by the owner only show when zoomed in this far
+const NEWZOOM = 11;   // the most anyone must zoom in to see a name the admin hasn't approved yet
+const NEWSTEPS = 3;   // unapproved names show this many zoom levels later than approved ones (a province sooner than a street)
 const okd = n => n.approved !== false;   // names from before approvals existed count as approved
 const okImg = s => typeof s==='string' && (/^img\/[a-z0-9-]+\.jpg$/.test(s) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s\"'<>?]+$/.test(s));
 const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
@@ -266,6 +267,7 @@ function buildPlaces(){
     p.total = p.cands.reduce((s,c)=>s+c.votes,0); p.lead = p.cands[0];
     p.okLead = p.cands.find(okd) || null;   // best approved name, shown when zoomed out
     p.newOnly = !p.okLead;
+    if (p.newOnly) p.tier = Math.min(...p.cands.map(c=>[1,2,3,4].includes(c.tier)?c.tier:3));   // no approved name yet: use the new names' own size
   }
   return by;
 }
@@ -278,7 +280,7 @@ function drawMarkers(){
   for (const p of P.values()){
     seen.add(p.id);
     const multi = p.cands.length>1;
-    const show = map.getZoom()>=NEWZOOM || p.id===selected ? p.lead : (p.okLead||p.lead);
+    const show = map.getZoom()>=Math.min(NEWZOOM, MINZOOM[p.tier]+NEWSTEPS) || p.id===selected ? p.lead : (p.okLead||p.lead);
     const html = `<div class="lb" title="${esc(p.place)}">${photo(show,'pic')}<span class="t">${fancy(show)}</span>${multi?`<i>${p.cands.length}</i>`:''}</div>`;
     let m = markers.get(p.id);
     if (!m){
@@ -289,7 +291,7 @@ function drawMarkers(){
       m.setLatLng([p.lat,p.lng]);
       if (m._html!==html){ const el=m.getElement(); if(el) el.innerHTML=html; }
     }
-    m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._new = p.newOnly;
+    m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._new = p.newOnly; m._mine = p.cands.some(c=>c.by && c.by===me.uid);
     // a place with a vote going (2+ names) shows its label one zoom tier earlier and wins over single-name neighbours
     const rivals = p.cands.filter(okd).length;
     m._tier = rivals>1 ? Math.max(2, p.tier-1) : p.tier;
@@ -304,7 +306,7 @@ function declutter(){
   for (const [id,m] of [...markers.entries()].sort((a,b)=>b[1]._pri-a[1]._pri)){
     const el = m.getElement(); if(!el) continue;
     const isSel = id===selected;
-    if (z < (m._new?NEWZOOM:MINZOOM[m._tier]) && !isSel){ el.classList.add('off'); hidden++; continue; }
+    if (z < (m._new && !m._mine ? Math.min(NEWZOOM, MINZOOM[m._tier]+NEWSTEPS) : MINZOOM[m._tier]) && !isSel){ el.classList.add('off'); hidden++; continue; }
     el.classList.remove('off');
     const pt = map.latLngToContainerPoint(m.getLatLng());
     // try the name to the right of the photo, then to the left; if both collide, show just a small photo dot
@@ -335,7 +337,7 @@ function render(){
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
-        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, shows only up close</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, others see it when zoomed in closer until it’s approved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
         ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
       </li>`).join('')}</ol>
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
@@ -585,7 +587,7 @@ document.addEventListener('submit',async e=>{
     const w = await wikiLookup(celeb);
     if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
     say('Adding…');
-    try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say(me.isAdmin?'Added.':'Added! Until it’s approved it shows only when zoomed in close.'); }
+    try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say(me.isAdmin?'Added.':'Added! You’ll always see it. Others see it when zoomed in closer, until it’s approved.'); }
     catch(err){ say(fail(err)); }
   }
   if (f.id==='editName'){
