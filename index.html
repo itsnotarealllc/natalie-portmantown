@@ -338,7 +338,7 @@ function render(){
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
-        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, others see it when zoomed in closer until it’s approved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
         ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
       </li>`).join('')}</ol>
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
@@ -588,7 +588,7 @@ document.addEventListener('submit',async e=>{
     const w = await wikiLookup(celeb);
     if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
     say('Adding…');
-    try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say(me.isAdmin?'Added.':'Added! You’ll always see it. Others see it when zoomed in closer, until it’s approved.'); }
+    try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say('Added!'); }
     catch(err){ say(fail(err)); }
   }
   if (f.id==='editName'){
