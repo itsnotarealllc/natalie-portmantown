@@ -59,6 +59,8 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ph{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--pink);overflow:hidden}
 .cand{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
 .cand.lead{border-color:var(--pink)}
+/* a place with one name: the heading already shows it, so keep only its details line */
+.cand.solo{display:block;border:0;padding:2px 0 0}.cand.solo>.ph,.cand.solo>b{display:none}
 .cand>.ph{grid-row:1/span 2;width:44px}
 .cand b{font-size:17px;line-height:1.2}
 .cand small{grid-column:2;color:var(--mute);font-size:13px}
@@ -304,7 +306,7 @@ function render(){
   v.innerHTML = `
     <div class="hero">${photo(p.lead,'ph')}<div><h2>${fancy(p.lead)}</h2><p class="place">${esc(p.place)}${multi?` · ${p.cands.length} names · ${p.total} ${p.total===1?'vote':'votes'}`:''}</p></div><button class="x" id="back" aria-label="Close">×</button></div>
     <ol>${p.cands.map((c,i)=> editing===c.id ? editForm(c) : `
-      <li class="cand ${i===0&&multi?'lead':''}">
+      <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
         <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, shows only up close</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
