@@ -81,6 +81,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .list b{font-weight:700}.list small{color:var(--mute);font-size:13px;grid-column:2}
 .list .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
 .rep{color:var(--pink);font-weight:700}
+.formhead{margin:4px 0 2px;font-size:16px;font-weight:700;line-height:1.35}.formhead .pin{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#otherPlace{display:block;margin:6px 0 0;text-align:start}
 .sugg:empty{display:none}.sugg{margin-top:-6px;border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:0}.sugg li button{min-height:44px}.sugg li button.lnk{display:block;width:auto;text-align:start;padding:8px 10px;min-height:40px}
 .credits{font-size:12px;color:var(--mute);margin:8px 0 0}
 /* map labels */
@@ -343,12 +344,14 @@ function render(){
       </li>`).join('')}</ol>
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
     <form id="addName">
-      <label>Got ${multi?'a better':'another'} one for ${esc(p.place)}?<input id="newText" placeholder="e.g. Cincinatalie Portman" maxlength="80" required ${ro?'disabled':''}></label>
+      <h3 class="formhead">${multi?'A better':'Another'} name for <span class="pin">📍 ${esc(p.place)}</span></h3>
+      <label>Portmantown<input id="newText" placeholder="${esc(p.place.split(/[ ,(]/)[0])} + a celebrity" maxlength="80" required ${ro?'disabled':''}></label>
       <label>Which celebrity?<input id="newCeleb" placeholder="e.g. Natalie Portman" maxlength="60" required autocomplete="off" ${ro?'disabled':''}></label>
       <ul class="list sugg" id="newCelebSugg"></ul>
       <label>Your name<input id="newCredit" maxlength="40" placeholder="Who gets the credit" ${ro?'disabled':''}></label>
       <button class="primary" ${ro?'disabled':''}>${multi?'Add it to the vote':'Add it and start a vote'}</button>
       <p class="note" id="formMsg" role="status"></p>
+      ${ro?'':'<button type="button" class="lnk" id="otherPlace">Is yours for a different place? Add it there instead</button>'}
     </form>`;
   try{ $('newCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
 }
@@ -582,6 +585,7 @@ document.addEventListener('click',e=>{
   }
   else if (t.id==='back') select(null);
   else if (t.id==='addBtn') (composing||adding) ? stopAdding() : startAdding();
+  else if (t.id==='otherPlace'){ const v=id=>$(id)?.value||''; startAdding({npText:v('newText'),npCeleb:v('newCeleb'),npCredit:v('newCredit')}); }
   else if (t.id==='npCancel') stopAdding();
   else if (t.id==='cancelAdd'){ adding=false; document.body.classList.remove('adding'); setSheet('full'); render(); }
   else if (t.dataset.pick!=null){ const g=sugg[+t.dataset.pick]; if(g) pickPlace(g); }
@@ -602,6 +606,10 @@ document.addEventListener('submit',async e=>{
     if (!p||!text) return;
     if (p.cands.some(c=>c.text.toLowerCase()===text.toLowerCase())){ say('That one is already here.'); return; }
     { const g=guard(text,celeb,credit); if(g){ say(g); return; } }
+    if (!fitsPlace(text,p.place) && f.dataset.sure!==text){
+      f.dataset.sure=text;
+      say(`That doesn’t look like it’s for ${p.place}. Tap the button again to add it here anyway, or use “Add it there instead” below for a different place.`); return;
+    }
     remember(credit); say('Checking Wikipedia…');
     const w = await wikiLookup(celeb);
     if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
@@ -637,11 +645,19 @@ document.addEventListener('submit',async e=>{
   }
 });
 
-function startAdding(){
+// does the portmantown borrow at least 3 letters in a row from the place's name?
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+function fitsPlace(text, place){
+  const a=plain(text), b=plain(place.split(/[,(]/)[0]);
+  if (b.length<3) return true;
+  for (let i=0;i+3<=b.length;i++) if (a.includes(b.slice(i,i+3))) return true;
+  return false;
+}
+function startAdding(carry){
   if (me.canWrite===false){ alert0('Adding needs edit access from the map’s owner.'); return; }
-  selected=null; editing=null; composing=true; pending=null; draft={};
+  selected=null; editing=null; composing=true; pending=null; draft=carry||{};
   $('addBtn').setAttribute('aria-pressed','true'); $('addBtn').textContent='Cancel';
-  drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $('npText')?.focus();
+  drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $(carry?.npText?'npPlace':'npText')?.focus();
   loadGaz();
 }
 function stopAdding(quiet){
