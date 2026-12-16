@@ -94,6 +94,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .lbl.dot .t,.lbl.dot i{display:none}
 .lbl.dot .lb{left:-9px;top:-9px}.lbl.dot .pic{width:14px;height:14px;font-size:0;border-width:2px}
 .lbl.off{display:none}
+.leaflet-container .lb img.pic{width:28px;height:28px}.leaflet-container .lbl.dot .lb img.pic{width:14px;height:14px}   /* beat Leaflet's own "marker images: width:auto" rule, which squeezed tall photos into ovals */
 .lbl.sel .pic{outline:3px solid #ffd400}
 .pin div{width:22px;height:22px;border-radius:50%;background:#ffd400;border:3px solid #121212;transform:translate(-50%,-50%);position:absolute}
 .banner{position:fixed;z-index:1003;left:50%;bottom:calc(var(--sheet) + 80px);transform:translateX(-50%);background:#121212;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;display:none;white-space:nowrap}
