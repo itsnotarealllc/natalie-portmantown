@@ -154,18 +154,36 @@ function pad(){ // map area not hidden by the top bar and the sheet/panel
   return wide() ? {paddingTopLeft:[452,16],paddingBottomRight:[16,16]} : {paddingTopLeft:[8,topH],paddingBottomRight:[8,sheetPx()+8]};
 }
 const map = L.map('map',{worldCopyJump:true,minZoom:2,maxZoom:15,zoomSnap:.5,attributionControl:false,zoomControl:false,doubleClickZoom:false});
-{ // double-tap (phones) or double-click zooms in one step around that spot. Phone browsers don't reliably send dblclick to the map.
-  const el=map.getContainer(); let last=null, lastTouchZoom=0;
-  const zoomAt = pt => map.setZoomAround(pt, Math.min(map.getMaxZoom(), map.getZoom()+1));
+{ // phones: double-tap zooms in one step; double-tap and hold, then drag down/up, zooms in/out (like Google Maps)
+  // phone browsers don't reliably send dblclick to the map, so taps are tracked here
+  const el=map.getContainer(); let last=null, qz=null, lastTouchZoom=0;
   const onMap = t => !t.closest('.leaflet-marker-icon,.leaflet-control');
-  el.addEventListener('touchstart',e=>{ if(e.touches.length>1) last=null; },{passive:true});
+  const ptOf = t => { const r=el.getBoundingClientRect(); return L.point(t.clientX-r.left,t.clientY-r.top); };
+  el.addEventListener('touchstart',e=>{
+    if (e.touches.length!==1 || !onMap(e.target)){ last=null; if(qz){ qz=null; map.dragging.enable(); } return; }
+    const pt=ptOf(e.touches[0]);
+    if (last && Date.now()-last.at<320 && pt.distanceTo(last.pt)<40){
+      qz={pt, y:pt.y, z:map.getZoom(), moved:false}; map.dragging.disable(); e.preventDefault();
+    }
+  },{passive:false});
+  el.addEventListener('touchmove',e=>{
+    if (!qz || e.touches.length!==1) return;
+    e.preventDefault();
+    const dy = ptOf(e.touches[0]).y - qz.y;
+    if (Math.abs(dy)>6) qz.moved=true;
+    if (qz.moved){ const z=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),qz.z+dy/80)); map.setZoomAround(qz.pt,z,{animate:false}); }
+  },{passive:false});
   el.addEventListener('touchend',e=>{
-    if (e.touches.length || e.changedTouches.length!==1 || !onMap(e.target)) { last=null; return; }
-    const t=e.changedTouches[0], r=el.getBoundingClientRect(), pt=L.point(t.clientX-r.left,t.clientY-r.top), now=Date.now();
-    if (last && now-last.at<320 && pt.distanceTo(last.pt)<30){ e.preventDefault(); last=null; lastTouchZoom=now; zoomAt(pt); }
-    else last={at:now,pt};
-  });
-  map.on('dblclick',e=>{ if(Date.now()-lastTouchZoom>600 && !adding) zoomAt(e.containerPoint); });
+    if (qz){
+      e.preventDefault(); map.dragging.enable();
+      if (!qz.moved) map.setZoomAround(qz.pt, Math.min(map.getMaxZoom(), qz.z+1));
+      else map.setZoom(Math.round(map.getZoom()*2)/2, {animate:false});
+      qz=null; last=null; lastTouchZoom=Date.now(); drawMarkers(); return;
+    }
+    if (e.touches.length || e.changedTouches.length!==1 || !onMap(e.target)){ last=null; return; }
+    last={at:Date.now(), pt:ptOf(e.changedTouches[0])};
+  },{passive:false});
+  map.on('dblclick',e=>{ if(Date.now()-lastTouchZoom>600 && !adding) map.setZoomAround(e.containerPoint, Math.min(map.getMaxZoom(), map.getZoom()+1)); });
 }
 L.control.zoom({position:'topright'}).addTo(map);
 map.fitBounds(VIEWS.usa,pad());
