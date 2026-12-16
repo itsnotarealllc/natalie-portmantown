@@ -371,10 +371,10 @@ function renderList(v){
     return {p,c,rank};
   }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
   if (!$('plist')){
-    v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
+    v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
-    <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>
+    <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
   }
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
