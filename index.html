@@ -88,6 +88,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .lb .pic{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;object-fit:cover;background:var(--pink);flex:none;color:#fff;font:700 10px/24px "DM Sans",sans-serif;text-align:center}
 .lb .t{font:700 13.5px/1.1 "DM Sans",sans-serif;color:var(--lab);max-width:46vw;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo)}
 .lb i{font:700 11px/1 "DM Sans",sans-serif;font-style:normal;background:var(--pink);color:#fff;border-radius:999px;padding:3px 6px}
+.lbl.left .lb{left:auto;right:-14px;flex-direction:row-reverse}
 .lbl.dot .t,.lbl.dot i{display:none}
 .lbl.dot .lb{left:-9px;top:-9px}.lbl.dot .pic{width:14px;height:14px;font-size:0;border-width:2px}
 .lbl.off{display:none}
@@ -306,11 +307,15 @@ function declutter(){
     if (z < (m._new?NEWZOOM:MINZOOM[m._tier]) && !isSel){ el.classList.add('off'); hidden++; continue; }
     el.classList.remove('off');
     const pt = map.latLngToContainerPoint(m.getLatLng());
-    const box = {x1:pt.x-15,x2:pt.x-13+m._w,y1:pt.y-15,y2:pt.y+15};
-    const hit = !isSel && placed.some(b=>box.x1<b.x2&&box.x2>b.x1&&box.y1<b.y2&&box.y2>b.y1);
-    el.classList.toggle('dot',hit); el.classList.toggle('sel',isSel);
+    // try the name to the right of the photo, then to the left; if both collide, show just a small photo dot
+    const clash = box => placed.some(b=>box.x1<b.x2&&box.x2>b.x1&&box.y1<b.y2&&box.y2>b.y1);
+    const right = {x1:pt.x-15,x2:pt.x-13+m._w,y1:pt.y-15,y2:pt.y+15}, left = {x1:pt.x+13-m._w,x2:pt.x+15,y1:pt.y-15,y2:pt.y+15};
+    let box = right, side = 'right';
+    if (!isSel && clash(right)){ if (!clash(left)) { box = left; side = 'left'; } else box = null; }
+    const hit = !box;
+    el.classList.toggle('dot',hit); el.classList.toggle('left',side==='left'&&!hit); el.classList.toggle('sel',isSel);
     el.style.zIndex = isSel?3000:hit?0:1000;
-    if (!hit) placed.push(box); else hidden++;
+    if (hit){ hidden++; placed.push({x1:pt.x-9,x2:pt.x+9,y1:pt.y-9,y2:pt.y+9}); } else placed.push(box);
   }
 }
 map.on('zoomend',drawMarkers); map.on('moveend',declutter);
