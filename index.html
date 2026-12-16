@@ -535,15 +535,33 @@ async function wikiLookup(celeb){ // -> {celeb, wiki, img} or null when there is
   wikiCache.set(k.toLowerCase(), out); return out;
 }
 let celebSugg = [], celebTimer = null;
+const humanCache = new Map();   // Wikidata id -> is a real person
+async function onlyPeople(pages){   // keep pages whose Wikidata item is "instance of: human" (Q5)
+  const ids=[...new Set(pages.map(p=>p.qid).filter(q=>q&&!humanCache.has(q)))];
+  if (ids.length){
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),3000);
+    const sparql=`SELECT ?i WHERE { VALUES ?i { ${ids.map(q=>'wd:'+q).join(' ')} } ?i wdt:P31 wd:Q5 }`;
+    try{
+      const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql),{signal:ctl.signal});
+      const yes=new Set((await r.json()).results.bindings.map(b=>b.i.value.split('/').pop()));
+      ids.forEach(q=>humanCache.set(q,yes.has(q)));
+    }catch{   // Wikidata unreachable: fall back to the article's short description
+      return pages.filter(p=>/\b(born|\d{3,4}\s*[–-]\s*\d{3,4})\b/.test(p.desc) && !/\b(film|series|album|band|dynasty|show|game|character|season|war|relations|voyages|sitcom|television|feud)\b/i.test(p.desc));
+    }finally{ clearTimeout(t); }
+  }
+  return pages.filter(p=>humanCache.get(p.qid));
+}
 async function suggestCelebs(input, listId){
   const q=input.value.trim(), ul=$(listId); if(!ul) return;
   if (q.length<2){ ul.innerHTML=''; return; }
   try{
-    const r = await fetch(`${WP}/w/api.php?action=opensearch&format=json&origin=*&namespace=0&limit=5&search=${encodeURIComponent(q)}`);
-    const [,titles] = await r.json();
+    const r = await fetch(`${WP}/w/api.php?action=query&format=json&origin=*&redirects=1&generator=prefixsearch&gpsnamespace=0&gpslimit=20&gpssearch=${encodeURIComponent(q)}&prop=pageprops|description&ppprop=wikibase_item`);
+    const pages = Object.values((await r.json()).query?.pages||{}).sort((a,b)=>a.index-b.index)
+      .map(p=>({title:p.title, desc:p.description||'', qid:p.pageprops?.wikibase_item}));
+    const people = (await onlyPeople(pages)).slice(0,6);
     if (input.value.trim()!==q) return;
-    celebSugg = titles||[];
-    ul.innerHTML = celebSugg.map((t,i)=>`<li><button type="button" data-celeb="${i}" data-for="${input.id}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(t)}</b></button></li>`).join('');
+    celebSugg = people.map(p=>p.title);
+    ul.innerHTML = people.map((p,i)=>`<li><button type="button" data-celeb="${i}" data-for="${input.id}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(p.title)}</b>${p.desc?`<small style="grid-column:1">${esc(p.desc)}</small>`:''}</button></li>`).join('');
   }catch{ ul.innerHTML=''; }
 }
 function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
