@@ -60,7 +60,7 @@ begin
     if new.wiki !~ '^https://en\.wikipedia\.org/wiki/[^/]+$' then
       raise exception 'needs_wikipedia' using errcode = 'P0001';
     end if;
-    if new.img <> '' and new.img !~ '^https://upload\.wikimedia\.org/' and new.img !~ '^img/[a-z0-9-]+\.jpg$' then
+    if new.img <> '' and new.img !~ '^https://(upload|thumb)\.wikimedia\.org/' and new.img !~ '^img/[a-z0-9-]+\.jpg$' then
       raise exception 'bad_image' using errcode = 'P0001';
     end if;
   end if;

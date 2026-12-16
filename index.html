@@ -138,7 +138,7 @@ const VIEWS = {world:[[-50,-170],[72,175]], usa:[[24,-125],[50,-66]], nyc:[[40.5
 const MINZOOM = {1:2, 2:4, 3:5.5, 4:9.5};   // tier -> zoom at which its label appears
 const NEWZOOM = 11;   // names not yet approved by the owner only show when zoomed in this far
 const okd = n => n.approved !== false;   // names from before approvals existed count as approved
-const okImg = s => typeof s==='string' && (/^img\/[a-z0-9-]+\.jpg$/.test(s) || /^https:\/\/upload\.wikimedia\.org\/[^\s\"'<>]+$/.test(s));
+const okImg = s => typeof s==='string' && (/^img\/[a-z0-9-]+\.jpg$/.test(s) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s\"'<>?]+$/.test(s));
 const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
 
 // ---------- layout: bottom sheet on phones, side panel on wide screens ----------
@@ -494,7 +494,7 @@ async function wikiLookup(celeb){ // -> {celeb, wiki, img} or null when there is
     const r = await fetch(`${WP}/api/rest_v1/page/summary/${encodeURIComponent(k.replace(/ /g,'_'))}?redirect=true`);
     if (r.ok){ const d=await r.json();
       if (d.type==='standard' && d.titles?.canonical){
-        const img = (d.thumbnail?.source||'').replace(/\/\d+px-/,'/320px-');
+        const img = (d.thumbnail?.source||'').replace(/\?.*$/,'').replace(/\/\d+px-/,'/320px-');
         out = {celeb:d.titles.normalized||d.title||k, wiki:`${WP}/wiki/${d.titles.canonical}`, img:okImg(img)?img:''};
       }
     }
