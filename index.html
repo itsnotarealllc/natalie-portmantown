@@ -55,13 +55,14 @@ h2{font-size:22px;line-height:1.15;margin:0}
 .status{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft);margin:0}
 ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .hero{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.hero>.ph{width:64px;height:64px}
 .x{background:var(--soft);color:var(--ink);min-width:44px;padding:0;font-size:20px;line-height:1}
-.ph{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--pink);overflow:hidden}
+.ph{width:100%;aspect-ratio:1/1;flex:none;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--pink);overflow:hidden}
 .cand{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
 .cand.lead{border-color:var(--pink)}
 /* a place with one name: the heading already shows it, so keep only its details line */
 .cand.solo{display:block;border:0;padding:2px 0 0}.cand.solo>.ph,.cand.solo>b{display:none}
-.cand>.ph{grid-row:1/span 2;width:44px}
+.cand>.ph{grid-row:1/span 2;width:44px;height:44px}
 .cand b{font-size:17px;line-height:1.2}
 .cand small{grid-column:2;color:var(--mute);font-size:13px}
 .cand small a{color:inherit}
@@ -76,7 +77,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .list li button{width:100%;text-align:left;background:none;color:var(--ink);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;align-items:center;font-weight:400;min-height:52px}
 .list li button:hover{background:var(--soft)}
-.list .ph{grid-row:1/span 2;width:40px;font-size:13px}
+.list .ph{grid-row:1/span 2;width:40px;height:40px;font-size:13px}
 .list b{font-weight:700}.list small{color:var(--mute);font-size:13px;grid-column:2}
 .list .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
 .rep{color:var(--pink);font-weight:700}
@@ -613,7 +614,7 @@ document.addEventListener('submit',async e=>{
     const pid = same ? same.id : (place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
     const at = same ? {lat:same.lat,lng:same.lng,tier:same.tier,place:same.place} : {lat:pending.lat,lng:pending.lng,tier:pending.tier||3,place};
     say('Adding…');
-    try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); stopAdding(true); waitFor=pid; refresh(); }
+    try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); stopAdding(true); waitFor=pid; setSheet('half'); refresh(); focusOn({lat:at.lat,lng:at.lng}, map.getZoom()); }
     catch(err){ say(fail(err)); }
   }
 });
