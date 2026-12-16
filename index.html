@@ -171,10 +171,12 @@ function focusOn(p,z){ // centre a place inside the visible part of the map
     setSheet(near); });
   g.addEventListener('pointercancel',()=>{ y0=null; sh.classList.remove('drag'); setSheet(sheetState); });
 }
-map.createPane('streets'); map.getPane('streets').style.zIndex=250;
+// street map from zoom 7 (Esri's no-label gray canvas); below that, the clean outline map
+map.createPane('streets'); map.getPane('streets').style.zIndex=450; map.getPane('streets').style.pointerEvents='none';
 const dark = () => document.documentElement.dataset.theme!=='light' && (document.documentElement.dataset.theme==='dark' || matchMedia('(prefers-color-scheme: dark)').matches);
-const tileUrl = () => `https://{s}.basemaps.cartocdn.com/${dark()?'dark':'light'}_nolabels/{z}/{x}/{y}{r}.png`;
-const streets = L.tileLayer(tileUrl(),{pane:'streets',minZoom:7,maxZoom:19,subdomains:'abcd',detectRetina:true}).addTo(map);
+const tileUrl = () => `https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark()?'Dark':'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+const STREETZOOM = 7;
+const streets = L.tileLayer(tileUrl(),{pane:'streets',minZoom:STREETZOOM,maxZoom:19,maxNativeZoom:16}).addTo(map);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>streets.setUrl(tileUrl()));
 const canvas = L.canvas({padding:.5});
 const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
@@ -330,7 +332,7 @@ function renderList(v){
   if (!$('plist')){
     v.innerHTML = `<div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
-    <p class="credits">Maps: Natural Earth, US Census, © OpenStreetMap contributors, © CARTO. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>
+    <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>
     ${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
   }
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
