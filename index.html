@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Natalie Portmantown</title>
+<meta name="description" content="A world map where every place is renamed with a celebrity portmanteau, like Brad Pittsburgh or Cincinatalie Portman. Add your own and vote for the best.">
+<meta property="og:title" content="Natalie Portmantown">
+<meta property="og:description" content="Every place on Earth, renamed after a celebrity. Add yours and vote for the best.">
+<meta name="theme-color" content="#ff2f7d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#9fc9f3,#0f3a66);--land:light-dark(#f7f5ef,#232733);--edge:light-dark(#b9b4a6,#8b93a8);--state:light-dark(#d6d1c2,#5b6378);
+--bg:light-dark(#fff,#121626);--ink:light-dark(#121212,#f2f2f5);--mute:light-dark(#5d5d66,#a5a8b8);--line:light-dark(#e6e3da,#2a3044);
+--pink:#ff2f7d;--soft:light-dark(#fff0f5,#2a1824);
+--lab:light-dark(#141414,#f4f4f6);--celeb:light-dark(#5a5a5a,#b9bcc8);--halo:light-dark(#fff,#0d1220);
+--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;background:var(--sea)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+/* top bar: title, search, places */
+.top{position:fixed;z-index:1001;left:0;right:0;top:0;padding:calc(var(--top) + 8px) 12px 0;display:grid;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto}
+.bar{display:flex;align-items:center;gap:8px;background:var(--pink);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 3px 12px #0003}
+h1{font:400 21px/1.05 Shrikhand,cursive;margin:0;color:#fff;white-space:nowrap}
+.bar input{flex:1;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#121212}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 1px 4px #0003}
+/* add button */
+.fab{position:fixed;z-index:1001;right:14px;bottom:calc(var(--sheet) + 14px);background:var(--pink);color:#fff;box-shadow:0 3px 12px #0004;min-height:52px;padding:0 20px;font-size:16px;transition:bottom .25s}
+.fab[aria-pressed=true]{background:#121212}
+body[data-sheet=full] .fab{opacity:0;pointer-events:none}
+/* bottom sheet */
+#sheet{--h:var(--sheet);position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--sheet) + var(--bot));background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0003;display:flex;flex-direction:column;transition:height .25s}
+#sheet.drag{transition:none}
+.grab{flex:none;display:grid;place-items:center;height:28px;cursor:grab;touch-action:none;border-radius:20px 20px 0 0;width:100%;min-height:28px;padding:0;background:none}
+.grab span{width:40px;height:5px;border-radius:3px;background:var(--edge)}
+.scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:var(--bot)}
+#view{padding:0 16px 24px;display:grid;gap:14px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+h2{font-size:22px;line-height:1.15;margin:0}
+.ce{color:inherit}
+.place{color:var(--mute);font-size:14px;margin:2px 0 0}
+.note{font-size:14px;color:var(--mute);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft);margin:0}
+ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hero{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.x{background:var(--soft);color:var(--ink);min-width:44px;padding:0;font-size:20px;line-height:1}
+.ph{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--pink);overflow:hidden}
+.cand{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
+.cand.lead{border-color:var(--pink)}
+.cand>.ph{grid-row:1/span 2;width:44px}
+.cand b{font-size:17px;line-height:1.2}
+.cand small{grid-column:2;color:var(--mute);font-size:13px}
+.cand small a{color:inherit}
+.vote{grid-row:1/span 2;grid-column:3}
+.vote button{background:var(--soft);color:var(--ink);padding:0 14px;min-width:84px}
+.vote button[aria-pressed=true]{background:var(--pink);color:#fff}
+.lnk{background:none;color:var(--mute);min-height:32px;padding:0 4px;font-size:13px;font-weight:600;text-decoration:underline}
+.cand form{grid-column:1/-1;border:0;padding-top:6px}
+.primary{background:var(--pink);color:#fff}
+.ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
+form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list li button{width:100%;text-align:left;background:none;color:var(--ink);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;align-items:center;font-weight:400;min-height:52px}
+.list li button:hover{background:var(--soft)}
+.list .ph{grid-row:1/span 2;width:40px;font-size:13px}
+.list b{font-weight:700}.list small{color:var(--mute);font-size:13px;grid-column:2}
+.list .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
+.rep{color:var(--pink);font-weight:700}
+.sugg:empty{display:none}.sugg{margin-top:-6px;border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:0}.sugg li button{min-height:44px}.sugg li button.lnk{display:block;width:auto;text-align:start;padding:8px 10px;min-height:40px}
+.credits{font-size:12px;color:var(--mute);margin:8px 0 0}
+/* map labels */
+.lbl{background:none;border:0}
+.lb{position:absolute;left:-14px;top:-14px;display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;padding:2px}
+.lb .pic{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;object-fit:cover;background:var(--pink);flex:none;color:#fff;font:700 10px/24px "DM Sans",sans-serif;text-align:center}
+.lb .t{font:700 13.5px/1.1 "DM Sans",sans-serif;color:var(--lab);max-width:46vw;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo)}
+.lb i{font:700 11px/1 "DM Sans",sans-serif;font-style:normal;background:var(--pink);color:#fff;border-radius:999px;padding:3px 6px}
+.lbl.dot .t,.lbl.dot i{display:none}
+.lbl.dot .lb{left:-9px;top:-9px}.lbl.dot .pic{width:14px;height:14px;font-size:0;border-width:2px}
+.lbl.off{display:none}
+.lbl.sel .pic{outline:3px solid #ffd400}
+.pin div{width:22px;height:22px;border-radius:50%;background:#ffd400;border:3px solid #121212;transform:translate(-50%,-50%);position:absolute}
+.banner{position:fixed;z-index:1003;left:50%;bottom:calc(var(--sheet) + 80px);transform:translateX(-50%);background:#121212;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;display:none;white-space:nowrap}
+body.adding .banner{display:block}body.adding #map{cursor:crosshair}
+.leaflet-container{font:inherit;background:var(--sea)}
+.leaflet-top{top:calc(var(--top) + 110px)}
+@media(pointer:coarse){.leaflet-control-zoom{display:none}}
+@media(max-width:430px){h1{font-size:17px}.bar input{min-width:150px}}
+/* wide screens: the sheet becomes a side panel */
+@media(min-width:900px){
+  body[data-sheet=full] .fab{opacity:1;pointer-events:auto}
+  .top{right:auto;width:420px;padding:16px 0 0 16px}
+  h1{font-size:24px}
+  #sheet{left:16px;right:auto;width:420px;top:150px;bottom:16px;height:auto;border-radius:20px}
+  .grab{display:none}
+  .scroll{padding-top:16px}
+  .fab{bottom:24px;right:24px}
+  .banner{bottom:auto;top:24px;left:calc(50% + 220px)}
+  .leaflet-top{top:0}.leaflet-left{left:auto;right:10px}.leaflet-top.leaflet-left{right:10px;left:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of portmanteau place names"></div>
+<div class="top">
+  <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search a celebrity or place" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
+  <div class="chips"><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
+</div>
+<button id="addBtn" class="fab" aria-pressed="false">+ Add a portmantown</button>
+<div class="banner">Tap the map where it goes · <u id="cancelAdd">back</u></div>
+<section id="sheet" aria-label="Places"><button class="grab" id="grab" aria-label="Expand or collapse the list"><span></span></button><div class="scroll" id="scroll"><div id="view"><p class="status">Loading the map…</p></div></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="hl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIEWS = {world:[[-50,-170],[72,175]], usa:[[24,-125],[50,-66]], nyc:[[40.56,-74.1],[40.8,-73.8]], europe:[[35,-12],[62,32]]};
+const MINZOOM = {1:2, 2:4, 3:5.5, 4:9.5};   // tier -> zoom at which its label appears
+const NEWZOOM = 11;   // names not yet approved by the owner only show when zoomed in this far
+const okd = n => n.approved !== false;   // names from before approvals existed count as approved
+const okImg = s => typeof s==='string' && (/^img\/[a-z0-9-]+\.jpg$/.test(s) || /^https:\/\/upload\.wikimedia\.org\/[^\s\"'<>]+$/.test(s));
+const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
+
+// ---------- layout: bottom sheet on phones, side panel on wide screens ----------
+const wide = () => matchMedia('(min-width:900px)').matches;
+const SHEET = {peek:116, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
+let sheetState = 'peek';
+function sheetPx(st=sheetState){ const v=SHEET[st]; return typeof v==='function'?v():v; }
+function setSheet(st){ sheetState=st; document.body.dataset.sheet=st; document.documentElement.style.setProperty('--sheet', (wide()?0:sheetPx())+'px'); }
+setSheet('peek');
+addEventListener('resize',()=>setSheet(sheetState));
+function pad(){ // map area not hidden by the top bar and the sheet/panel
+  const topH=(document.querySelector('.top')?.getBoundingClientRect().bottom||0)+8;
+  return wide() ? {paddingTopLeft:[452,16],paddingBottomRight:[16,16]} : {paddingTopLeft:[8,topH],paddingBottomRight:[8,sheetPx()+8]};
+}
+const map = L.map('map',{worldCopyJump:true,minZoom:2,maxZoom:15,zoomSnap:.5,attributionControl:false,zoomControl:false});
+L.control.zoom({position:'topright'}).addTo(map);
+map.fitBounds(VIEWS.usa,pad());
+function focusOn(p,z){ // centre a place inside the visible part of the map
+  const pd=pad(), size=map.getSize();
+  const cx=(pd.paddingTopLeft[0]+size.x-pd.paddingBottomRight[0])/2, cy=(pd.paddingTopLeft[1]+size.y-pd.paddingBottomRight[1])/2;
+  const pt=map.project([p.lat,p.lng],z).subtract([cx-size.x/2,cy-size.y/2]);
+  map.flyTo(map.unproject(pt,z),z,{duration:.6});
+}
+{ // drag the sheet's handle; tap it to step between sizes
+  const sh=$('sheet'), g=$('grab'); let y0=null,h0=0,moved=false;
+  g.addEventListener('pointerdown',e=>{ y0=e.clientY; h0=sheetPx(); moved=false; g.setPointerCapture(e.pointerId); sh.classList.add('drag'); });
+  g.addEventListener('pointermove',e=>{ if(y0===null) return; const d=y0-e.clientY; if(Math.abs(d)>4) moved=true;
+    document.documentElement.style.setProperty('--sheet',Math.max(SHEET.peek,Math.min(sheetPx('full'),h0+d))+'px'); });
+  g.addEventListener('pointerup',e=>{ if(y0===null) return; sh.classList.remove('drag'); const d=y0-e.clientY; y0=null;
+    if(!moved){ setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek'); return; }
+    const h=h0+d, opts=['peek','half','full'], near=opts.reduce((a,b)=>Math.abs(sheetPx(b)-h)<Math.abs(sheetPx(a)-h)?b:a);
+    setSheet(near); });
+  g.addEventListener('pointercancel',()=>{ y0=null; sh.classList.remove('drag'); setSheet(sheetState); });
+}
+map.createPane('streets'); map.getPane('streets').style.zIndex=250;
+const dark = () => document.documentElement.dataset.theme!=='light' && (document.documentElement.dataset.theme==='dark' || matchMedia('(prefers-color-scheme: dark)').matches);
+const tileUrl = () => `https://{s}.basemaps.cartocdn.com/${dark()?'dark':'light'}_nolabels/{z}/{x}/{y}{r}.png`;
+const streets = L.tileLayer(tileUrl(),{pane:'streets',minZoom:7,maxZoom:19,subdomains:'abcd',detectRetina:true}).addTo(map);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>streets.setUrl(tileUrl()));
+const canvas = L.canvas({padding:.5});
+const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe);
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const landStyle = () => ({renderer:canvas,interactive:false,weight:.8,color:col('--edge'),fillColor:col('--land'),fillOpacity:1});
+Promise.all([fetch('countries.json').then(r=>r.json()), fetch('states.json').then(r=>r.json())]).then(([w,u])=>{
+  // shapes that cross the date line (Russia, Fiji...) jump from +180 to -180; unwrap them so no line streaks across the map
+  const unwrap = ring => { let off=0, prev=null; return ring.map(pt=>{ let x=pt[0]+off; if(prev!==null){ if(x-prev>180){ off-=360; x-=360; } else if(x-prev<-180){ off+=360; x+=360; } } prev=x; return [x,pt[1]]; }); };
+  const fixGeo = g => { if(!g) return; if(g.type==='Polygon') g.coordinates=g.coordinates.map(unwrap); else if(g.type==='MultiPolygon') g.coordinates=g.coordinates.map(p=>p.map(unwrap)); };
+  const countries = topojson.feature(w,w.objects.countries); countries.features.forEach(f=>fixGeo(f.geometry));
+  const land = L.geoJSON(countries,{style:landStyle}).addTo(map);
+  const middle = f => { let best=null,a=-1; L.geoJSON(f).eachLayer(l=>{ const b=l.getBounds(), s=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest()); if(s>a){a=s;best=b;} }); const c=best.getCenter(); return {lat:+c.lat.toFixed(3),lng:+L.latLng(c).wrap().lng.toFixed(3)}; };
+  for (const f of countries.features) if (f.properties?.name) geoPlaces.push({n:f.properties.name,tier:1,...middle(f)});
+  for (const f of topojson.feature(u,u.objects.states).features) if (f.properties?.name) geoPlaces.push({n:f.properties.name,tier:1,...middle(f)});
+  const stStyle = () => ({...landStyle(),fill:false,color:col('--state'),weight:.7});
+  const st = L.geoJSON(topojson.mesh(u,u.objects.states,(a,b)=>a!==b),{style:stStyle}).addTo(map);
+  const restyle = () => { land.setStyle(landStyle()); st.setStyle(stStyle()); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
+  new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}).catch(()=>{});
+
+// ---------- state ----------
+let names = [], votes = {}, reports = {}, me = {uid:null,canWrite:null,isAdmin:false};
+let composing = false, draft = {}, GAZ = null, geoPlaces = [], sugg = [];
+let ready = false, failed = false, selected = null, adding = false, pending = null, editing = null, query = '', waitFor = null;
+let P = new Map();
+const markers = new Map();
+let pinMarker = null;
+
+function spans(n){
+  if (Array.isArray(n.hl)) return n.hl.filter(s=>Array.isArray(s)&&s.length===2&&s.every(Number.isInteger));
+  const s = hlSpan(n.text, n.celeb); return s ? [s] : [];
+}
+function fancy(n){ // text with the celebrity part wrapped, escaped
+  const t = String(n.text), ss = spans(n).slice().sort((a,b)=>a[0]-b[0]); let out='', at=0;
+  for (const [a,b] of ss){ if(a<at||b>t.length) continue; out += esc(t.slice(at,a)) + '<span class="ce">' + esc(t.slice(a,b)) + '</span>'; at=b; }
+  return out + esc(t.slice(at));
+}
+const initials = n => esc((String(n.celeb||n.text).match(/\b\p{L}/gu)||['?']).slice(0,2).join('').toUpperCase());
+const photo = (n,cls) => okImg(n.img) ? `<img class="${cls}" src="${n.img}" alt="" loading="lazy">` : `<span class="${cls}">${initials(n)}</span>`;
+function tierFor(z){ return z<4?1 : z<6?2 : z<9?3 : 4; }
+
+function buildPlaces(){
+  const by = new Map(), tally = {};
+  for (const v of Object.values(votes)) for (const nid of Object.values(v||{})) tally[nid]=(tally[nid]||0)+1;
+  for (const n of names){
+    if (!by.has(n.placeId)) by.set(n.placeId,{id:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:4,cands:[]});
+    const p = by.get(n.placeId); p.cands.push({...n,votes:tally[n.id]||0});
+    if (okd(n)) p.tier = Math.min(p.tier, [1,2,3,4].includes(n.tier)?n.tier:3);
+  }
+  for (const p of by.values()){
+    p.cands.sort((a,b)=>b.votes-a.votes || a.at-b.at);
+    p.total = p.cands.reduce((s,c)=>s+c.votes,0); p.lead = p.cands[0];
+    p.okLead = p.cands.find(okd) || null;   // best approved name, shown when zoomed out
+    p.newOnly = !p.okLead;
+  }
+  return by;
+}
+
+// ---------- labels ----------
+const ctx = document.createElement('canvas').getContext('2d');
+function textW(s){ ctx.font = '700 13.5px "DM Sans", sans-serif'; return ctx.measureText(s).width; }
+function drawMarkers(){
+  const seen = new Set();
+  for (const p of P.values()){
+    seen.add(p.id);
+    const multi = p.cands.length>1;
+    const show = map.getZoom()>=NEWZOOM || p.id===selected ? p.lead : (p.okLead||p.lead);
+    const html = `<div class="lb" title="${esc(p.place)}">${photo(show,'pic')}<span class="t">${fancy(show)}</span>${multi?`<i>${p.cands.length}</i>`:''}</div>`;
+    let m = markers.get(p.id);
+    if (!m){
+      m = L.marker([p.lat,p.lng],{icon:L.divIcon({className:'lbl',html,iconSize:[0,0]}),title:p.place}).addTo(map);
+      m.on('click',()=>select(p.id,true));
+      markers.set(p.id,m);
+    } else {
+      m.setLatLng([p.lat,p.lng]);
+      if (m._html!==html){ const el=m.getElement(); if(el) el.innerHTML=html; }
+    }
+    m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._tier = p.tier; m._new = p.newOnly;
+    m._pri = (p.id===selected?1e9:0) + (5-p.tier)*1e5 + p.total*100 + p.cands.length;
+  }
+  for (const [id,m] of markers) if (!seen.has(id)){ map.removeLayer(m); markers.delete(id); }
+  declutter();
+}
+function declutter(){
+  const z = map.getZoom(), placed = [];
+  let hidden = 0;
+  for (const [id,m] of [...markers.entries()].sort((a,b)=>b[1]._pri-a[1]._pri)){
+    const el = m.getElement(); if(!el) continue;
+    const isSel = id===selected;
+    if (z < (m._new?NEWZOOM:MINZOOM[m._tier]) && !isSel){ el.classList.add('off'); hidden++; continue; }
+    el.classList.remove('off');
+    const pt = map.latLngToContainerPoint(m.getLatLng());
+    const box = {x1:pt.x-15,x2:pt.x-13+m._w,y1:pt.y-15,y2:pt.y+15};
+    const hit = !isSel && placed.some(b=>box.x1<b.x2&&box.x2>b.x1&&box.y1<b.y2&&box.y2>b.y1);
+    el.classList.toggle('dot',hit); el.classList.toggle('sel',isSel);
+    el.style.zIndex = isSel?3000:hit?0:1000;
+    if (!hit) placed.push(box); else hidden++;
+  }
+}
+map.on('zoomend',drawMarkers); map.on('moveend',declutter);
+
+// ---------- panel ----------
+function render(){
+  const v = $('view');
+  if (composing) return renderNewPlace(v);
+  if (!ready){ v.innerHTML = `<p class="status">${failed?'Can’t reach the names right now. Try again in a minute.':'Loading names…'}</p>`; return; }
+  const p = selected && P.get(selected);
+  if (!p) return renderList(v);
+  $('plist')?.remove();
+  const mine = votes[me.uid]?.[p.id], multi = p.cands.length>1, ro = me.canWrite===false;
+  v.innerHTML = `
+    <div class="hero">${photo(p.lead,'ph')}<div><h2>${fancy(p.lead)}</h2><p class="place">${esc(p.place)}${multi?` · ${p.cands.length} names · ${p.total} ${p.total===1?'vote':'votes'}`:''}</p></div><button class="x" id="back" aria-label="Close">×</button></div>
+    <ol>${p.cands.map((c,i)=> editing===c.id ? editForm(c) : `
+      <li class="cand ${i===0&&multi?'lead':''}">
+        ${photo(c,'ph')}
+        <b>${fancy(c)}</b>
+        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'credit unknown'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, shows only up close</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
+      </li>`).join('')}</ol>
+    ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
+    <form id="addName">
+      <label>Got ${multi?'a better':'another'} one for ${esc(p.place)}?<input id="newText" placeholder="e.g. Cincinatalie Portman" maxlength="80" required ${ro?'disabled':''}></label>
+      <label>Which celebrity?<input id="newCeleb" placeholder="e.g. Natalie Portman" maxlength="60" required autocomplete="off" ${ro?'disabled':''}></label>
+      <ul class="list sugg" id="newCelebSugg"></ul>
+      <label>Your name<input id="newCredit" maxlength="40" placeholder="Who gets the credit" ${ro?'disabled':''}></label>
+      <button class="primary" ${ro?'disabled':''}>${multi?'Add it to the vote':'Add it and start a vote'}</button>
+      <p class="note" id="formMsg" role="status"></p>
+    </form>`;
+  try{ $('newCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
+}
+function editForm(c){
+  return `<li class="cand"><form id="editName" data-id="${esc(c.id)}">
+    <label>Portmanteau<input id="edText" value="${esc(c.text)}" maxlength="80" required></label>
+    <label>Celebrity<input id="edCeleb" value="${esc(c.celeb||'')}" maxlength="60"></label>
+    <label>Credit<input id="edCredit" value="${esc(c.credit||'')}" maxlength="40"></label>
+    <div class="row"><button class="primary">Save</button><button type="button" class="ghost" id="edCancel">Cancel</button><button type="button" class="lnk" data-del="${esc(c.id)}">Delete this name</button></div>
+    <p class="note" id="formMsg" role="status"></p></form></li>`;
+}
+function renderList(v){
+  const norm = x => String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const q = norm(query), words = q ? q.split(' ') : [];
+  const has = h => words.every(w => h.includes(w));
+  const all = [...P.values()].sort((a,b)=>b.cands.length-a.cands.length||b.total-a.total||a.lead.text.localeCompare(b.lead.text));
+  // match celebrities, places, the names themselves and who made them; rank celebrity and place hits first
+  const reported = me.isAdmin ? all.filter(p=>p.cands.some(c=>reportCount(c.id))) : [];
+  const list = !q ? [...reported, ...all.filter(p=>!reported.includes(p))].map(p=>({p,c:p.cands.find(c=>reportCount(c.id))||p.lead,rep:reported.includes(p)})) : all.map(p=>{
+    const c = p.cands.find(c=>has(norm(c.celeb))) || p.cands.find(c=>has(norm(c.text))) || (has(norm(p.place))&&p.lead) || p.cands.find(c=>has(norm(c.credit)));
+    if (!c) return null;
+    const rank = has(norm(c.celeb))||has(norm(p.place)) ? 0 : has(norm(c.text)) ? 1 : 2;
+    return {p,c,rank};
+  }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
+  if (!$('plist')){
+    v.innerHTML = `<div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    <ul class="list" id="plist"></ul>
+    <p class="credits">Maps: Natural Earth, US Census, © OpenStreetMap contributors, © CARTO. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>
+    ${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}`;
+  }
+  $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
+  $('sub').textContent = q ? `For “${query.trim()}”` : 'Tap a name on the map, or pick one here. Places with a vote going come first.';
+  $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>`<li><button data-go="${esc(p.id)}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button></li>`).join('')
+    : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
+}
+function renderNewPlace(v){
+  v.innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>Add a portmantown</h2><p class="place">A celebrity and a place, mashed together.</p></div><button class="x" id="npCancel" aria-label="Close">×</button></div>
+  <form id="newPlace" autocomplete="off" style="border:0;padding:0">
+    <label>Portmantown<input id="npText" placeholder="e.g. Kalamazooey Deschanel" maxlength="80" required></label>
+    <label>Which celebrity?<input id="npCeleb" placeholder="e.g. Zooey Deschanel" maxlength="60" required></label>
+    <ul class="list sugg" id="npCelebSugg"></ul>
+    <label>Which place?<input id="npPlace" placeholder="Start typing: Kalamazoo" maxlength="60" required role="combobox" aria-autocomplete="list" aria-controls="sugg"></label>
+    <ul class="list sugg" id="sugg"></ul>
+    <p class="note" id="pinAt"></p>
+    <label>Your name<input id="npCredit" maxlength="40" placeholder="Who gets the credit"></label>
+    <button class="primary">Put it on the map</button>
+    <p class="note" id="formMsg" role="status"></p>
+  </form>`;
+  for (const k of ['npText','npCeleb','npPlace','npCredit']) if (draft[k]!=null) $(k).value = draft[k];
+  if (draft.npCredit==null) try{ $('npCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
+  pinText();
+}
+const norm = x => String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+async function loadGaz(){
+  if (GAZ) return GAZ;
+  try{ const d = await (await fetch('places.json')).json();
+    GAZ = d.cities.map(([n,reg,lat,lng,pop])=>({n:`${n}, ${reg}`,k:norm(n),f:norm(`${n} ${reg} ${d.states[reg]||''}`),lat,lng,pop,tier:pop>=1e6?2:3}));
+  }catch{ GAZ = []; }
+  return GAZ;
+}
+function findPlaces(q){
+  const k = norm(q); if (!k) return [];
+  const out = [], seen = new Set(), add = x => { const key=norm(x.n); if(!seen.has(key)&&out.length<6){ seen.add(key); out.push(x); } };
+  for (const p of P.values()) if (norm(p.place).startsWith(k)) add({n:p.place,lat:p.lat,lng:p.lng,tier:p.tier,existing:p.id,sub:`already on the map as ${p.lead.text}`});
+  for (const g of geoPlaces) if (norm(g.n).startsWith(k)) add(g);
+  const hits = (GAZ||[]).filter(g => g.k.startsWith(k) || g.f.startsWith(k));
+  hits.sort((a,b)=>(b.k===k)-(a.k===k) || b.pop-a.pop);
+  for (const g of hits) add(g);
+  return out;
+}
+// places the local list doesn't know (neighbourhoods, landmarks, small towns) come from Photon (OpenStreetMap)
+let photonTimer=null, photonHits=[], photonQ='';
+function photon(q){
+  clearTimeout(photonTimer);
+  if (norm(q).length<3) { photonHits=[]; return; }
+  photonTimer = setTimeout(async()=>{
+    try{
+      const r = await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      if (($('npPlace')?.value||'')!==q) return;
+      const tierOf = t => ({country:1,state:1,city:2,county:3,district:4,locality:4,street:4,house:4})[t] || 3;
+      photonQ=q; photonHits = (d.features||[]).map(f=>{ const pr=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
+        const where=[pr.city&&pr.city!==pr.name?pr.city:'', pr.state, pr.country].filter(Boolean).join(', ');
+        return {n: where?`${pr.name}, ${where}`:pr.name, lat:+(+lat).toFixed(5), lng:+(+lng).toFixed(5), tier:tierOf(pr.type), sub:pr.osm_value?pr.osm_value.replace(/_/g,' '):''};
+      }).filter(g=>g.n && isFinite(g.lat) && isFinite(g.lng));
+      showSugg(true);
+    }catch{}
+  },300);
+}
+function showSugg(fromPhoton){
+  const q = $('npPlace')?.value || '';
+  if (!fromPhoton) photon(q);
+  sugg = findPlaces(q);
+  if (photonQ===q) for (const g of photonHits) if (sugg.length<8 && !sugg.some(s=>norm(s.n)===norm(g.n))) sugg.push(g);
+  const none = q.trim() && !sugg.length;
+  $('sugg').innerHTML = sugg.map((g,i)=>`<li><button type="button" data-pick="${i}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(g.n)}</b>${g.sub?`<small style="grid-column:1">${esc(g.sub)}</small>`:''}</button></li>`).join('')
+    + (q.trim() ? `<li><button type="button" class="lnk" id="tapMap">${none?'Can’t find it? ':'Not listed? '}Tap the map instead</button></li>` : '');
+}
+function pickPlace(g, typed){
+  pending = {lat:g.lat, lng:g.lng, tier:g.tier, place:typed ?? g.n, existing:g.existing||null};
+  if (typed==null) $('npPlace').value = g.n;
+  draft.npPlace = $('npPlace').value;
+  $('sugg').innerHTML = '';
+  setPin(pending); pinText();
+  focusOn(pending, Math.max(map.getZoom(), g.tier===1?4:g.tier===2?8:10));
+}
+function setPin(at){
+  if (!pinMarker){
+    pinMarker = L.marker([at.lat,at.lng],{draggable:true,icon:L.divIcon({className:'pin',html:'<div></div>',iconSize:[0,0]})}).addTo(map);
+    pinMarker.on('dragend',()=>{ const ll=pinMarker.getLatLng(); Object.assign(pending,{lat:+ll.lat.toFixed(5),lng:+ll.wrap().lng.toFixed(5),existing:null}); pinText(); });
+  } else pinMarker.setLatLng([at.lat,at.lng]);
+}
+function pinText(){
+  const e=$('pinAt'); if(!e) return;
+  e.textContent = !pending ? '' : pending.existing ? `Joins the vote at ${pending.place}.` : `Pin placed for ${pending.place}. Drag the yellow pin if it’s off.`;
+}
+function reportCount(id){ let n=0; for (const v of Object.values(reports)) if (v && v[id]) n++; return n; }
+const iReported = id => !!reports[me.uid]?.[id];
+function canChange(c){ return me.canWrite!==false && me.isAdmin; } // owner only
+
+function select(id,fromMap){
+  if (composing) stopAdding(true);
+  selected=id; editing=null;
+  if (id && P.get(id)){
+    if (sheetState==='peek' || (sheetState==='full' && !fromMap)) setSheet('half');
+    const p=P.get(id); focusOn(p, fromMap?map.getZoom():Math.max(map.getZoom(),MINZOOM[p.tier]+1));
+    document.activeElement?.id==='search' && document.activeElement.blur();
+  }
+  drawMarkers(); render(); $('scroll').scrollTop=0;
+}
+
+// ---------- actions ----------
+// light guards for visitors: an hourly limit and a filter for links and obvious slurs (the owner is exempt)
+const PER_HOUR = 10;
+const BAD = new RegExp('(https?:|www\\.|\\.(com|net|org|io|ru)\\b)|\\b(' + ['n[i1!]gg(er|a|uh)s?','f[a@]gg?(ot)?s?','k[i1]kes?','sp[i1]c?ks?','ch[i1]nks?','tr[a@]nn(y|ies)','retards?','c[u*]nts?','wetbacks?','g[o0]{2}ks?','dykes?'].join('|') + ')\\b','i');
+function blocked(...xs){ return !me.isAdmin && xs.some(x=>BAD.test(String(x||''))); }
+function overLimit(){ if (me.isAdmin) return false; const hr=Date.now()-3600e3; return names.filter(n=>n.by===me.uid && n.at>hr).length >= PER_HOUR; }
+function guard(...xs){
+  if (blocked(...xs)) return 'That has a link or a word the map doesn’t allow. Try another.';
+  if (overLimit()) return `You’ve added ${PER_HOUR} names in the last hour. Take a breather and try again later.`;
+  return '';
+}
+let reporting=false;
+async function report(id){
+  if (!me.uid || reporting) return;
+  const mine={...(reports[me.uid]||{})};
+  if (mine[id]) delete mine[id]; else mine[id]=Date.now();
+  const before=reports[me.uid]; reports={...reports,[me.uid]:mine}; render(); reporting=true;
+  try{ await Store.setMyReports(mine); }catch(err){ reports={...reports,[me.uid]:before}; render(); alert0(fail(err)); }
+  reporting=false;
+}
+async function clearReports(id){ // admin only: drop this name from everyone's reports
+  try{ await Store.clearReports(id); }catch(err){ alert0(fail(err)); }
+}
+const alert0 = m => $('view').insertAdjacentHTML('afterbegin',`<p class="status">${esc(m)}</p>`);
+const say = s => { const m=$('formMsg'); if(m) m.textContent=s; };
+const fail = err => { const m=String(err?.code||err?.message||'');
+  return m.includes('rate_limited') ? `You’ve added ${PER_HOUR} names in the last hour. Take a breather and try again later.`
+  : m.includes('blocked_words') ? 'That has a link or a word the map doesn’t allow. Try another.'
+  : m.includes('needs_wikipedia') ? 'The celebrity needs a Wikipedia article. Pick one from the list.'
+  : /row-level security|permission/i.test(m) ? 'Only the map’s admin can do that.'
+  : 'That didn’t save. Check your connection and try again.'; };
+const remember = c => { try{ localStorage.setItem('npt-credit',c); }catch{} };
+// ---------- Wikipedia: every celebrity must have an article; its lead photo becomes the picture ----------
+const WP = 'https://en.wikipedia.org';
+const wikiCache = new Map();
+async function wikiLookup(celeb){ // -> {celeb, wiki, img} or null when there is no article about a person by that name
+  const k=String(celeb||'').trim(); if(!k) return null;
+  if (wikiCache.has(k.toLowerCase())) return wikiCache.get(k.toLowerCase());
+  let out=null;
+  try{
+    const r = await fetch(`${WP}/api/rest_v1/page/summary/${encodeURIComponent(k.replace(/ /g,'_'))}?redirect=true`);
+    if (r.ok){ const d=await r.json();
+      if (d.type==='standard' && d.titles?.canonical){
+        const img = (d.thumbnail?.source||'').replace(/\/\d+px-/,'/320px-');
+        out = {celeb:d.titles.normalized||d.title||k, wiki:`${WP}/wiki/${d.titles.canonical}`, img:okImg(img)?img:''};
+      }
+    }
+  }catch{}
+  const reuse = names.find(n=>String(n.celeb||'').trim().toLowerCase()===k.toLowerCase() && okImg(n.img));  // seed photos we already host
+  if (out && reuse && /^img\//.test(reuse.img)) out.img = reuse.img;
+  if (!out && me.isAdmin) out = {celeb:k, wiki:reuse?.wiki||'', img:reuse?.img||''};   // admin may skip the check
+  wikiCache.set(k.toLowerCase(), out); return out;
+}
+let celebSugg = [], celebTimer = null;
+async function suggestCelebs(input, listId){
+  const q=input.value.trim(), ul=$(listId); if(!ul) return;
+  if (q.length<2){ ul.innerHTML=''; return; }
+  try{
+    const r = await fetch(`${WP}/w/api.php?action=opensearch&format=json&origin=*&namespace=0&limit=5&search=${encodeURIComponent(q)}`);
+    const [,titles] = await r.json();
+    if (input.value.trim()!==q) return;
+    celebSugg = titles||[];
+    ul.innerHTML = celebSugg.map((t,i)=>`<li><button type="button" data-celeb="${i}" data-for="${input.id}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(t)}</b></button></li>`).join('');
+  }catch{ ul.innerHTML=''; }
+}
+function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
+
+document.addEventListener('click',e=>{
+  const t = e.target.closest('button,u'); if(!t) return;
+  if (t.dataset.v){ select(null); setSheet('peek'); map.flyToBounds(VIEWS[t.dataset.v],{duration:.6,...pad()}); }
+  else if (t.dataset.go) select(t.dataset.go);
+  else if (t.dataset.vote) vote(t.dataset.vote);
+  else if (t.dataset.report) report(t.dataset.report);
+  else if (t.dataset.clear) clearReports(t.dataset.clear);
+  else if (t.dataset.ok){ Store.updateName(t.dataset.ok,{approved:true}).catch(err=>alert0(fail(err))); }
+  else if (t.dataset.edit){ editing=t.dataset.edit; setSheet('full'); render(); $('edText')?.focus(); }
+  else if (t.id==='edCancel'){ editing=null; render(); }
+  else if (t.dataset.del){
+    if (t.textContent!=='Tap again to delete'){ t.textContent='Tap again to delete'; return; }
+    Store.deleteName(t.dataset.del).then(()=>{ editing=null; refresh(); }).catch(err=>say(fail(err)));
+  }
+  else if (t.id==='back') select(null);
+  else if (t.id==='addBtn') (composing||adding) ? stopAdding() : startAdding();
+  else if (t.id==='npCancel') stopAdding();
+  else if (t.id==='cancelAdd'){ adding=false; document.body.classList.remove('adding'); setSheet('full'); render(); }
+  else if (t.dataset.pick!=null){ const g=sugg[+t.dataset.pick]; if(g) pickPlace(g); }
+  else if (t.id==='tapMap') tapMapMode();
+  else if (t.dataset.celeb!=null){ const i=$(t.dataset.for); if(i){ i.value=celebSugg[+t.dataset.celeb]||i.value; draft[i.id]=i.value; } t.closest('ul').innerHTML=''; }
+  else if (t.id==='signOut') Store.signOut();
+  else if (t.id==='adminSend'){ const em=$('adminEmail')?.value.trim(); if(!em) return; $('adminMsg').textContent='Sending…';
+    Store.sendSignInLink(em).then(()=>$('adminMsg').textContent='Check your email for the sign-in link.').catch(()=>$('adminMsg').textContent='That didn’t work. Is this the admin email?'); }
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f = e.target, val = id => $(id).value.trim();
+  if (!ready){ say('Not connected yet. Try again in a moment.'); return; }
+  if (f.id==='addName'){
+    const p=P.get(selected), text=val('newText'), celeb=val('newCeleb'), credit=val('newCredit');
+    if (!p||!text) return;
+    if (p.cands.some(c=>c.text.toLowerCase()===text.toLowerCase())){ say('That one is already here.'); return; }
+    { const g=guard(text,celeb,credit); if(g){ say(g); return; } }
+    remember(credit); say('Checking Wikipedia…');
+    const w = await wikiLookup(celeb);
+    if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
+    say('Adding…');
+    try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say(me.isAdmin?'Added.':'Added! Until it’s approved it shows only when zoomed in close.'); }
+    catch(err){ say(fail(err)); }
+  }
+  if (f.id==='editName'){
+    const c=names.find(n=>n.id===f.dataset.id); if(!c) return;
+    const text=val('edText'), celeb=val('edCeleb'), credit=val('edCredit');
+    if (!text) return;
+    const patch={text,celeb,credit};
+    if (text!==c.text || celeb!==(c.celeb||'')) patch.hl = hlFor(text,celeb);
+    if (celeb.toLowerCase()!==String(c.celeb||'').toLowerCase()){ const w=await wikiLookup(celeb); if(w) Object.assign(patch,{img:w.img,wiki:w.wiki}); }
+    say('Saving…');
+    try{ await Store.updateName(c.id,patch); editing=null; refresh(); }catch(err){ say(fail(err)); }
+  }
+  if (f.id==='newPlace'){
+    const place=val('npPlace'), text=val('npText'), celeb=val('npCeleb'), credit=val('npCredit');
+    if (!place||!text||!celeb) return;
+    if (!pending){ say('Pick the place from the list, or tap “Tap the map instead”.'); showSugg(); return; }
+    { const g=guard(place,text,celeb,credit); if(g){ say(g); return; } }
+    remember(credit); say('Checking Wikipedia…');
+    const w = await wikiLookup(celeb);
+    if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
+    const same = pending.existing ? P.get(pending.existing) : null;
+    if (same && same.cands.some(c=>c.text.toLowerCase()===text.toLowerCase())){ say('That one is already on the map.'); return; }
+    const pid = same ? same.id : (place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
+    const at = same ? {lat:same.lat,lng:same.lng,tier:same.tier,place:same.place} : {lat:pending.lat,lng:pending.lng,tier:pending.tier||3,place};
+    say('Adding…');
+    try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); stopAdding(true); waitFor=pid; refresh(); }
+    catch(err){ say(fail(err)); }
+  }
+});
+
+function startAdding(){
+  if (me.canWrite===false){ alert0('Adding needs edit access from the map’s owner.'); return; }
+  selected=null; editing=null; composing=true; pending=null; draft={};
+  $('addBtn').setAttribute('aria-pressed','true'); $('addBtn').textContent='Cancel';
+  drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $('npText')?.focus();
+  loadGaz();
+}
+function stopAdding(quiet){
+  composing=false; adding=false; pending=null; draft={}; document.body.classList.remove('adding');
+  $('addBtn').setAttribute('aria-pressed','false'); $('addBtn').textContent='+ Add a portmantown';
+  if (pinMarker){ map.removeLayer(pinMarker); pinMarker=null; }
+  if (!quiet) render();
+}
+function tapMapMode(){ // place isn't in the list: let them tap where it goes
+  for (const k of ['npText','npCeleb','npPlace','npCredit']) draft[k]=$(k)?.value;
+  adding=true; document.body.classList.add('adding'); setSheet('peek');
+}
+map.on('click',e=>{
+  if (!adding) return;
+  adding=false; document.body.classList.remove('adding');
+  const typed = draft.npPlace || '';
+  pending = {lat:+e.latlng.lat.toFixed(5), lng:+e.latlng.wrap().lng.toFixed(5), tier:tierFor(map.getZoom()), place:typed, existing:null};
+  setPin(pending); setSheet('full'); render();
+});
+document.addEventListener('input',e=>{
+  if (e.target.id==='newCeleb' || e.target.id==='npCeleb'){ clearTimeout(celebTimer); const i=e.target; celebTimer=setTimeout(()=>suggestCelebs(i, i.id+'Sugg'),250); }
+  if (!composing) return;
+  if (e.target.id) draft[e.target.id]=e.target.value;
+  if (e.target.id==='npPlace'){ pending=null; if(pinMarker){ map.removeLayer(pinMarker); pinMarker=null; } pinText(); loadGaz().then(showSugg); showSugg(); }
+});
+
+let voting=false;
+async function vote(nid){
+  if (!me.uid || voting) return;
+  const c=names.find(n=>n.id===nid); if(!c) return;
+  const before=votes[me.uid], mine={...(before||{})};
+  if (mine[c.placeId]===nid) delete mine[c.placeId]; else mine[c.placeId]=nid;
+  votes={...votes,[me.uid]:mine}; refresh(); voting=true;
+  try{ await Store.setMyVotes(mine); }
+  catch(err){ votes={...votes,[me.uid]:before}; refresh(); $('view').insertAdjacentHTML('afterbegin',`<p class="status">${esc(fail(err))}</p>`); }
+  voting=false;
+}
+
+function refresh(){
+  P = buildPlaces();
+  if (selected && !P.has(selected)) selected=null;
+  if (editing && !names.some(n=>n.id===editing)) editing=null;
+  if (waitFor && P.has(waitFor)){ selected=waitFor; waitFor=null; }
+  drawMarkers();
+  const f=document.activeElement, typing = f && f.tagName==='INPUT' && f.id!=='search';
+  if (!typing && !editing) render();
+  else if (!selected && !composing) renderList($('view'));
+}
+
+$('search').addEventListener('input',e=>{ query=e.target.value; if(selected||composing){ selected=null; stopAdding(true); } if(sheetState!=='full') setSheet('full'); renderList($('view')); $('plist')||render(); });
+$('search').addEventListener('focus',()=>{ if(!selected&&!composing&&query) setSheet('full'); });
+$('search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=document.querySelector('#plist button'); if(b){ b.click(); } } });
+// ---------- data ----------
+(async()=>{
+  const timer = setTimeout(()=>{ if(!ready) $('view').innerHTML='<p class="status">Can’t reach the names yet. They’ll appear when the connection comes back.</p>'; },10000);
+  me = await Store.init();
+  if (!me.ok){ clearTimeout(timer); failed=true; render(); return; }
+  Store.onNames((list,final)=>{
+    names = list.filter(n=>n.text&&n.placeId&&isFinite(n.lat)&&isFinite(n.lng)).map(n=>({...n,text:String(n.text),celeb:String(n.celeb||''),place:String(n.place||'')}));
+    if (final || names.length){ ready=true; clearTimeout(timer); }
+    refresh();
+  },()=>{ clearTimeout(timer); $('view').insertAdjacentHTML('afterbegin','<p class="status">Lost the connection to the names.</p>'); });
+  Store.onVotes(v=>{ votes=v; refresh(); },()=>{});
+  Store.onReports(v=>{ reports=v; refresh(); },()=>{});
+})();
+}
+</script>
+</body>
+</html>
