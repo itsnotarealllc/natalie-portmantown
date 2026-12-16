@@ -31,8 +31,8 @@ input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;bo
 .top{position:fixed;z-index:1001;left:0;right:0;top:0;padding:calc(var(--top) + 8px) 12px 0;display:grid;gap:8px;pointer-events:none}
 .top>*{pointer-events:auto}
 .bar{display:flex;align-items:center;gap:8px;background:var(--pink);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 3px 12px #0003}
-h1{font:400 21px/1.05 Shrikhand,cursive;margin:0;color:#fff;white-space:nowrap}
-.bar input{flex:1;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#121212}
+h1{font:400 clamp(15px,4.8vw,21px)/1.05 Shrikhand,cursive;margin:0;color:#fff;white-space:nowrap;flex:none}
+.bar input{flex:1 1 0;min-width:96px;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#121212}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:36px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 1px 4px #0003}
@@ -96,7 +96,7 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 .leaflet-container{font:inherit;background:var(--sea)}
 .leaflet-top{top:calc(var(--top) + 110px)}
 @media(pointer:coarse){.leaflet-control-zoom{display:none}}
-@media(max-width:430px){h1{font-size:17px}.bar input{min-width:150px}}
+@media(max-width:430px){h1{font-size:clamp(13px,4.2vw,17px)}.bar{padding-left:12px}}
 /* wide screens: the sheet becomes a side panel */
 @media(min-width:900px){
   body[data-sheet=full] .fab{opacity:1;pointer-events:auto}
@@ -115,7 +115,7 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <body>
 <div id="map" role="application" aria-label="Map of portmanteau place names"></div>
 <div class="top">
-  <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search a celebrity or place" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
+  <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
   <div class="chips"><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
 <button id="addBtn" class="fab" aria-pressed="false">+ Add a portmantown</button>
@@ -307,7 +307,7 @@ function render(){
       <li class="cand ${i===0&&multi?'lead':''}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
-        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'credit unknown'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, shows only up close</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)?'':' · <em>new, shows only up close</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
         ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
       </li>`).join('')}</ol>
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
