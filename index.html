@@ -164,7 +164,8 @@ addEventListener('resize',()=>setSheet(sheetState));
 const vv = window.visualViewport;
 function fitKeyboard(){
   const sh = $('sheet'), f = document.activeElement;
-  const kb = !!vv && !wide() && innerHeight - vv.height > 120 && !!f?.closest?.('#sheet') && /^(INPUT|TEXTAREA)$/.test(f.tagName);
+  const kb = !!vv && !wide() && document.documentElement.clientHeight - vv.height > 120 &&   // (not innerHeight: iOS Safari shrinks that too)
+    !!f?.closest?.('#sheet') && /^(INPUT|TEXTAREA)$/.test(f.tagName);
   document.body.classList.toggle('kb', kb);
   sh.style.top = kb ? vv.offsetTop+'px' : ''; sh.style.height = kb ? vv.height+'px' : ''; sh.style.bottom = kb ? 'auto' : '';
   if (kb){ const sc=$('scroll'), r=f.getBoundingClientRect(), top=sc.getBoundingClientRect().top; if (r.top<top+8 || r.bottom>vv.offsetTop+vv.height-8) sc.scrollTop += r.top-top-60; }
