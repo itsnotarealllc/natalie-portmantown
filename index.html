@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Natalie Portmantown</title>
 <meta name="description" content="A world map where every place is renamed with a celebrity portmanteau, like Brad Pittsburgh or Cincinatalie Portman. Add your own and vote for the best.">
 <meta property="og:title" content="Natalie Portmantown">
@@ -39,7 +39,7 @@ h1{font:400 clamp(15px,4.8vw,21px)/1.05 Shrikhand,cursive;margin:0;color:#fff;wh
 /* add button */
 /* bottom sheet */
 #sheet{--h:var(--sheet);position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--sheet) + var(--bot));background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0003;display:flex;flex-direction:column;transition:height .25s}
-#sheet.drag{transition:none}
+#sheet.drag,body.kb #sheet{transition:none}body.kb #sheet{border-radius:0}
 .grab{flex:none;display:grid;place-items:center;height:28px;cursor:grab;touch-action:none;border-radius:20px 20px 0 0;width:100%;min-height:28px;padding:0;background:none}
 .grab span{width:40px;height:5px;border-radius:3px;background:var(--edge)}
 .scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:var(--bot)}
@@ -160,6 +160,17 @@ function sheetPx(st=sheetState){ const v=SHEET[st]; return typeof v==='function'
 function setSheet(st){ sheetState=st; document.body.dataset.sheet=st; document.documentElement.style.setProperty('--sheet', (wide()?0:sheetPx())+'px'); }
 setSheet('peek');
 addEventListener('resize',()=>setSheet(sheetState));
+// Phones: while typing in the panel, fit it to the part of the screen above the keyboard and keep the box in view
+const vv = window.visualViewport;
+function fitKeyboard(){
+  const sh = $('sheet'), f = document.activeElement;
+  const kb = !!vv && !wide() && innerHeight - vv.height > 120 && !!f?.closest?.('#sheet') && /^(INPUT|TEXTAREA)$/.test(f.tagName);
+  document.body.classList.toggle('kb', kb);
+  sh.style.top = kb ? vv.offsetTop+'px' : ''; sh.style.height = kb ? vv.height+'px' : ''; sh.style.bottom = kb ? 'auto' : '';
+  if (kb){ const sc=$('scroll'), r=f.getBoundingClientRect(), top=sc.getBoundingClientRect().top; if (r.top<top+8 || r.bottom>vv.offsetTop+vv.height-8) sc.scrollTop += r.top-top-60; }
+}
+vv?.addEventListener('resize', fitKeyboard); vv?.addEventListener('scroll', fitKeyboard);
+document.addEventListener('focusin', ()=>setTimeout(fitKeyboard, 50)); document.addEventListener('focusout', ()=>setTimeout(fitKeyboard, 50));
 function pad(){ // map area not hidden by the top bar and the sheet/panel
   const topH=(document.querySelector('.top')?.getBoundingClientRect().bottom||0)+8;
   return wide() ? {paddingTopLeft:[452,16],paddingBottomRight:[16,16]} : {paddingTopLeft:[8,topH],paddingBottomRight:[8,sheetPx()+8]};
