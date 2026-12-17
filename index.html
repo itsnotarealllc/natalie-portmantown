@@ -162,16 +162,28 @@ setSheet('peek');
 addEventListener('resize',()=>setSheet(sheetState));
 // Phones: while typing in the panel, fit it to the part of the screen above the keyboard and keep the box in view
 const vv = window.visualViewport;
+// The keyboard is open when the visible area is well short of the tallest it has been (works in Safari and Chrome on iPhone)
+let vvMax = vv ? vv.height : 0, shown = null, shownH = 0;
+addEventListener('orientationchange', ()=>{ vvMax = 0; });
 function fitKeyboard(){
+  if (!vv) return;
   const sh = $('sheet'), f = document.activeElement;
-  const kb = !!vv && !wide() && document.documentElement.clientHeight - vv.height > 120 &&   // (not innerHeight: iOS Safari shrinks that too)
-    !!f?.closest?.('#sheet') && /^(INPUT|TEXTAREA)$/.test(f.tagName);
+  const typing = !!f?.closest?.('#sheet') && /^(INPUT|TEXTAREA)$/.test(f.tagName);
+  if (!typing) vvMax = Math.max(vvMax, vv.height, document.documentElement.clientHeight);
+  const kb = typing && !wide() && vvMax - vv.height > 120;
   document.body.classList.toggle('kb', kb);
+  if (kb && (scrollY || document.scrollingElement?.scrollTop)) scrollTo(0,0);   // the page itself never scrolls: keep the panel locked in place
   sh.style.top = kb ? vv.offsetTop+'px' : ''; sh.style.height = kb ? vv.height+'px' : ''; sh.style.bottom = kb ? 'auto' : '';
-  if (kb){ const sc=$('scroll'), r=f.getBoundingClientRect(), top=sc.getBoundingClientRect().top; if (r.top<top+8 || r.bottom>vv.offsetTop+vv.height-8) sc.scrollTop += r.top-top-60; }
+  if (kb && (shown!==f || shownH!==vv.height)){ shown = f; shownH = vv.height; reveal(f); }   // bring the field into view when it or the keyboard changes, not on every scroll
+  if (!kb) shown = null;
+}
+function reveal(f){
+  const sc=$('scroll'), r=f.getBoundingClientRect(), top=sc.getBoundingClientRect().top, bottom=vv.offsetTop+vv.height;
+  if (r.top < top+8 || r.bottom > bottom-8) sc.scrollTop += r.top - top - 60;
 }
 vv?.addEventListener('resize', fitKeyboard); vv?.addEventListener('scroll', fitKeyboard);
-document.addEventListener('focusin', ()=>setTimeout(fitKeyboard, 50)); document.addEventListener('focusout', ()=>setTimeout(fitKeyboard, 50));
+document.addEventListener('focusin', ()=>{ shown = null; setTimeout(fitKeyboard, 50); setTimeout(fitKeyboard, 400); });
+document.addEventListener('focusout', ()=>setTimeout(fitKeyboard, 50));
 function pad(){ // map area not hidden by the top bar and the sheet/panel
   const topH=(document.querySelector('.top')?.getBoundingClientRect().bottom||0)+8;
   return wide() ? {paddingTopLeft:[452,16],paddingBottomRight:[16,16]} : {paddingTopLeft:[8,topH],paddingBottomRight:[8,sheetPx()+8]};
