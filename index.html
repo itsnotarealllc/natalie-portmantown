@@ -89,6 +89,8 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .list>li>button .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
 .list li.open{background:var(--soft);border-radius:14px;padding-bottom:12px}
 .list li.open>button{border-radius:14px}.list li.open>button:hover{background:none}
+.list>li{position:relative}.list>li.liked-row>button{padding-right:72px}
+.vote.feed{position:absolute;right:6px;top:50%;transform:translateY(-50%)}.vote.feed .like{min-width:56px;min-height:36px;padding:0 10px}
 .list .chev{font-size:18px;color:var(--mute)}
 .detail .vote button[aria-pressed=false]{background:var(--bg)}
 .detail{display:grid;gap:14px;padding:4px 10px 0}
@@ -535,7 +537,8 @@ function renderList(v){
   if (!composing) $('addSlot').innerHTML = '';
   $('sub').textContent = q ? `For “${query.trim()}”` : '';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
-    return `<li${isOpen?' class="open"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
+    const feed = !isOpen && !rep && p.cands.length<2;
+    return `<li${isOpen?' class="open"':feed?' class="liked-row"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${!feed?'':`<span class="vote feed">${likeBtn(c)}</span>`}${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
 }
 // the add form slides open under the "Add a portmantown" button; it stays put (and keeps what's typed) while the list refreshes
