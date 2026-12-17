@@ -310,6 +310,7 @@ let composing = false, draft = {}, GAZ = null, geoPlaces = [], sugg = [];
 let ready = false, failed = false, selected = null, adding = false, pending = null, editing = null, query = '', waitFor = null;
 let P = new Map();
 let visitData = null, visitAt = 0, statsOpen = false;   // admin stats
+let revealNext = false;   // scroll to the open row after the next refresh
 const markers = new Map();
 let pinMarker = null;
 
@@ -484,11 +485,12 @@ function editForm(c){
     <div class="row"><button class="primary">Save</button><button type="button" class="ghost" id="edCancel">Cancel</button><button type="button" class="lnk" data-del="${esc(c.id)}">Delete this name</button></div>
     <p class="note" id="formMsg" role="status"></p></form></li>`;
 }
+const ABC = new Intl.Collator('en',{sensitivity:'base',ignorePunctuation:true,numeric:true});
 function renderList(v){
   const norm = x => String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const q = norm(query), words = q ? q.split(' ') : [];
   const has = h => words.every(w => h.includes(w));
-  const all = [...P.values()].sort((a,b)=>b.cands.length-a.cands.length||b.total-a.total||a.lead.text.localeCompare(b.lead.text));
+  const all = [...P.values()].sort((a,b)=>ABC.compare(a.lead.text,b.lead.text));   // A to Z by the name shown
   // match celebrities, places, the names themselves and who made them; rank celebrity and place hits first
   const reported = me.isAdmin ? all.filter(p=>p.cands.some(c=>reportCount(c.id))) : [];
   const list = !q ? [...reported, ...all.filter(p=>!reported.includes(p))].map(p=>({p,c:p.cands.find(c=>reportCount(c.id))||p.lead,rep:reported.includes(p)})) : all.map(p=>{
@@ -894,7 +896,7 @@ document.addEventListener('submit',async e=>{
       await Store.updateName(c.id,patch);
       const shared={}; for (const k of ['lat','lng','place']) if (k in patch && !('placeId' in patch)) shared[k]=patch[k];
       for (const id of others) await Store.updateName(id,shared);
-      editing=null; endEditPin(); if (patch.placeId) selected=patch.placeId; refresh();
+      editing=null; endEditPin(); if (patch.placeId) selected=patch.placeId; revealNext=true; refresh();
       if ('lat' in patch) focusOn({lat:patch.lat,lng:patch.lng}, map.getZoom());
     }catch(err){ say(fail(err)); }
   }
@@ -1056,11 +1058,14 @@ function refresh(){
   P = buildPlaces();
   if (selected && !P.has(selected)) selected=null;
   if (editing && !names.some(n=>n.id===editing)) editing=null;
-  if (waitFor && P.has(waitFor)){ selected=waitFor; waitFor=null; }
+  if (waitFor && P.has(waitFor)){ selected=waitFor; waitFor=null; revealNext=true; }
   drawMarkers();
   const f=document.activeElement, typing = f && f.tagName==='INPUT' && f.id!=='search';
   if (!typing && !editing) render();
   else if (!selected && !composing) renderList($('view'));
+  // a name just added or edited lands in its A-to-Z spot: bring that row into view
+  const row = revealNext && document.querySelector('#plist li.open');
+  if (row){ revealNext=false; const sc=$('scroll'); glide(sc, sc.scrollTop + row.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8); }
 }
 
 addEventListener('hashchange',()=>{ $('plist')?.remove(); if(location.hash==='#admin') setSheet('full'); render(); });
