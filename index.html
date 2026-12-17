@@ -494,7 +494,13 @@ function renderList(v){
   const all = [...P.values()].sort((a,b)=>ABC.compare(a.lead.text,b.lead.text));   // A to Z by the name shown
   // match celebrities, places, the names themselves and who made them; rank celebrity and place hits first
   const reported = me.isAdmin ? all.filter(p=>p.cands.some(c=>reportCount(c.id))) : [];
-  const list = !q ? [...reported, ...all.filter(p=>!reported.includes(p))].map(p=>({p,c:p.cands.find(c=>reportCount(c.id))||p.lead,rep:reported.includes(p)})) : all.map(p=>{
+  // no search: places with a vote going first, then liked ones (most liked first), then everything else A to Z
+  const likesOf = p => Math.max(0,...p.cands.map(c=>c.likes||0));
+  const voting = all.filter(p=>!reported.includes(p) && p.cands.length>1);
+  const liked = all.filter(p=>!reported.includes(p) && !voting.includes(p) && likesOf(p)).sort((a,b)=>likesOf(b)-likesOf(a));
+  const rest = all.filter(p=>!reported.includes(p) && !voting.includes(p) && !liked.includes(p));
+  const group = (ps,rep) => ps.map(p=>({p, c:rep?(p.cands.find(c=>reportCount(c.id))||p.lead):p.lead, rep}));
+  const list = !q ? [...group(reported,true), ...group(voting), ...group(liked), ...group(rest)] : all.map(p=>{
     const c = p.cands.find(c=>has(norm(c.celeb))) || p.cands.find(c=>has(norm(c.text))) || (has(norm(p.place))&&p.lead) || p.cands.find(c=>has(norm(c.credit)));
     if (!c) return null;
     const rank = has(norm(c.celeb))||has(norm(p.place)) ? 0 : has(norm(c.text)) ? 1 : 2;
