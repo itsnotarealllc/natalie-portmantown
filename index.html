@@ -917,8 +917,9 @@ function startAdding(carry){
   if (editing) endEditPin();
   selected=null; editing=null; composing=true; pending=null; draft=carry||{};
   drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0;
-  slide(document.querySelector('#addSlot .detail'), true);
-  $(carry?.npText?'npPlace':'npText')?.focus({preventScroll:true});
+  // focus only once the slide has played: on phones, focusing pops the keyboard at once and the panel jumps instead of sliding
+  const first = carry?.npText ? 'npPlace' : 'npText';
+  slide(document.querySelector('#addSlot .detail'), true, ()=>{ if (!matchMedia('(pointer:coarse)').matches) $(first)?.focus({preventScroll:true}); });
   loadGaz();
 }
 function stopAdding(quiet){
