@@ -507,6 +507,7 @@ function renderList(v){
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : '';
   $('addBtn').hidden = !!q && !composing;
   $('addBtn').setAttribute('aria-expanded', composing);
+  $('addBtn').textContent = (composing ? '− ' : '+ ') + 'Add a portmantown';
   if (!composing) $('addSlot').innerHTML = '';
   $('sub').textContent = q ? `For “${query.trim()}”` : '';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
