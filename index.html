@@ -348,6 +348,7 @@ function render(){
     <form id="addName">
       <h3 class="formhead">${multi?'A better':'Another'} name for <span class="pin">📍 ${esc(p.place)}</span></h3>
       <label>Portmantown<input id="newText" placeholder="${esc(p.place.split(/[ ,(]/)[0])} + a celebrity" maxlength="80" required ${ro?'disabled':''}></label>
+      <p class="note" id="guessNote" role="status"></p>
       <label>Which celebrity?<input id="newCeleb" placeholder="e.g. Natalie Portman" maxlength="60" required autocomplete="off" ${ro?'disabled':''}></label>
       <ul class="list sugg" id="newCelebSugg"></ul>
       <label>Your name<input id="newCredit" maxlength="40" placeholder="Who gets the credit" ${ro?'disabled':''}></label>
@@ -403,6 +404,7 @@ function renderNewPlace(v){
   v.innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>Add a portmantown</h2><p class="place">A celebrity and a place, mashed together.</p></div><button class="x" id="npCancel" aria-label="Close">×</button></div>
   <form id="newPlace" autocomplete="off" style="border:0;padding:0">
     <label>Portmantown<input id="npText" placeholder="e.g. Kalamazooey Deschanel" maxlength="80" required></label>
+    <p class="note" id="guessNote" role="status"></p>
     <label>Which celebrity?<input id="npCeleb" placeholder="e.g. Zooey Deschanel" maxlength="60" required></label>
     <ul class="list sugg" id="npCelebSugg"></ul>
     <label>Which place?<input id="npPlace" placeholder="Start typing: Kalamazoo" maxlength="60" required role="combobox" aria-autocomplete="list" aria-controls="sugg"></label>
@@ -433,6 +435,73 @@ function findPlaces(q){
   hits.sort((a,b)=>(b.k===k)-(a.k===k) || b.pop-a.pop);
   for (const g of hits) add(g);
   return out;
+}
+// ---------- Guess the place and celebrity from the portmantown alone (plain matching, no AI) ----------
+// Letters only, lower case, accents dropped; idx maps each kept letter back to its spot in the typed text.
+function letters(t){
+  const s=String(t||''), out=[], idx=[];
+  for (let i=0;i<s.length;i++){ const c=s[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); if (/^[a-z]$/.test(c)){ out.push(c); idx.push(i); } }
+  return {s:out.join(''), idx};
+}
+// The longest start or end of a place's name found inside the portmantown: "Pittsburgh" in "Brad Pittsburgh", "Cincina" in "Cincinatalie".
+function placeHit(T, k){
+  if (k.length<4) return null;
+  let at=T.indexOf(k); if (at>=0) return {s:at,e:at+k.length,len:k.length,frac:1};
+  let best=null;
+  for (let n=k.length-1;n>=4;n--){ const a=T.indexOf(k.slice(0,n)); if(a>=0){ best={s:a,e:a+n,len:n,frac:n/k.length}; break; } }
+  for (let n=k.length-1;n>=4 && (!best||n>best.len);n--){ const a=T.indexOf(k.slice(-n)); if(a>=0){ best={s:a,e:a+n,len:n,frac:n/k.length}; break; } }
+  return best && best.frac>=0.6 ? best : null;
+}
+function guessPlaces(text){
+  const T=letters(text).s; if (T.length<6) return [];
+  const out=[], push=(g,k,bonus)=>{ const h=placeHit(T,k); if(!h) return; out.push({...g, hit:h, score:1.5*h.len + 2*h.frac + 0.4*Math.log10((g.pop||1e5)+1) + bonus}); };
+  for (const p of P.values()) push({n:p.place,lat:p.lat,lng:p.lng,tier:p.tier,existing:p.id}, letters(p.place.split(/[,(]/)[0]).s, 2);
+  for (const g of geoPlaces) push(g, letters(g.n).s, 1.5);
+  for (const g of (GAZ||[])) if (T.includes(g.k.replace(/[^a-z]/g,'').slice(0,4)) || T.includes(g.k.replace(/[^a-z]/g,'').slice(-4))) push(g, g.k.replace(/[^a-z]/g,''), 0);
+  out.sort((a,b)=>b.score-a.score);
+  const seen=new Set(); return out.filter(g=>{ const k=letters(g.n).s; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,5);
+}
+// How much of a celebrity's name shows up in the portmantown, in chunks of 3+ letters ("jojo" + "siwa" in "jojotallahasiwa").
+function cover(name, T){
+  let n=name, t=T, got=0;
+  for (let k=0;k<4;k++){
+    let best=0, bi=0, bj=0; const prev=new Array(t.length+1).fill(0);
+    for (let i=1;i<=n.length;i++){ let d=0; for (let j=1;j<=t.length;j++){ const x=prev[j]; prev[j]= n[i-1]===t[j-1] ? d+1 : 0; if(prev[j]>best){ best=prev[j]; bi=i; bj=j; } d=x; } }
+    if (best<3) break;
+    got+=best; n=n.slice(0,bi-best)+'#'+n.slice(bi); t=t.slice(0,bj-best)+'%'+t.slice(bj);
+  }
+  return got;
+}
+async function wikiPages(q, how){
+  const g = how==='search' ? `generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q)}` : `generator=prefixsearch&gpsnamespace=0&gpslimit=6&gpssearch=${encodeURIComponent(q)}`;
+  try{ const r=await fetch(`${WP}/w/api.php?action=query&format=json&origin=*&redirects=1&${g}&prop=pageprops|description&ppprop=wikibase_item`);
+    return Object.values((await r.json()).query?.pages||{}).map(p=>({title:p.title,desc:p.description||'',qid:p.pageprops?.wikibase_item,rank:p.index||9}));
+  }catch{ return []; }
+}
+async function guessCeleb(text, place){
+  const raw=String(text||''), {s:T, idx}=letters(raw); if (T.length<6) return null;
+  const cut=(a,b)=>raw.slice(a,b).replace(/[^\p{L}\s.'-]/gu,' ').replace(/\s+/g,' ').trim();
+  const at=i=>i<idx.length?idx[i]:raw.length, h=place?.hit, jobs=[], add=(q,how)=>{ if(letters(q).s.length>=3 && !jobs.some(j=>j.q===q&&j.how===how)) jobs.push({q,how}); };
+  if (h && T.length-h.e>=3){ add(cut(at(h.e),raw.length),'search'); for (const b of [3,4,5,2,6]) if (h.e-b>=0) add(cut(at(h.e-b),raw.length),'prefix'); }   // "ey Deschanel" → "Zooey Deschanel"
+  if (h && h.s>=3){ add(cut(0,at(h.s)),'search'); for (const f of [4,3,5,2,6]) if (h.s+f<=T.length) add(cut(0,at(h.s+f)),'prefix'); }      // "Brad" + "Pitt"
+  for (const w of raw.split(/\s+/)) if (letters(w).s.length>=4) add(w.replace(/[^\p{L}.'-]/gu,''),'search');
+  add(cut(0,raw.length),'search');
+  const list=jobs.slice(0,10), pages=new Map();
+  for (let i=0;i<list.length;i+=3)   // a few at a time, to stay polite to Wikipedia
+    for (const ps of await Promise.all(list.slice(i,i+3).map(j=>wikiPages(j.q,j.how)))) for (const p of ps) if(!pages.has(p.title)) pages.set(p.title,p);
+  const placeLetters = h ? T.slice(h.s,h.e) : '';
+  const scored=[...pages.values()].map(p=>{ const nm=letters(p.title.replace(/\s*\(.*\)$/,'')).s, got=cover(nm,T); return {...p, got, cov:nm.length?got/nm.length:0, same:nm===placeLetters}; })
+    .filter(p=>p.got>=5 && p.cov>=0.7 && !p.same).sort((a,b)=>b.cov-a.cov || b.got-a.got || a.rank-b.rank).slice(0,8);
+  return (await onlyPeople(scored))[0] || null;
+}
+// Both guesses together. A "place" found inside the celebrity's own name (Hünfeld in Seinfeld) is dropped.
+async function guessBoth(text){
+  const T=letters(text).s, places=guessPlaces(text);
+  let celeb=await guessCeleb(text, places[0]);
+  const nm=celeb?letters(celeb.title.replace(/\s*\(.*\)$/,'')).s:'';
+  const ok=places.filter(g=>!nm || !nm.includes(T.slice(g.hit.s,g.hit.e)));
+  if (ok[0]!==places[0] && ok[0] && !celeb) celeb=await guessCeleb(text, ok[0]);
+  return {place:ok[0]||null, celeb};
 }
 // places the local list doesn't know (neighbourhoods, landmarks, small towns) come from Photon (OpenStreetMap)
 let photonTimer=null, photonHits=[], photonQ='';
@@ -728,7 +797,31 @@ map.on('click',e=>{
   pending = {lat:+e.latlng.lat.toFixed(5), lng:+e.latlng.wrap().lng.toFixed(5), tier:tierFor(map.getZoom()), place:typed, existing:null};
   setPin(pending); setSheet('full'); render();
 });
+// Typing the portmantown fills in the celebrity (and, in the main add form, the place). Both stay editable:
+// a box someone has typed in themselves is never overwritten.
+let guessTimer=null, guessSeq=0;
+const autoFilled={};   // box id -> the value we put there
+function autoGuess(textId){
+  clearTimeout(guessTimer);
+  const text=$(textId)?.value.trim()||'';
+  if (letters(text).s.length<7) return;
+  guessTimer=setTimeout(async()=>{
+    const seq=++guessSeq, main=textId==='npText', celebId=main?'npCeleb':'newCeleb', placeId='npPlace';
+    const free=id=>{ const el=$(id); return el && (!el.value.trim() || el.value===autoFilled[id]); };
+    if (!free(celebId) && !(main && free(placeId))) return;
+    const note=$('guessNote'); if (note) note.textContent='Guessing the celebrity'+(main?' and place…':'…');
+    let place=null, celeb=null;
+    if (main){ await loadGaz(); ({place, celeb} = await guessBoth(text)); }
+    else { const p=P.get(selected), T=letters(text).s, h=p?placeHit(T, letters(p.place.split(/[,(]/)[0]).s):null; celeb=await guessCeleb(text, h?{hit:h}:null); }
+    if (seq!==guessSeq || ($(textId)?.value.trim()||'')!==text) return;
+    const said=[];
+    if (celeb && free(celebId)){ const v=celeb.title; $(celebId).value=v; autoFilled[celebId]=v; if(main) draft[celebId]=v; $(celebId+'Sugg') && ($(celebId+'Sugg').innerHTML=''); said.push('celebrity'); }
+    if (main && place && free(placeId)){ pickPlace(place); autoFilled[placeId]=$(placeId).value; said.push('place'); }
+    const n=$('guessNote'); if (n) n.textContent = said.length ? `We guessed the ${said.join(' and ')} from your portmantown. Change ${said.length>1?'them':'it'} if we got it wrong.` : '';
+  }, 900);
+}
 document.addEventListener('input',e=>{
+  if (e.target.id==='npText' || e.target.id==='newText') autoGuess(e.target.id);
   if (e.target.id==='newCeleb' || e.target.id==='npCeleb'){ clearTimeout(celebTimer); const i=e.target; celebTimer=setTimeout(()=>suggestCelebs(i, i.id+'Sugg'),250); }
   if (e.target.id==='edPlace'){ pending=null; pinText(); loadGaz().then(()=>showSugg()); showSugg(); return; }
   if (!composing) return;
