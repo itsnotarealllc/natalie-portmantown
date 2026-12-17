@@ -82,6 +82,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .list .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
 .rep{color:var(--pink);font-weight:700}
 .formhead{margin:4px 0 2px;font-size:16px;font-weight:700;line-height:1.35}.formhead .pin{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#otherPlace{display:block;margin:6px 0 0;text-align:start}
+.queue{list-style:none;margin:6px 0 18px;padding:0;display:grid;gap:8px}.queue li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:10px}.queue .ph{width:40px;height:40px}.queue small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.queue .acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.queue .acts button{min-height:36px;padding:6px 14px;width:auto}#queue h2 .n{font-size:13px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
 .sugg:empty{display:none}.sugg{margin-top:-6px;border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:0}.sugg li button{min-height:44px}.sugg li button.lnk{display:block;width:auto;text-align:start;padding:8px 10px;min-height:40px}
 .credits{font-size:12px;color:var(--mute);margin:8px 0 0}
 /* map labels */
@@ -382,11 +383,17 @@ function renderList(v){
   }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
   if (!$('plist')){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
+    <div id="queue"></div>
     <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
   }
+  // admin: new names waiting for a yes or no, newest first
+  const waiting = me.isAdmin && !q ? names.filter(c=>!okd(c)).sort((a,b)=>(b.at||0)-(a.at||0)) : [];
+  $('queue').innerHTML = !waiting.length ? '' : `<h2>To approve <span class="n">${waiting.length}</span></h2><ul class="queue">${waiting.map(c=>`<li>
+      ${photo(c,'ph')}<div><b>${fancy(c)}</b><small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${esc(c.place)} · ${c.credit?'by '+esc(c.credit):'by Anon'}${reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong>`:''}</small>
+      <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
   $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>`<li><button data-go="${esc(p.id)}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button></li>`).join('')
@@ -597,6 +604,7 @@ document.addEventListener('click',e=>{
   else if (t.dataset.report) report(t.dataset.report);
   else if (t.dataset.clear) clearReports(t.dataset.clear);
   else if (t.dataset.ok){ Store.updateName(t.dataset.ok,{approved:true}).catch(err=>alert0(fail(err))); }
+  else if (t.dataset.qedit){ const c=names.find(n=>n.id===t.dataset.qedit); if(c){ select(c.placeId); editing=c.id; setSheet('full'); render(); startEditPin(); $('edText')?.focus(); } }
   else if (t.dataset.edit){ editing=t.dataset.edit; setSheet('full'); render(); startEditPin(); $('edText')?.focus(); }
   else if (t.id==='edCancel'){ editing=null; endEditPin(); render(); }
   else if (t.dataset.del){
