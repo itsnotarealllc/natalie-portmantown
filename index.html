@@ -143,6 +143,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const VIEWS = {world:[[-50,-170],[72,175]], usa:[[24,-125],[50,-66]], nyc:[[40.56,-74.1],[40.8,-73.8]], europe:[[35,-12],[62,32]]};
 const MINZOOM = {1:2, 2:4, 3:5.5, 4:9.5};   // tier -> zoom at which its label appears
 const NEWZOOM = 11;   // the most anyone must zoom in to see a name the admin hasn't approved yet
+const LONELYZOOM = 3, LONELYGAP = 20;   // from this zoom, an approved name with nothing within this many pixels shows early (or as a photo dot if only that fits)
 const NEWSTEPS = 3;   // unapproved names show this many zoom levels later than approved ones (a province sooner than a street)
 const okd = n => n.approved !== false;   // names from before approvals existed count as approved
 const okImg = s => typeof s==='string' && (/^img\/[a-z0-9-]+\.jpg$/.test(s) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s\"'<>?]+$/.test(s));
@@ -306,12 +307,17 @@ function drawMarkers(){
   declutter();
 }
 function declutter(){
-  const z = map.getZoom(), placed = [];
+  const z = map.getZoom(), placed = [], lonely = [];
   let hidden = 0;
   for (const [id,m] of [...markers.entries()].sort((a,b)=>b[1]._pri-a[1]._pri)){
     const el = m.getElement(); if(!el) continue;
     const isSel = id===selected;
-    if (z < (m._new && !m._mine ? Math.min(NEWZOOM, MINZOOM[m._tier]+NEWSTEPS) : MINZOOM[m._tier]) && !isSel){ el.classList.add('off'); hidden++; continue; }
+    if (z < (m._new && !m._mine ? Math.min(NEWZOOM, MINZOOM[m._tier]+NEWSTEPS) : MINZOOM[m._tier]) && !isSel){
+      // too small for this zoom: an approved name may still show if nothing else is near it (see below)
+      el.classList.add('off'); hidden++;
+      if (!m._new && z >= LONELYZOOM) lonely.push(m);
+      continue;
+    }
     el.classList.remove('off');
     const pt = map.latLngToContainerPoint(m.getLatLng());
     // try the name to the right of the photo, then to the left; if both collide, show just a small photo dot
@@ -323,6 +329,21 @@ function declutter(){
     el.classList.toggle('dot',hit); el.classList.toggle('left',side==='left'&&!hit); el.classList.toggle('sel',isSel);
     el.style.zIndex = isSel?3000:hit?0:1000;
     if (hit){ hidden++; placed.push({x1:pt.x-9,x2:pt.x+9,y1:pt.y-9,y2:pt.y+9}); } else placed.push(box);
+  }
+  // lonely places: in an empty part of the map, show a name early so the area doesn't look blank.
+  // It needs a clear margin all round, so it never crowds a name that belongs at this zoom.
+  const W = map.getSize(), M = LONELYGAP;
+  for (const m of lonely){
+    const el = m.getElement(), pt = map.latLngToContainerPoint(m.getLatLng());
+    if (pt.x<0||pt.y<0||pt.x>W.x||pt.y>W.y) continue;
+    const right = {x1:pt.x-15,x2:pt.x-13+m._w,y1:pt.y-15,y2:pt.y+15}, left = {x1:pt.x+13-m._w,x2:pt.x+15,y1:pt.y-15,y2:pt.y+15};
+    const free = b => !placed.some(p=>b.x1-M<p.x2&&b.x2+M>p.x1&&b.y1-M<p.y2&&b.y2+M>p.y1);
+    const box = free(right) ? right : free(left) ? left : null;
+    if (box){ el.classList.remove('off','dot','sel'); el.classList.toggle('left',box===left); el.style.zIndex = 900; placed.push(box); hidden--; continue; }
+    // no room for the name: a small photo dot still shows there's something here
+    const dot = {x1:pt.x-9,x2:pt.x+9,y1:pt.y-9,y2:pt.y+9};
+    if (placed.some(p=>dot.x1+4<p.x2&&dot.x2-4>p.x1&&dot.y1+4<p.y2&&dot.y2-4>p.y1)) continue;
+    el.classList.remove('off','sel','left'); el.classList.add('dot'); el.style.zIndex = 0; placed.push(dot);
   }
 }
 map.on('zoomend',drawMarkers); map.on('moveend',declutter);
