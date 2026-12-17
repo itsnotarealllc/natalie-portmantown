@@ -486,7 +486,7 @@ function renderList(v){
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
 }
 function renderNewPlace(v){
-  v.innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>Add a portmantown</h2><p class="place">A celebrity and a place, mashed together.</p></div><button class="x" id="npCancel" aria-label="Close">×</button></div>
+  v.innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>Add a portmantown</h2><p class="place">A person and a place, mashed together.</p></div><button class="x" id="npCancel" aria-label="Close">×</button></div>
   <form id="newPlace" autocomplete="off" style="border:0;padding:0">
     <label>Portmantown<input id="npText" placeholder="e.g. Kalamazooey Deschanel" maxlength="80" required></label>
     <p class="note" id="guessNote" role="status"></p>
