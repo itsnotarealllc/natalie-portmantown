@@ -9,6 +9,10 @@ window.Store = (() => {
   const cfg = window.NPT_CONFIG || {};
   let sb = null, uid = null, admin = false;
   let myVotes = {}, myReports = {};
+  // Phones drop the live connection when the tab is in the background: catch up on anything missed when it comes back
+  const reloads = [];
+  const catchUp = () => { if (document.visibilityState === 'visible') reloads.forEach(r => r()); };
+  document.addEventListener('visibilitychange', catchUp); addEventListener('online', catchUp); addEventListener('pageshow', e => e.persisted && catchUp());
 
   const toName = r => ({ id: r.id, placeId: r.place_id, place: r.place, lat: r.lat, lng: r.lng, tier: r.tier, text: r.text,
     celeb: r.celeb, hl: r.hl, img: r.img, wiki: r.wiki, credit: r.credit, note: r.note, by: r.by,
@@ -30,7 +34,7 @@ window.Store = (() => {
       try { cb(await load(), true); } catch (e) { onErr?.(e); }
       busy = false; if (again) { again = false; run(); }
     };
-    run();
+    run(); reloads.push(run);
     sb.channel('npt-' + table).on('postgres_changes', { event: '*', schema: 'public', table },
       () => { clearTimeout(t); t = setTimeout(run, 400); }).subscribe();
   }
