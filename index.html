@@ -464,7 +464,7 @@ function placeBody(p){
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
         <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk rep-btn" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
-        <span class="vote">${multi?`<button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'}${count(c.votes)}</button>`:''}${likeBtn(c)}</span>
+        <span class="vote">${multi?`<button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'}${count(c.votes)}</button>`:likeBtn(c)}</span>
       </li>`).join('')}</ol>
     ${celebVotes(p,ro)}
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
@@ -1034,7 +1034,8 @@ function renderStats(){
   for (const v of Object.values(votes)) for (const k of Object.keys(v||{})) k.startsWith(LIKE)?likes++ : k.startsWith(CELEB)?celebVotes++ : placeVotes++;
   const reported = new Set(Object.values(reports).flatMap(r=>Object.keys(r||{}))).size;
   const cands = [...P.values()].flatMap(p=>p.cands);
-  const liked = cands.filter(c=>c.likes).sort((a,b)=>b.likes-a.likes).slice(0,5);
+  const fans = c => (c.likes||0) + (c.votes||0);   // a vote counts as a like
+  const liked = cands.filter(fans).sort((a,b)=>fans(b)-fans(a)).slice(0,5);
   const busy = [...P.values()].filter(p=>p.total).sort((a,b)=>b.total-a.total).slice(0,5);
   const tile = (n,l) => `<div><b>${n}</b><small>${l}</small></div>`;
   el.innerHTML = `
@@ -1046,7 +1047,7 @@ function renderStats(){
     <div class="tiles">${tile(since(1),'last 24 hours')}${tile(since(7),'last 7 days')}${tile(names.length,'total')}${tile(P.size,'places')}</div>
     <h3>Activity</h3>
     <div class="tiles">${tile(placeVotes,'votes')}${tile(celebVotes,'best-place votes')}${tile(likes,'likes')}${tile(reported,'names reported')}</div>
-    ${liked.length?`<h3>Most liked</h3><ol class="top">${liked.map(c=>`<li><button class="lnk" data-go="${esc(c.placeId)}">${esc(c.text)}</button> <span>${c.likes}</span></li>`).join('')}</ol>`:''}
+    ${liked.length?`<h3>Most liked <small>(likes + votes)</small></h3><ol class="top">${liked.map(c=>`<li><button class="lnk" data-go="${esc(c.placeId)}">${esc(c.text)}</button> <span>${fans(c)}</span></li>`).join('')}</ol>`:''}
     ${busy.length?`<h3>Most voted places</h3><ol class="top">${busy.map(p=>`<li><button class="lnk" data-go="${esc(p.id)}">${esc(p.place)}</button> <span>${p.total}</span></li>`).join('')}</ol>`:''}`;
 }
 document.addEventListener('toggle', e=>{ if (e.target.id==='stats'){ statsOpen = e.target.open; if (statsOpen) renderStats(); } }, true);   // vote counts show only from 2 up
