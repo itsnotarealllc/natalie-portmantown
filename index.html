@@ -73,6 +73,8 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lnk{background:none;color:var(--mute);min-height:32px;padding:0 4px;font-size:13px;font-weight:600;text-decoration:underline}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
 .primary{background:var(--pink);color:#fff}
+.addcta{width:100%;min-height:52px;font-size:17px;box-shadow:0 3px 12px #0003}
+.head{display:grid;gap:6px}.head h2:empty{display:none}.head .place{text-align:center}
 .ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
 form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -133,7 +135,6 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
   <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
   <div class="chips"><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
-<button id="addBtn" class="fab" aria-pressed="false">+ Add a portmantown</button>
 <div class="banner">Tap the map where it goes · <u id="cancelAdd">back</u></div>
 <section id="sheet" aria-label="Places"><button class="grab" id="grab" aria-label="Expand or collapse the list"><span></span></button><div class="scroll" id="scroll"><div id="view"><p class="status">Loading the map…</p></div></div></section>
 
@@ -158,7 +159,7 @@ const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
 
 // ---------- layout: bottom sheet on phones, side panel on wide screens ----------
 const wide = () => matchMedia('(min-width:900px)').matches;
-const SHEET = {peek:116, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
+const SHEET = {peek:140, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
 let sheetState = 'peek';
 function sheetPx(st=sheetState){ const v=SHEET[st]; return typeof v==='function'?v():v; }
 function setSheet(st){ sheetState=st; document.body.dataset.sheet=st; document.documentElement.style.setProperty('--sheet', (wide()?0:sheetPx())+'px'); }
@@ -436,7 +437,7 @@ function renderList(v){
   if (!$('plist')){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     <div id="queue"></div>
-    <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    <div class="head"><button class="primary addcta" id="addBtn">+ Add a portmantown</button><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
@@ -446,7 +447,8 @@ function renderList(v){
   $('queue').innerHTML = !waiting.length ? '' : `<h2>To approve <span class="n">${waiting.length}</span></h2><ul class="queue">${waiting.map(c=>`<li>
       ${photo(c,'ph')}<div><b>${fancy(c)}</b><small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${esc(c.place)} · ${c.credit?'by '+esc(c.credit):'by Anon'}${reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong>`:''}</small>
       <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
-  $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
+  $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : '';
+  $('addBtn').hidden = !!q;
   $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
     return `<li${isOpen?' class="open"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
@@ -853,13 +855,11 @@ function startAdding(carry){
   if (me.canWrite===false){ alert0('Adding needs edit access from the map’s owner.'); return; }
   if (editing) endEditPin();
   selected=null; editing=null; composing=true; pending=null; draft=carry||{};
-  $('addBtn').setAttribute('aria-pressed','true'); $('addBtn').textContent='Cancel';
   drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $(carry?.npText?'npPlace':'npText')?.focus();
   loadGaz();
 }
 function stopAdding(quiet){
   composing=false; adding=false; pending=null; draft={}; document.body.classList.remove('adding');
-  $('addBtn').setAttribute('aria-pressed','false'); $('addBtn').textContent='+ Add a portmantown';
   if (pinMarker){ map.removeLayer(pinMarker); pinMarker=null; }
   if (!quiet) render();
 }
