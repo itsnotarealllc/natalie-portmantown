@@ -85,6 +85,7 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .queue{list-style:none;margin:6px 0 18px;padding:0;display:grid;gap:8px}.queue li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:10px}.queue .ph{width:40px;height:40px}.queue small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.queue .acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.queue .acts button{min-height:36px;padding:6px 14px;width:auto}#queue h2 .n{font-size:13px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
 .sugg:empty{display:none}.sugg{margin-top:-6px;border:1.5px solid var(--line);border-radius:12px;padding:4px;gap:0}.sugg li button{min-height:44px}.sugg li button.lnk{display:block;width:auto;text-align:start;padding:8px 10px;min-height:40px}
 .credits{font-size:12px;color:var(--mute);margin:8px 0 0}
+.credits a{color:var(--ink);font-weight:600}
 /* map labels */
 .lbl{background:none;border:0}
 .lb{position:absolute;left:-14px;top:-14px;display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;padding:2px}
@@ -387,7 +388,7 @@ function renderList(v){
     <div id="queue"></div>
     <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
-    <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
+    <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
   }
   // admin: new names waiting for a yes or no, newest first
