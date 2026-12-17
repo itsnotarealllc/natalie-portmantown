@@ -67,7 +67,11 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .vote{grid-row:1/span 2;grid-column:3}
 .vote button{background:var(--soft);color:var(--ink);padding:0 14px;min-width:84px}
 .vote button[aria-pressed=true]{background:var(--pink);color:#fff}
-.like{color:var(--mute);text-decoration:none!important;font-weight:700;padding:0 2px;min-height:0}.like{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}.like .thumb{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .15s}.like[aria-pressed=true]{color:var(--pink)}.like[aria-pressed=true] .thumb{fill:currentColor;transform:scale(1.12)}
+.vote{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.vote .like{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--pink);border:1.5px solid var(--pink);min-height:38px;padding:0 14px;min-width:84px;font-weight:700}
+.like .thumb{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .15s}
+.vote .like[aria-pressed=true]{background:var(--pink);color:#fff}.like[aria-pressed=true] .thumb{fill:currentColor;transform:scale(1.1)}
+.cand.solo .vote{flex-direction:row;margin-top:8px}.cand.solo .vote .like{min-width:0}
 .rival{margin:18px 0 4px}.rival ol{display:grid;gap:8px}.rival .note{margin:0 0 8px}.rival small .lnk{color:inherit;text-decoration:underline;padding:0;min-height:0}
 .lnk{background:none;color:var(--mute);min-height:32px;padding:0 4px;font-size:13px;font-weight:600;text-decoration:underline}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
@@ -458,8 +462,8 @@ function placeBody(p){
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
-        <small>${likeBtn(c)} · ${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
-        ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'}${count(c.votes)}</button></span>`:''}
+        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        <span class="vote">${multi?`<button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'}${count(c.votes)}</button>`:''}${likeBtn(c)}</span>
       </li>`).join('')}</ol>
     ${celebVotes(p,ro)}
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
@@ -1047,7 +1051,7 @@ function renderStats(){
 document.addEventListener('toggle', e=>{ if (e.target.id==='stats'){ statsOpen = e.target.open; if (statsOpen) renderStats(); } }, true);   // vote counts show only from 2 up
 function likeBtn(c){
   const on = votes[me.uid]?.[LIKE+c.id]===c.id;
-  return `<button class="lnk like" data-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}" ${me.canWrite===false?'disabled':''}>${THUMB}${c.likes>=2?' '+c.likes:''}</button>`;   // a count only once there are 2+
+  return `<button class="like" data-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}" ${me.canWrite===false?'disabled':''}>${THUMB}${c.likes>=2?' '+c.likes:''}</button>`;   // a count only once there are 2+
 }
 async function vote(nid, celeb=false){
   if (!me.uid || voting) return;
