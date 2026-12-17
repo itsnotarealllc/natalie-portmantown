@@ -446,13 +446,13 @@ function render(){
 function placeBody(p){
   const mine = votes[me.uid]?.[p.id], multi = p.cands.length>1, ro = me.canWrite===false;
   return `
-    ${multi?`<p class="place">${p.cands.length} names · ${p.total} ${p.total===1?'vote':'votes'} · vote for the best</p>`:''}
+    ${multi?`<p class="place">${p.cands.length} names${p.total>=2?` · ${p.total} votes`:''} · vote for the best</p>`:''}
     <ol>${p.cands.map((c,i)=> editing===c.id ? editForm(c) : `
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
         <small>${likeBtn(c)} · ${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
-        ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
+        ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'}${count(c.votes)}</button></span>`:''}
       </li>`).join('')}</ol>
     ${celebVotes(p,ro)}
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
@@ -981,10 +981,10 @@ function celebVotes(p,ro){
   return p.cands.filter(c=>okd(c) && CELEBS.has(c.ckey) && !seen.has(c.ckey) && seen.add(c.ckey)).map(c=>{
     const list = CELEBS.get(c.ckey), total = list.reduce((s,x)=>s+x.cvotes,0);
     return `<section class="rival"><h3 class="formhead">Which ${esc(c.celeb)} is best?</h3>
-      <p class="note">${esc(c.celeb)} is in ${list.length} places${total?` · ${total} ${total===1?'vote':'votes'}`:''}. Vote for your favorite.</p>
+      <p class="note">${esc(c.celeb)} is in ${list.length} places${total>=2?` · ${total} votes`:''}. Vote for your favorite.</p>
       <ol>${list.map((x,i)=>`<li class="cand${i===0&&x.cvotes?' lead':''}">${photo(x,'ph')}<b>${fancy(x)}</b>
         <small>${x.placeId===p.id?'Here':`<button class="lnk" data-go="${esc(x.placeId)}">${esc(x.place)}</button>`}</small>
-        <span class="vote"><button data-cvote="${esc(x.id)}" aria-pressed="${mine[c.ckey]===x.id}" ${ro?'disabled':''}>${mine[c.ckey]===x.id?'Voted':'Vote'} · ${x.cvotes}</button></span></li>`).join('')}</ol></section>`;
+        <span class="vote"><button data-cvote="${esc(x.id)}" aria-pressed="${mine[c.ckey]===x.id}" ${ro?'disabled':''}>${mine[c.ckey]===x.id?'Voted':'Vote'}${count(x.cvotes)}</button></span></li>`).join('')}</ol></section>`;
   }).join('');
 }
 
@@ -999,6 +999,7 @@ function slide(el, open, done){
 
 let voting=false;
 const THUMB = '<svg class="thumb" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3m0 11V11m0 11h10.3a2 2 0 0 0 2-1.7l1.4-9A2 2 0 0 0 18.7 9H14V5a3 3 0 0 0-3-3L7 11"/></svg>';
+const count = n => n>=2 ? ` · ${n}` : '';   // vote counts show only from 2 up
 function likeBtn(c){
   const on = votes[me.uid]?.[LIKE+c.id]===c.id;
   return `<button class="lnk like" data-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}" ${me.canWrite===false?'disabled':''}>${THUMB}${c.likes>=2?' '+c.likes:''}</button>`;   // a count only once there are 2+
