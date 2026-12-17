@@ -632,7 +632,7 @@ function select(id,fromMap){
   drawMarkers(); render();
   const row = document.querySelector('#plist li.open');
   if (row) slide(row.querySelector('.detail'), true);
-  if (row) $('scroll').scrollTop += row.getBoundingClientRect().top - $('scroll').getBoundingClientRect().top - 8; else if (!id) $('scroll').scrollTop=0;
+  if (row) $('scroll').scrollTop += row.getBoundingClientRect().top - $('scroll').getBoundingClientRect().top - 8;
 }
 
 // ---------- actions ----------
