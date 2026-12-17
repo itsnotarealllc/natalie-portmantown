@@ -239,6 +239,32 @@ function focusOn(p,z){ // centre a place inside the visible part of the map
     setSheet(near); });
   g.addEventListener('pointercancel',()=>{ y0=null; sh.classList.remove('drag'); setSheet(sheetState); });
 }
+{ // pull the list down past its top to lower the panel and see the map
+  const sc=$('scroll'), sh=$('sheet'); let y0=null, h0=0, pulling=false;
+  sc.addEventListener('touchstart',e=>{ if (wide() || document.body.classList.contains('kb') || e.touches.length>1) return; y0=e.touches[0].clientY; h0=sheetPx(); pulling=false; },{passive:true});
+  sc.addEventListener('touchmove',e=>{
+    if (y0===null) return;
+    const y=e.touches[0].clientY;
+    if (!pulling){
+      if (sc.scrollTop>0){ y0=y; return; }   // still scrolling the list: start counting once it reaches the top
+      if (y-y0<=6) return;
+      pulling=true; y0=y; sh.classList.add('drag');
+    }
+    e.preventDefault();
+    const d=Math.max(0,y-y0);
+    document.documentElement.style.setProperty('--sheet',Math.max(SHEET.peek,h0-d)+'px');
+  },{passive:false});
+  const end=e=>{
+    if (y0===null) return;
+    const was=pulling; pulling=false; sh.classList.remove('drag');
+    if (was){
+      const h=h0-((e.changedTouches?.[0]?.clientY??y0)-y0), lower=['peek','half','full'].filter(st=>sheetPx(st)<h0-1);
+      setSheet(h0-h>60 && lower.length ? lower.reduce((a,b)=>Math.abs(sheetPx(b)-h)<Math.abs(sheetPx(a)-h)?b:a) : sheetState);
+    }
+    y0=null;
+  };
+  sc.addEventListener('touchend',end); sc.addEventListener('touchcancel',end);
+}
 // street map from zoom 7 (Esri's no-label gray canvas); below that, the clean outline map
 map.createPane('streets'); map.getPane('streets').style.zIndex=450; map.getPane('streets').style.pointerEvents='none';
 const dark = () => document.documentElement.dataset.theme!=='light' && (document.documentElement.dataset.theme==='dark' || matchMedia('(prefers-color-scheme: dark)').matches);
