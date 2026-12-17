@@ -74,7 +74,7 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
 .primary{background:var(--pink);color:#fff}
 .addcta{width:100%;min-height:52px;font-size:17px;box-shadow:0 3px 12px #0003}
-.head{display:grid;gap:6px}.head h2:empty{display:none}.head .place{text-align:center}
+.head{display:grid;gap:6px}.head h2:empty{display:none}.head .place:empty{display:none}
 .ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
 form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -159,7 +159,7 @@ const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
 
 // ---------- layout: bottom sheet on phones, side panel on wide screens ----------
 const wide = () => matchMedia('(min-width:900px)').matches;
-const SHEET = {peek:140, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
+const SHEET = {peek:126, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
 let sheetState = 'peek';
 function sheetPx(st=sheetState){ const v=SHEET[st]; return typeof v==='function'?v():v; }
 function setSheet(st){ sheetState=st; document.body.dataset.sheet=st; document.documentElement.style.setProperty('--sheet', (wide()?0:sheetPx())+'px'); }
@@ -449,7 +449,7 @@ function renderList(v){
       <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : '';
   $('addBtn').hidden = !!q;
-  $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
+  $('sub').textContent = q ? `For “${query.trim()}”` : '';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
     return `<li${isOpen?' class="open"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
