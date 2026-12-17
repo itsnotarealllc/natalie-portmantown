@@ -124,3 +124,16 @@ grant insert, update, delete on public.names to authenticated;
 grant insert, update, delete on public.votes to authenticated;
 grant select, insert, delete on public.reports to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- visits: one row per (anonymous) visitor per day, for the admin's stats. No IP address, device or page details.
+create table if not exists public.visits (
+  day     date not null default (now() at time zone 'utc')::date,
+  visitor uuid not null default auth.uid() references auth.users on delete cascade,
+  primary key (day, visitor)
+);
+alter table public.visits enable row level security;
+drop policy if exists "visits: own insert" on public.visits;
+create policy "visits: own insert" on public.visits for insert to authenticated with check (visitor = auth.uid() and day = (now() at time zone 'utc')::date);
+drop policy if exists "visits: admin reads" on public.visits;
+create policy "visits: admin reads" on public.visits for select to authenticated using (public.is_admin());
+grant select, insert on public.visits to authenticated;

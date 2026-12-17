@@ -58,6 +58,7 @@ window.Store = (() => {
       }
       uid = session?.user?.id || null;
       if (uid) { const r = await sb.rpc('is_admin'); admin = !r.error && !!r.data; }
+      if (uid && !admin) this.logVisit();
       return { ok: true, uid, canWrite: !!uid, isAdmin: admin, email: session?.user?.email || '' };
     },
     // Admin sign-in: emails a link that comes back to this page.
@@ -68,6 +69,20 @@ window.Store = (() => {
     async signInWithPassword(email, password) {
       ok(await sb.auth.signInWithPassword({ email, password }));
       location.reload();
+    },
+    // one row per visitor per day, for the admin's stats (no IP, device or page details)
+    async logVisit() {
+      const day = new Date().toISOString().slice(0, 10);
+      try { if (localStorage.getItem('npt-visit') === day) return; } catch {}
+      const { error } = await sb.from('visits').insert({});
+      if (!error || /duplicate/i.test(error.message)) try { localStorage.setItem('npt-visit', day); } catch {}
+    },
+    // admin only: visits of the last `days` days, and the all-time count of distinct visitors
+    async visits(days = 30) {
+      const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+      const rows = ok(await sb.from('visits').select('day,visitor').gte('day', since).range(0, 49999));
+      const every = await all('visits', 'visitor');
+      return { rows, everyone: new Set(every.map(r => r.visitor)).size };
     },
     async signOut() { await sb.auth.signOut(); location.reload(); },
 
