@@ -629,10 +629,28 @@ function select(id,fromMap){
     const p=P.get(id); focusOn(p, fromMap?map.getZoom():Math.max(map.getZoom(),MINZOOM[p.tier]+1));
     document.activeElement?.id==='search' && document.activeElement.blur();
   }
+  const sc = $('scroll'), was = id && [...document.querySelectorAll('#plist>li>button')].find(b=>b.dataset.go===id);
+  const wasTop = was ? was.getBoundingClientRect().top : null;
   drawMarkers(); render();
   const row = document.querySelector('#plist li.open');
-  if (row) slide(row.querySelector('.detail'), true);
-  if (row) $('scroll').scrollTop += row.getBoundingClientRect().top - $('scroll').getBoundingClientRect().top - 8;
+  if (!row) return;
+  if (wasTop!==null) sc.scrollTop += row.getBoundingClientRect().top - wasTop;   // keep the tapped row where it was...
+  slide(row.querySelector('.detail'), true);
+  glide(sc, sc.scrollTop + row.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8);   // ...then carry it to the top as it opens
+}
+// scroll smoothly, in step with the panel sliding open; a touch or wheel stops it
+let glideId = 0;
+function glide(el, to, ms=550){
+  const id = ++glideId, from = el.scrollTop, t0 = performance.now();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ el.scrollTop = to; return; }
+  const stop = () => { glideId++; };
+  el.addEventListener('touchstart', stop, {once:true, passive:true}); el.addEventListener('wheel', stop, {once:true, passive:true});
+  const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+  (function step(now){
+    if (id!==glideId) return;
+    const t = Math.min(1,(now-t0)/ms); el.scrollTop = from + (to-from)*ease(t);
+    if (t<1) requestAnimationFrame(step);
+  })(t0);
 }
 
 // ---------- actions ----------
