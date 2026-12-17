@@ -906,7 +906,7 @@ function slide(el, open, done){
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches){ done?.(); return; }
   const h = el.scrollHeight, frames = [{height:'0px',opacity:0,paddingTop:'0px'},{height:h+'px',opacity:1,paddingTop:getComputedStyle(el).paddingTop}];
   el.style.overflow = 'hidden';
-  const a = el.animate(open?frames:frames.reverse(), {duration:open?320:240, easing:'cubic-bezier(.2,.8,.2,1)', fill:open?'none':'forwards'});
+  const a = el.animate(open?frames:frames.reverse(), {duration:open?550:420, easing:'cubic-bezier(.4,0,.2,1)', fill:open?'none':'forwards'});
   a.onfinish = () => { el.style.overflow = ''; done?.(); };
 }
 
