@@ -19,6 +19,7 @@
 --lab:light-dark(#141414,#f4f4f6);--celeb:light-dark(#5a5a5a,#b9bcc8);--halo:light-dark(#fff,#0d1220);
 --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow:hidden}
@@ -503,14 +504,14 @@ function renderList(v){
   if (open && !list.some(x=>x.p===open)) list.unshift({p:open,c:open.lead});
   if (!$('plist')){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
-    <details id="stats"${me.isAdmin?'':' hidden'}${statsOpen?' open':''}><summary>Stats</summary><div id="statsBody"></div></details>
+    ${me.isAdmin?`<details id="stats"${statsOpen?' open':''}><summary>Stats</summary><div id="statsBody"></div></details>`:''}
     <div id="queue"></div>
     <div class="head"><button class="primary addcta" id="addBtn" aria-expanded="false">+ Add a portmantown</button><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
   }
-  if (me.isAdmin) renderStats();
+  if (me.isAdmin) renderStats(); else $('stats')?.remove();   // never for visitors
   // admin: new names waiting for a yes or no, newest first
   const waiting = me.isAdmin && !q ? names.filter(c=>!okd(c)).sort((a,b)=>(b.at||0)-(a.at||0)) : [];
   $('queue').innerHTML = !waiting.length ? '' : `<h2>To approve <span class="n">${waiting.length}</span></h2><ul class="queue">${waiting.map(c=>`<li>
