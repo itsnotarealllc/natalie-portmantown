@@ -34,8 +34,15 @@ input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;bo
 .bar{display:flex;align-items:center;gap:8px;background:var(--pink);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 3px 12px #0003}
 h1{font:400 clamp(15px,4.8vw,21px)/1.05 Shrikhand,cursive;margin:0;color:#fff;white-space:nowrap;flex:none}
 .bar input{flex:1 1 0;min-width:96px;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:#121212}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 -12px;padding-inline:12px;scroll-padding-inline:12px;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
+.chips button.how{background:var(--pink);color:#fff}
+#how{border:0;border-radius:20px;padding:22px 22px 18px;max-width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 12px 40px #0008}
+#how::backdrop{background:#0009}
+#how[open]{animation:howIn .22s cubic-bezier(.4,0,.2,1)}@keyframes howIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+#how h2{font:400 24px/1.1 Shrikhand,cursive;color:var(--pink);margin:0 0 10px}
+#how p{margin:0 0 10px}#how ul{margin:0 0 16px;padding-left:20px;display:grid;gap:6px;list-style:disc}#how li::marker{color:var(--pink)}
+#howOk{width:100%}
 .chips button{flex:none;min-height:36px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 1px 4px #0003}
 /* add button */
 /* bottom sheet */
@@ -141,8 +148,12 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <div id="map" role="application" aria-label="Map of portmanteau place names"></div>
 <div class="top">
   <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
-  <div class="chips"><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
+  <div class="chips"><button id="howBtn" class="how" aria-haspopup="dialog">How to play</button><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
+<dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
+  <p>Make a portmanteau of a person and a place mashed together, like <b>Brad Pittsburgh</b>.</p>
+  <ul><li><b>Explore</b> the map or search for a name.</li><li><b>Add your own</b> with “+ Add a portmantown”.</li><li><b>Like</b> your favorites, and <b>vote</b> where a place has several names.</li></ul>
+  <button id="howOk" class="primary" autofocus>Got it</button></dialog>
 <div class="banner">Tap the map where it goes · <u id="cancelAdd">back</u></div>
 <section id="sheet" aria-label="Places"><button class="grab" id="grab" aria-label="Expand or collapse the list"><span></span></button><div class="scroll" id="scroll"><div id="view"><p class="status">Loading the map…</p></div></div></section>
 
@@ -833,6 +844,8 @@ function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
 
 document.addEventListener('click',e=>{
   const t = e.target.closest('button,u'); if(!t) return;
+  if (t.id==='howBtn'){ $('how').showModal(); return; }
+  if (t.id==='howOk'){ $('how').close(); return; }
   if (t.dataset.v){ select(null); setSheet('peek'); map.flyToBounds(VIEWS[t.dataset.v],{duration:.6,...pad()}); }
   else if (t.dataset.go){
     if (t.dataset.go===selected && t.closest('#plist li.open>button')) slide(t.parentElement.querySelector('.detail'), false, ()=>select(null));
@@ -1087,6 +1100,7 @@ function refresh(){
 addEventListener('hashchange',()=>{ $('plist')?.remove(); if(location.hash==='#admin') setSheet('full'); render(); });
 $('search').addEventListener('input',e=>{ query=e.target.value; if(selected||composing){ selected=null; stopAdding(true); } if(sheetState!=='full') setSheet('full'); renderList($('view')); $('plist')||render(); });
 $('search').addEventListener('focus',()=>{ if(!selected&&!composing&&query) setSheet('full'); });
+$('how').addEventListener('click',e=>{ if (e.target===e.currentTarget) e.currentTarget.close(); });   // a tap outside the card closes it
 $('search').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=document.querySelector('#plist button'); if(b){ b.click(); } } });
 // ---------- data ----------
 (async()=>{
