@@ -85,9 +85,8 @@ form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .list li.open>button{border-radius:14px}.list li.open>button:hover{background:none}
 .list .chev{font-size:18px;color:var(--mute)}
 .detail .vote button[aria-pressed=false]{background:var(--bg)}
-.detail{display:grid;gap:14px;padding:4px 10px 0;animation:slideOpen .22s ease-out}
-@keyframes slideOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.detail{animation:none}}
+.detail{display:grid;gap:14px;padding:4px 10px 0}
+
 .rep{color:var(--pink);font-weight:700}
 .formhead{margin:4px 0 2px;font-size:16px;font-weight:700;line-height:1.35}.formhead .pin{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#otherPlace{display:block;margin:6px 0 0;text-align:start}
 .queue{list-style:none;margin:6px 0 18px;padding:0;display:grid;gap:8px}.queue li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:10px}.queue .ph{width:40px;height:40px}.queue small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.queue .acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.queue .acts button{min-height:36px;padding:6px 14px;width:auto}#queue h2 .n{font-size:13px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
@@ -632,6 +631,7 @@ function select(id,fromMap){
   }
   drawMarkers(); render();
   const row = document.querySelector('#plist li.open');
+  if (row) slide(row.querySelector('.detail'), true);
   if (row) $('scroll').scrollTop += row.getBoundingClientRect().top - $('scroll').getBoundingClientRect().top - 8; else if (!id) $('scroll').scrollTop=0;
 }
 
@@ -723,7 +723,10 @@ function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
 document.addEventListener('click',e=>{
   const t = e.target.closest('button,u'); if(!t) return;
   if (t.dataset.v){ select(null); setSheet('peek'); map.flyToBounds(VIEWS[t.dataset.v],{duration:.6,...pad()}); }
-  else if (t.dataset.go) select(t.dataset.go===selected && t.closest('#plist li.open>button') ? null : t.dataset.go);
+  else if (t.dataset.go){
+    if (t.dataset.go===selected && t.closest('#plist li.open>button')) slide(t.parentElement.querySelector('.detail'), false, ()=>select(null));
+    else select(t.dataset.go);
+  }
   else if (t.dataset.vote) vote(t.dataset.vote);
   else if (t.dataset.cvote) vote(t.dataset.cvote, true);
   else if (t.dataset.report) report(t.dataset.report);
@@ -896,6 +899,15 @@ function celebVotes(p,ro){
         <small>${x.placeId===p.id?'Here':`<button class="lnk" data-go="${esc(x.placeId)}">${esc(x.place)}</button>`}</small>
         <span class="vote"><button data-cvote="${esc(x.id)}" aria-pressed="${mine[c.ckey]===x.id}" ${ro?'disabled':''}>${mine[c.ckey]===x.id?'Voted':'Vote'} · ${x.cvotes}</button></span></li>`).join('')}</ol></section>`;
   }).join('');
+}
+
+// slide a place's panel open or shut
+function slide(el, open, done){
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches){ done?.(); return; }
+  const h = el.scrollHeight, frames = [{height:'0px',opacity:0,paddingTop:'0px'},{height:h+'px',opacity:1,paddingTop:getComputedStyle(el).paddingTop}];
+  el.style.overflow = 'hidden';
+  const a = el.animate(open?frames:frames.reverse(), {duration:open?320:240, easing:'cubic-bezier(.2,.8,.2,1)', fill:open?'none':'forwards'});
+  a.onfinish = () => { el.style.overflow = ''; done?.(); };
 }
 
 let voting=false;
