@@ -378,7 +378,7 @@ function renderList(v){
     return {p,c,rank};
   }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
   if (!$('plist')){
-    v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><label>Admin email<input id="adminEmail" type="email" autocomplete="email"></label><button type="button" class="primary" id="adminSend">Email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
+    v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     <div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
@@ -602,6 +602,12 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();
   const f = e.target, val = id => $(id).value.trim();
   if (!ready){ say('Not connected yet. Try again in a moment.'); return; }
+  if (f.id==='adminLogin'){
+    const em=val('adminEmail'), pw=$('adminPass').value; if(!em||!pw) return; $('adminMsg').textContent='Signing in…';
+    try{ await Store.signInWithPassword(em,pw); }
+    catch(err){ const m=String(err?.message||err?.code||''); $('adminMsg').textContent = /invalid|credentials/i.test(m) ? 'That email and password don’t match.' : 'That didn’t work: '+m; }
+    return;
+  }
   if (f.id==='addName'){
     const p=P.get(selected), text=val('newText'), celeb=val('newCeleb'), credit=val('newCredit');
     if (!p||!text) return;

@@ -60,6 +60,11 @@ window.Store = (() => {
     async sendSignInLink(email) {
       ok(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }));
     },
+    // Admin sign-in with a password: no email needed.
+    async signInWithPassword(email, password) {
+      ok(await sb.auth.signInWithPassword({ email, password }));
+      location.reload();
+    },
     async signOut() { await sb.auth.signOut(); location.reload(); },
 
     onNames(cb, onErr) { live('names', async () => (await all('names', '*')).map(toName), cb, onErr); },
