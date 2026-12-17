@@ -76,11 +76,18 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
 form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.list li button{width:100%;text-align:left;background:none;color:var(--ink);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;align-items:center;font-weight:400;min-height:52px}
-.list li button:hover{background:var(--soft)}
-.list .ph{grid-row:1/span 2;width:40px;height:40px;font-size:13px}
-.list b{font-weight:700}.list small{color:var(--mute);font-size:13px;grid-column:2}
-.list .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
+.list>li>button{width:100%;text-align:left;background:none;color:var(--ink);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;align-items:center;font-weight:400;min-height:52px}
+.list>li>button:hover{background:var(--soft)}
+.list>li>button .ph{grid-row:1/span 2;width:40px;height:40px;font-size:13px}
+.list>li>button b{font-weight:700}.list>li>button small{color:var(--mute);font-size:13px;grid-column:2}
+.list>li>button .n{grid-row:1/span 2;grid-column:3;font-size:13px;font-weight:700;color:var(--pink)}
+.list li.open{background:var(--soft);border-radius:14px;padding-bottom:12px}
+.list li.open>button{border-radius:14px}.list li.open>button:hover{background:none}
+.list .chev{font-size:18px;color:var(--mute)}
+.detail .vote button[aria-pressed=false]{background:var(--bg)}
+.detail{display:grid;gap:14px;padding:4px 10px 0;animation:slideOpen .22s ease-out}
+@keyframes slideOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.detail{animation:none}}
 .rep{color:var(--pink);font-weight:700}
 .formhead{margin:4px 0 2px;font-size:16px;font-weight:700;line-height:1.35}.formhead .pin{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#otherPlace{display:block;margin:6px 0 0;text-align:start}
 .queue{list-style:none;margin:6px 0 18px;padding:0;display:grid;gap:8px}.queue li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:10px}.queue .ph{width:40px;height:40px}.queue small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.queue .acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.queue .acts button{min-height:36px;padding:6px 14px;width:auto}#queue h2 .n{font-size:13px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
@@ -372,12 +379,14 @@ function render(){
   const v = $('view');
   if (composing) return renderNewPlace(v);
   if (!ready){ v.innerHTML = `<p class="status">${failed?'Can’t reach the names right now. Try again in a minute.':'Loading names…'}</p>`; return; }
-  const p = selected && P.get(selected);
-  if (!p) return renderList(v);
-  $('plist')?.remove();
+  renderList(v);
+  if (selected && $('newCredit')) try{ $('newCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
+}
+// the voting and add-your-own panel that slides open under a place's row in the list
+function placeBody(p){
   const mine = votes[me.uid]?.[p.id], multi = p.cands.length>1, ro = me.canWrite===false;
-  v.innerHTML = `
-    <div class="hero">${photo(p.lead,'ph')}<div><h2>${fancy(p.lead)}</h2><p class="place">${esc(p.place)}${multi?` · ${p.cands.length} names · ${p.total} ${p.total===1?'vote':'votes'}`:''}</p></div><button class="x" id="back" aria-label="Close">×</button></div>
+  return `
+    ${multi?`<p class="place">${p.cands.length} names · ${p.total} ${p.total===1?'vote':'votes'} · vote for the best</p>`:''}
     <ol>${p.cands.map((c,i)=> editing===c.id ? editForm(c) : `
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
@@ -398,7 +407,6 @@ function render(){
       <p class="note" id="formMsg" role="status"></p>
       ${ro?'':'<button type="button" class="lnk" id="otherPlace">Is yours for a different place? Add it there instead</button>'}
     </form>`;
-  try{ $('newCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
 }
 function editForm(c){
   return `<li class="cand"><form id="editName" data-id="${esc(c.id)}">
@@ -424,6 +432,8 @@ function renderList(v){
     const rank = has(norm(c.celeb))||has(norm(p.place)) ? 0 : has(norm(c.text)) ? 1 : 2;
     return {p,c,rank};
   }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
+  const open = selected && P.get(selected);
+  if (open && !list.some(x=>x.p===open)) list.unshift({p:open,c:open.lead});
   if (!$('plist')){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     <div id="queue"></div>
@@ -439,7 +449,8 @@ function renderList(v){
       <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : `${P.size} places, ${names.length} names`;
   $('sub').textContent = q ? `For “${query.trim()}”` : 'Where celebs and cities collide.';
-  $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>`<li><button data-go="${esc(p.id)}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button></li>`).join('')
+  $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
+    return `<li${isOpen?' class="open"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
 }
 function renderNewPlace(v){
@@ -619,7 +630,9 @@ function select(id,fromMap){
     const p=P.get(id); focusOn(p, fromMap?map.getZoom():Math.max(map.getZoom(),MINZOOM[p.tier]+1));
     document.activeElement?.id==='search' && document.activeElement.blur();
   }
-  drawMarkers(); render(); $('scroll').scrollTop=0;
+  drawMarkers(); render();
+  const row = document.querySelector('#plist li.open');
+  if (row) $('scroll').scrollTop += row.getBoundingClientRect().top - $('scroll').getBoundingClientRect().top - 8; else if (!id) $('scroll').scrollTop=0;
 }
 
 // ---------- actions ----------
@@ -710,7 +723,7 @@ function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
 document.addEventListener('click',e=>{
   const t = e.target.closest('button,u'); if(!t) return;
   if (t.dataset.v){ select(null); setSheet('peek'); map.flyToBounds(VIEWS[t.dataset.v],{duration:.6,...pad()}); }
-  else if (t.dataset.go) select(t.dataset.go);
+  else if (t.dataset.go) select(t.dataset.go===selected && t.closest('#plist li.open>button') ? null : t.dataset.go);
   else if (t.dataset.vote) vote(t.dataset.vote);
   else if (t.dataset.cvote) vote(t.dataset.cvote, true);
   else if (t.dataset.report) report(t.dataset.report);
