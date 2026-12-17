@@ -71,7 +71,7 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
 .primary{background:var(--pink);color:#fff}
 .addcta{width:100%;min-height:52px;font-size:17px;box-shadow:0 3px 12px #0003}
-.head{display:grid;gap:6px}.head h2:empty{display:none}.head .place:empty{display:none}
+.head{display:grid;gap:6px}.addform{padding:4px 2px 0}.addform>.place{margin:0}#addBtn[aria-expanded=true]{background:var(--soft);color:var(--ink);box-shadow:none}.head h2:empty{display:none}.head .place:empty{display:none}
 .ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
 form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -434,7 +434,7 @@ map.on('zoomend',drawMarkers); map.on('moveend',declutter);
 // ---------- panel ----------
 function render(){
   const v = $('view');
-  if (composing) return renderNewPlace(v);
+  if (composing){ renderList(v); return renderNewPlace(); }
   if (!ready){ v.innerHTML = `<p class="status">${failed?'Can’t reach the names right now. Try again in a minute.':'Loading names…'}</p>`; return; }
   renderList(v);
   if (selected && $('newCredit')) try{ $('newCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
@@ -494,7 +494,7 @@ function renderList(v){
   if (!$('plist')){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     <div id="queue"></div>
-    <div class="head"><button class="primary addcta" id="addBtn">+ Add a portmantown</button><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    <div class="head"><button class="primary addcta" id="addBtn" aria-expanded="false">+ Add a portmantown</button><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
@@ -505,14 +505,19 @@ function renderList(v){
       ${photo(c,'ph')}<div><b>${fancy(c)}</b><small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${esc(c.place)} · ${c.credit?'by '+esc(c.credit):'by Anon'}${reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong>`:''}</small>
       <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : '';
-  $('addBtn').hidden = !!q;
+  $('addBtn').hidden = !!q && !composing;
+  $('addBtn').setAttribute('aria-expanded', composing);
+  if (!composing) $('addSlot').innerHTML = '';
   $('sub').textContent = q ? `For “${query.trim()}”` : '';
   $('plist').innerHTML = list.length ? list.map(({p,c,rep})=>{ const isOpen = p===open; if (isOpen) c = p.lead;
     return `<li${isOpen?' class="open"':''}><button data-go="${esc(p.id)}" aria-expanded="${isOpen}">${photo(c,'ph')}<b>${fancy(c)}</b><small>${c.celeb?esc(c.celeb)+' · ':''}${esc(p.place)}${c.credit?' · '+esc(c.credit):''}</small>${isOpen?'<span class="n chev" aria-hidden="true">⌃</span>':rep?'<span class="n">reported</span>':p.cands.length>1?`<span class="n">${p.cands.length} names</span>`:''}</button>${isOpen?`<div class="detail">${placeBody(p)}</div>`:''}</li>`; }).join('')
     : `<li class="note">${names.length?'No matches.':'No names yet. Tap “Add a portmantown” to coin the first one.'}</li>`;
 }
-function renderNewPlace(v){
-  v.innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>Add a portmantown</h2><p class="place">A person and a place, mashed together.</p></div><button class="x" id="npCancel" aria-label="Close">×</button></div>
+// the add form slides open under the "Add a portmantown" button; it stays put (and keeps what's typed) while the list refreshes
+function renderNewPlace(){
+  const slot = $('addSlot'); if (!slot) return;
+  if ($('newPlace')){ pinText(); return; }
+  slot.innerHTML = `<div class="detail addform"><p class="place">A person and a place, mashed together.</p>
   <form id="newPlace" autocomplete="off" style="border:0;padding:0">
     <label>Portmantown<input id="npText" placeholder="e.g. Kalamazooey Deschanel" maxlength="80" required></label>
     <p class="note" id="guessNote" role="status"></p>
@@ -524,7 +529,8 @@ function renderNewPlace(v){
     <label>Your name<input id="npCredit" maxlength="40" placeholder="Who gets the credit"></label>
     <button class="primary">Put it on the map</button>
     <p class="note" id="formMsg" role="status"></p>
-  </form>`;
+    <button type="button" class="lnk" id="npCancel">Cancel</button>
+  </form></div>`;
   for (const k of ['npText','npCeleb','npPlace','npCredit']) if (draft[k]!=null) $(k).value = draft[k];
   if (draft.npCredit==null) try{ $('npCredit').value = localStorage.getItem('npt-credit')||''; }catch{}
   pinText();
@@ -816,9 +822,8 @@ document.addEventListener('click',e=>{
     if (t.textContent!=='Tap again to delete'){ t.textContent='Tap again to delete'; return; }
     Store.deleteName(t.dataset.del).then(()=>{ editing=null; refresh(); }).catch(err=>say(fail(err)));
   }
-  else if (t.id==='addBtn') (composing||adding) ? stopAdding() : startAdding();
+  else if (t.id==='addBtn' || t.id==='npCancel') (composing||adding) ? slide(document.querySelector('#addSlot .detail'), false, ()=>stopAdding()) : startAdding();
   else if (t.id==='otherPlace'){ const v=id=>$(id)?.value||''; startAdding({npText:v('newText'),npCeleb:v('newCeleb'),npCredit:v('newCredit')}); }
-  else if (t.id==='npCancel') stopAdding();
   else if (t.id==='cancelAdd'){ adding=false; document.body.classList.remove('adding'); setSheet('full'); render(); }
   else if (t.dataset.pick!=null){ const g=sugg[+t.dataset.pick]; if(g) pickPlace(g); }
   else if (t.id==='tapMap') tapMapMode();
@@ -894,7 +899,7 @@ document.addEventListener('submit',async e=>{
     const pid = same ? same.id : (place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
     const at = same ? {lat:same.lat,lng:same.lng,tier:same.tier,place:same.place} : {lat:pending.lat,lng:pending.lng,tier:pending.tier||3,place};
     say('Adding…');
-    try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); stopAdding(true); waitFor=pid; setSheet('half'); refresh(); focusOn({lat:at.lat,lng:at.lng}, map.getZoom()); }
+    try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); document.activeElement?.blur(); stopAdding(true); waitFor=pid; setSheet('half'); refresh(); focusOn({lat:at.lat,lng:at.lng}, map.getZoom()); }
     catch(err){ say(fail(err)); }
   }
 });
@@ -911,7 +916,9 @@ function startAdding(carry){
   if (me.canWrite===false){ alert0('Adding needs edit access from the map’s owner.'); return; }
   if (editing) endEditPin();
   selected=null; editing=null; composing=true; pending=null; draft=carry||{};
-  drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $(carry?.npText?'npPlace':'npText')?.focus();
+  drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0;
+  slide(document.querySelector('#addSlot .detail'), true);
+  $(carry?.npText?'npPlace':'npText')?.focus({preventScroll:true});
   loadGaz();
 }
 function stopAdding(quiet){
