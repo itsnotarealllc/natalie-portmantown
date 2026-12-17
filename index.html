@@ -66,6 +66,7 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .vote{grid-row:1/span 2;grid-column:3}
 .vote button{background:var(--soft);color:var(--ink);padding:0 14px;min-width:84px}
 .vote button[aria-pressed=true]{background:var(--pink);color:#fff}
+.like{color:var(--mute);text-decoration:none!important;font-weight:700;padding:0 2px;min-height:0}.like{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}.like .thumb{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .15s}.like[aria-pressed=true]{color:var(--pink)}.like[aria-pressed=true] .thumb{fill:currentColor;transform:scale(1.12)}
 .rival{margin:18px 0 4px}.rival ol{display:grid;gap:8px}.rival .note{margin:0 0 8px}.rival small .lnk{color:inherit;text-decoration:underline;padding:0;min-height:0}
 .lnk{background:none;color:var(--mute);min-height:32px;padding:0 4px;font-size:13px;font-weight:600;text-decoration:underline}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
@@ -323,6 +324,7 @@ function tierFor(z){ return z<4?1 : z<6?2 : z<9?3 : 4; }
 // One celebrity in several places: people also vote for that celebrity's best one. Those ballots sit in the
 // same votes table, under the key "celeb:<their Wikipedia article>" instead of a place id.
 const CELEB = 'celeb:';
+const LIKE = 'like:';   // likes live there too, under "like:<name id>": one per person per name
 function celebKey(n){
   const m = /\/wiki\/([^?#]+)/.exec(n.wiki||'');
   let k = m ? m[1] : (n.celeb||'');
@@ -333,11 +335,12 @@ function celebKey(n){
 let CELEBS = new Map();   // celebKey -> that celebrity's approved names, one per place, best first (only when 2+ places)
 function buildPlaces(){
   const by = new Map(), tally = {}, ctally = {};
-  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ const t = k.startsWith(CELEB)?ctally:tally; t[nid]=(t[nid]||0)+1; }
+  const ltally = {};
+  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ const t = k.startsWith(CELEB)?ctally : k.startsWith(LIKE)?ltally : tally; t[nid]=(t[nid]||0)+1; }
   const groups = new Map();
   for (const n of names){
     if (!by.has(n.placeId)) by.set(n.placeId,{id:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:4,cands:[]});
-    const p = by.get(n.placeId), c = {...n,votes:tally[n.id]||0,cvotes:ctally[n.id]||0,ckey:celebKey(n)}; p.cands.push(c);
+    const p = by.get(n.placeId), c = {...n,votes:tally[n.id]||0,cvotes:ctally[n.id]||0,likes:ltally[n.id]||0,ckey:celebKey(n)}; p.cands.push(c);
     if (okd(n) && c.ckey){ if(!groups.has(c.ckey)) groups.set(c.ckey,[]); groups.get(c.ckey).push(c); }
     if (okd(n)) p.tier = Math.min(p.tier, [1,2,3,4].includes(n.tier)?n.tier:3);
   }
@@ -448,7 +451,7 @@ function placeBody(p){
       <li class="cand ${i===0&&multi?'lead':''}${multi?'':' solo'}">
         ${photo(c,'ph')}
         <b>${fancy(c)}</b>
-        <small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
+        <small>${likeBtn(c)} · ${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${c.credit?'by '+esc(c.credit):'by Anon'}${c.note?' · '+esc(c.note):''}${okd(c)||!me.isAdmin?'':' · <em>unapproved</em>'}${canChange(c)?` · <button class="lnk" data-edit="${esc(c.id)}">edit</button>`:''}${canChange(c)&&!okd(c)?` · <button class="lnk" data-ok="${esc(c.id)}">approve</button>`:''}${me.isAdmin&&reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong> <button class="lnk" data-clear="${esc(c.id)}">clear</button>`:''}${!me.isAdmin&&me.uid&&me.canWrite!==false?` · <button class="lnk" data-report="${esc(c.id)}">${iReported(c.id)?'reported ✓':'report'}</button>`:''}</small>
         ${multi?`<span class="vote"><button data-vote="${esc(c.id)}" aria-pressed="${mine===c.id}" ${ro?'disabled':''}>${mine===c.id?'Voted':'Vote'} · ${c.votes}</button></span>`:''}
       </li>`).join('')}</ol>
     ${celebVotes(p,ro)}
@@ -813,6 +816,7 @@ document.addEventListener('click',e=>{
   }
   else if (t.dataset.vote) vote(t.dataset.vote);
   else if (t.dataset.cvote) vote(t.dataset.cvote, true);
+  else if (t.dataset.like) vote(t.dataset.like, 'like');
   else if (t.dataset.report) report(t.dataset.report);
   else if (t.dataset.clear) clearReports(t.dataset.clear);
   else if (t.dataset.ok){ Store.updateName(t.dataset.ok,{approved:true}).catch(err=>alert0(fail(err))); }
@@ -994,10 +998,15 @@ function slide(el, open, done){
 }
 
 let voting=false;
+const THUMB = '<svg class="thumb" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3m0 11V11m0 11h10.3a2 2 0 0 0 2-1.7l1.4-9A2 2 0 0 0 18.7 9H14V5a3 3 0 0 0-3-3L7 11"/></svg>';
+function likeBtn(c){
+  const on = votes[me.uid]?.[LIKE+c.id]===c.id;
+  return `<button class="lnk like" data-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}" ${me.canWrite===false?'disabled':''}>${THUMB} ${c.likes}</button>`;
+}
 async function vote(nid, celeb=false){
   if (!me.uid || voting) return;
   const c=names.find(n=>n.id===nid); if(!c) return;
-  const key = celeb ? celebKey(c) : c.placeId; if(!key) return;
+  const key = celeb==='like' ? LIKE+nid : celeb ? celebKey(c) : c.placeId; if(!key) return;
   const before=votes[me.uid], mine={...(before||{})};
   if (mine[key]===nid) delete mine[key]; else mine[key]=nid;
   votes={...votes,[me.uid]:mine}; refresh(); voting=true;
