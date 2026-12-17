@@ -361,6 +361,9 @@ function editForm(c){
     <label>Portmanteau<input id="edText" value="${esc(c.text)}" maxlength="80" required></label>
     <label>Celebrity<input id="edCeleb" value="${esc(c.celeb||'')}" maxlength="60"></label>
     <label>Credit<input id="edCredit" value="${esc(c.credit||'')}" maxlength="40"></label>
+    <label>Place<input id="edPlace" value="${esc(c.place||'')}" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="edSugg"></label>
+    <ul class="list sugg" id="edSugg"></ul>
+    <p class="note" id="edPinAt">Drag the yellow pin to move it, or type a different place.</p>
     <div class="row"><button class="primary">Save</button><button type="button" class="ghost" id="edCancel">Cancel</button><button type="button" class="lnk" data-del="${esc(c.id)}">Delete this name</button></div>
     <p class="note" id="formMsg" role="status"></p></form></li>`;
 }
@@ -426,6 +429,7 @@ function findPlaces(q){
 }
 // places the local list doesn't know (neighbourhoods, landmarks, small towns) come from Photon (OpenStreetMap)
 let photonTimer=null, photonHits=[], photonQ='';
+let PF={in:'npPlace',list:'sugg'};   // which place box the suggestions serve: the add form or the admin edit form
 function photon(q){
   clearTimeout(photonTimer);
   if (norm(q).length<3) { photonHits=[]; return; }
@@ -433,7 +437,7 @@ function photon(q){
     try{
       const r = await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`);
       const d = await r.json();
-      if (($('npPlace')?.value||'')!==q) return;
+      if (($(PF.in)?.value||'')!==q) return;
       const tierOf = t => ({country:1,state:1,city:2,county:3,district:4,locality:4,street:4,house:4})[t] || 3;
       photonQ=q; photonHits = (d.features||[]).map(f=>{ const pr=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
         const where=[pr.city&&pr.city!==pr.name?pr.city:'', pr.state, pr.country].filter(Boolean).join(', ');
@@ -444,29 +448,43 @@ function photon(q){
   },300);
 }
 function showSugg(fromPhoton){
-  const q = $('npPlace')?.value || '';
+  const q = $(PF.in)?.value || '';
   if (!fromPhoton) photon(q);
   sugg = findPlaces(q);
   if (photonQ===q) for (const g of photonHits) if (sugg.length<8 && !sugg.some(s=>norm(s.n)===norm(g.n))) sugg.push(g);
   const none = q.trim() && !sugg.length;
-  $('sugg').innerHTML = sugg.map((g,i)=>`<li><button type="button" data-pick="${i}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(g.n)}</b>${g.sub?`<small style="grid-column:1">${esc(g.sub)}</small>`:''}</button></li>`).join('')
-    + (q.trim() ? `<li><button type="button" class="lnk" id="tapMap">${none?'Can’t find it? ':'Not listed? '}Tap the map instead</button></li>` : '');
+  $(PF.list).innerHTML = sugg.map((g,i)=>`<li><button type="button" data-pick="${i}" style="grid-template-columns:minmax(0,1fr)"><b>${esc(g.n)}</b>${g.sub?`<small style="grid-column:1">${esc(g.sub)}</small>`:''}</button></li>`).join('')
+    + (q.trim() && PF.in==='npPlace' ? `<li><button type="button" class="lnk" id="tapMap">${none?'Can’t find it? ':'Not listed? '}Tap the map instead</button></li>` : '');
 }
 function pickPlace(g, typed){
   pending = {lat:g.lat, lng:g.lng, tier:g.tier, place:typed ?? g.n, existing:g.existing||null};
-  if (typed==null) $('npPlace').value = g.n;
-  draft.npPlace = $('npPlace').value;
-  $('sugg').innerHTML = '';
+  if (typed==null) $(PF.in).value = g.n;
+  if (PF.in==='npPlace') draft.npPlace = $('npPlace').value;
+  $(PF.list).innerHTML = '';
   setPin(pending); pinText();
   focusOn(pending, Math.max(map.getZoom(), g.tier===1?4:g.tier===2?8:10));
 }
+// admin edit: a draggable pin at the name's spot; dragging it (or picking a place) moves the name
+let edMoved=false;
+function startEditPin(){
+  const c=names.find(n=>n.id===editing); if(!c) return;
+  PF={in:'edPlace',list:'edSugg'}; pending=null; edMoved=false;
+  setPin({lat:c.lat,lng:c.lng}); loadGaz();
+}
+function endEditPin(){
+  PF={in:'npPlace',list:'sugg'}; pending=null; edMoved=false;
+  if (pinMarker){ map.removeLayer(pinMarker); pinMarker=null; }
+}
 function setPin(at){
   if (!pinMarker){
-    pinMarker = L.marker([at.lat,at.lng],{draggable:true,icon:L.divIcon({className:'pin',html:'<div></div>',iconSize:[0,0]})}).addTo(map);
-    pinMarker.on('dragend',()=>{ const ll=pinMarker.getLatLng(); Object.assign(pending,{lat:+ll.lat.toFixed(5),lng:+ll.wrap().lng.toFixed(5),existing:null}); pinText(); });
+    pinMarker = L.marker([at.lat,at.lng],{draggable:true,zIndexOffset:10000,icon:L.divIcon({className:'pin',html:'<div></div>',iconSize:[0,0]})}).addTo(map);
+    pinMarker.on('dragend',()=>{ const ll=pinMarker.getLatLng(), at={lat:+ll.lat.toFixed(5),lng:+ll.wrap().lng.toFixed(5)};
+      if (editing && !pending){ edMoved=true; Object.assign(pinMarker._npt||(pinMarker._npt={}),at); const c=names.find(n=>n.id===editing), k=names.filter(n=>n.placeId===c?.placeId).length; if($('edPinAt')) $('edPinAt').textContent = `New spot set. Save to move ${k>1?`all ${k} names here`:'it'}.`; return; }   // just nudging the spot
+      Object.assign(pending,at,{existing:null}); pinText(); });
   } else pinMarker.setLatLng([at.lat,at.lng]);
 }
 function pinText(){
+  const ed=$('edPinAt'); if (ed){ ed.textContent = !pending ? 'Drag the yellow pin to move it, or type a different place.' : pending.existing ? (pending.existing===names.find(n=>n.id===editing)?.placeId ? 'That’s where it already is.' : `Moves this name into the vote at ${pending.place}.`) : `Moves to ${pending.place}. Drag the yellow pin if it’s off.`; return; }
   const e=$('pinAt'); if(!e) return;
   e.textContent = !pending ? '' : pending.existing ? `Joins the vote at ${pending.place}.` : `Pin placed for ${pending.place}. Drag the yellow pin if it’s off.`;
 }
@@ -476,6 +494,7 @@ function canChange(c){ return me.canWrite!==false && me.isAdmin; } // owner only
 
 function select(id,fromMap){
   if (composing) stopAdding(true);
+  if (editing) endEditPin();
   selected=id; editing=null;
   if (id && P.get(id)){
     if (sheetState==='peek' || (sheetState==='full' && !fromMap)) setSheet('half');
@@ -578,8 +597,8 @@ document.addEventListener('click',e=>{
   else if (t.dataset.report) report(t.dataset.report);
   else if (t.dataset.clear) clearReports(t.dataset.clear);
   else if (t.dataset.ok){ Store.updateName(t.dataset.ok,{approved:true}).catch(err=>alert0(fail(err))); }
-  else if (t.dataset.edit){ editing=t.dataset.edit; setSheet('full'); render(); $('edText')?.focus(); }
-  else if (t.id==='edCancel'){ editing=null; render(); }
+  else if (t.dataset.edit){ editing=t.dataset.edit; setSheet('full'); render(); startEditPin(); $('edText')?.focus(); }
+  else if (t.id==='edCancel'){ editing=null; endEditPin(); render(); }
   else if (t.dataset.del){
     if (t.textContent!=='Tap again to delete'){ t.textContent='Tap again to delete'; return; }
     Store.deleteName(t.dataset.del).then(()=>{ editing=null; refresh(); }).catch(err=>say(fail(err)));
@@ -631,8 +650,24 @@ document.addEventListener('submit',async e=>{
     const patch={text,celeb,credit};
     if (text!==c.text || celeb!==(c.celeb||'')) patch.hl = hlFor(text,celeb);
     if (celeb.toLowerCase()!==String(c.celeb||'').toLowerCase()){ const w=await wikiLookup(celeb); if(w) Object.assign(patch,{img:w.img,wiki:w.wiki}); }
+    const placeTyped=val('edPlace'), others=[];
+    if (pending){   // picked another place: this name moves there (joining its vote if names are already there)
+      const same = pending.existing ? P.get(pending.existing) : null;
+      Object.assign(patch, same ? {placeId:same.id,place:same.place,lat:same.lat,lng:same.lng,tier:same.tier}
+        : {placeId:(pending.place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7),
+           place:pending.place, lat:pending.lat, lng:pending.lng, tier:pending.tier||c.tier||3});
+    } else {   // same place: a dragged pin or a renamed place applies to every name there
+      const spot = edMoved && pinMarker?._npt ? pinMarker._npt : null, ren = placeTyped && placeTyped!==c.place ? {place:placeTyped} : null;
+      if (spot||ren){ Object.assign(patch, spot||{}, ren||{}); for (const o of names) if (o.id!==c.id && o.placeId===c.placeId) others.push(o.id); }
+    }
     say('Saving…');
-    try{ await Store.updateName(c.id,patch); editing=null; refresh(); }catch(err){ say(fail(err)); }
+    try{
+      await Store.updateName(c.id,patch);
+      const shared={}; for (const k of ['lat','lng','place']) if (k in patch && !('placeId' in patch)) shared[k]=patch[k];
+      for (const id of others) await Store.updateName(id,shared);
+      editing=null; endEditPin(); if (patch.placeId) selected=patch.placeId; refresh();
+      if ('lat' in patch) focusOn({lat:patch.lat,lng:patch.lng}, map.getZoom());
+    }catch(err){ say(fail(err)); }
   }
   if (f.id==='newPlace'){
     const place=val('npPlace'), text=val('npText'), celeb=val('npCeleb'), credit=val('npCredit');
@@ -662,6 +697,7 @@ function fitsPlace(text, place){
 }
 function startAdding(carry){
   if (me.canWrite===false){ alert0('Adding needs edit access from the map’s owner.'); return; }
+  if (editing) endEditPin();
   selected=null; editing=null; composing=true; pending=null; draft=carry||{};
   $('addBtn').setAttribute('aria-pressed','true'); $('addBtn').textContent='Cancel';
   drawMarkers(); setSheet('full'); render(); $('scroll').scrollTop=0; $(carry?.npText?'npPlace':'npText')?.focus();
@@ -686,6 +722,7 @@ map.on('click',e=>{
 });
 document.addEventListener('input',e=>{
   if (e.target.id==='newCeleb' || e.target.id==='npCeleb'){ clearTimeout(celebTimer); const i=e.target; celebTimer=setTimeout(()=>suggestCelebs(i, i.id+'Sugg'),250); }
+  if (e.target.id==='edPlace'){ pending=null; pinText(); loadGaz().then(()=>showSugg()); showSugg(); return; }
   if (!composing) return;
   if (e.target.id) draft[e.target.id]=e.target.value;
   if (e.target.id==='npPlace'){ pending=null; if(pinMarker){ map.removeLayer(pinMarker); pinMarker=null; } pinText(); loadGaz().then(showSugg); showSugg(); }
