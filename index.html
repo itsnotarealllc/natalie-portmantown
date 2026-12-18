@@ -48,7 +48,7 @@ h1{font:400 clamp(15px,4.8vw,21px)/1.05 Shrikhand,cursive;margin:0;color:#fff;wh
 /* bottom sheet */
 #sheet{--h:var(--sheet);position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--sheet) + var(--bot));background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0003;display:flex;flex-direction:column;transition:height .25s}
 #sheet.drag,body.kb #sheet{transition:none}body.kb #sheet{border-radius:0}
-.grab{flex:none;display:grid;place-items:center;height:28px;cursor:grab;touch-action:none;border-radius:20px 20px 0 0;width:100%;min-height:28px;padding:0;background:none}
+.grab{flex:none;display:grid;place-items:center;height:36px;cursor:grab;touch-action:none;border-radius:20px 20px 0 0;width:100%;min-height:36px;padding:0;background:none}
 .grab span{width:40px;height:5px;border-radius:3px;background:var(--edge)}
 .scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:var(--bot)}
 #view{padding:0 16px 24px;display:grid;gap:14px;align-content:start}
@@ -180,6 +180,14 @@ const okUrl = s => typeof s==='string' && /^https:\/\//.test(s);
 const wide = () => matchMedia('(min-width:900px)').matches;
 const SHEET = {peek:126, half:()=>Math.round(innerHeight*.5), full:()=>innerHeight-Math.min(140,innerHeight*.18)};
 let sheetState = 'peek';
+function snapSheet(from, h, v=0){   // v: finger speed in px/ms, down positive
+  const opts=['peek','half','full'], near=opts.reduce((a,b)=>Math.abs(sheetPx(b)-h)<Math.abs(sheetPx(a)-h)?b:a);
+  const up = h-from>40 || v<-.5, down = from-h>40 || v>.5;
+  let to=near;
+  if (up && sheetPx(near)<=from+1) to = opts.find(st=>sheetPx(st)>from+1) || 'full';
+  if (down && sheetPx(near)>=from-1) to = [...opts].reverse().find(st=>sheetPx(st)<from-1) || 'peek';
+  setSheet(to);
+}
 function sheetPx(st=sheetState){ const v=SHEET[st]; return typeof v==='function'?v():v; }
 function setSheet(st){ sheetState=st; document.body.dataset.sheet=st; document.documentElement.style.setProperty('--sheet', (wide()?0:sheetPx())+'px'); }
 setSheet('peek');
@@ -254,37 +262,41 @@ function focusOn(p,z){ // centre a place inside the visible part of the map
 }
 { // drag the sheet's handle; tap it to step between sizes
   const sh=$('sheet'), g=$('grab'); let y0=null,h0=0,moved=false;
-  g.addEventListener('pointerdown',e=>{ y0=e.clientY; h0=sheetPx(); moved=false; g.setPointerCapture(e.pointerId); sh.classList.add('drag'); });
+  g.addEventListener('pointerdown',e=>{ lastAt=0; v=0; y0=e.clientY; h0=sheetPx(); moved=false; g.setPointerCapture(e.pointerId); sh.classList.add('drag'); });
+  let last=0,lastAt=0,v=0;
   g.addEventListener('pointermove',e=>{ if(y0===null) return; const d=y0-e.clientY; if(Math.abs(d)>4) moved=true;
+    if (e.timeStamp>lastAt){ v=lastAt?(e.clientY-last)/(e.timeStamp-lastAt):0; last=e.clientY; lastAt=e.timeStamp; }
     document.documentElement.style.setProperty('--sheet',Math.max(SHEET.peek,Math.min(sheetPx('full'),h0+d))+'px'); });
   g.addEventListener('pointerup',e=>{ if(y0===null) return; sh.classList.remove('drag'); const d=y0-e.clientY; y0=null;
     if(!moved){ setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek'); return; }
-    const h=h0+d, opts=['peek','half','full'], near=opts.reduce((a,b)=>Math.abs(sheetPx(b)-h)<Math.abs(sheetPx(a)-h)?b:a);
-    setSheet(near); });
+    snapSheet(h0, h0+d, v); });
   g.addEventListener('pointercancel',()=>{ y0=null; sh.classList.remove('drag'); setSheet(sheetState); });
 }
-{ // pull the list down past its top to lower the panel and see the map
-  const sc=$('scroll'), sh=$('sheet'); let y0=null, h0=0, pulling=false;
-  sc.addEventListener('touchstart',e=>{ if (wide() || document.body.classList.contains('kb') || e.touches.length>1) return; y0=e.touches[0].clientY; h0=sheetPx(); pulling=false; },{passive:true});
+{ // drag the list itself: up raises the panel until it's full, down past the top lowers it; then the list scrolls as usual
+  const sc=$('scroll'), sh=$('sheet'); let y0=null, h0=0, mode=null, last=0, lastAt=0, v=0;
+  const set = h => document.documentElement.style.setProperty('--sheet', Math.max(SHEET.peek, Math.min(sheetPx('full'), h))+'px');
+  sc.addEventListener('touchstart',e=>{ if (wide() || document.body.classList.contains('kb') || e.touches.length>1){ y0=null; return; } y0=last=e.touches[0].clientY; lastAt=e.timeStamp; h0=sheetPx(); mode=null; v=0; },{passive:true});
   sc.addEventListener('touchmove',e=>{
-    if (y0===null) return;
-    const y=e.touches[0].clientY;
-    if (!pulling){
-      if (sc.scrollTop>0){ y0=y; return; }   // still scrolling the list: start counting once it reaches the top
-      if (y-y0<=6) return;
-      pulling=true; y0=y; sh.classList.add('drag');
+    if (y0===null || e.touches.length>1) return;
+    const y=e.touches[0].clientY, dy=y-y0;
+    if (mode===null){
+      if (!dy) return;
+      if ((dy<0 && sheetState!=='full') || (dy>0 && sc.scrollTop<=0)) mode='sheet';   // decided on the first movement, before the list can start scrolling
+      else mode='list';
     }
-    e.preventDefault();
-    const d=Math.max(0,y-y0);
-    document.documentElement.style.setProperty('--sheet',Math.max(SHEET.peek,h0-d)+'px');
+    if (mode==='list'){   // scrolling the list: once it's back at the top and the finger keeps going down, take over and lower the panel
+      if (sc.scrollTop>0 || dy<=0){ y0=y; h0=sheetPx(); return; }
+      mode='sheet';
+    }
+    if (e.cancelable) e.preventDefault();
+    sh.classList.add('drag');
+    if (e.timeStamp>lastAt){ v=(y-last)/(e.timeStamp-lastAt); last=y; lastAt=e.timeStamp; }   // px per ms, down positive
+    set(h0-(y-y0));
   },{passive:false});
   const end=e=>{
     if (y0===null) return;
-    const was=pulling; pulling=false; sh.classList.remove('drag');
-    if (was){
-      const h=h0-((e.changedTouches?.[0]?.clientY??y0)-y0), lower=['peek','half','full'].filter(st=>sheetPx(st)<h0-1);
-      setSheet(h0-h>60 && lower.length ? lower.reduce((a,b)=>Math.abs(sheetPx(b)-h)<Math.abs(sheetPx(a)-h)?b:a) : sheetState);
-    }
+    const was=mode==='sheet'; mode=null; sh.classList.remove('drag');
+    if (was) snapSheet(h0, h0-((e.changedTouches?.[0]?.clientY??y0)-y0), v);
     y0=null;
   };
   sc.addEventListener('touchend',end); sc.addEventListener('touchcancel',end);
