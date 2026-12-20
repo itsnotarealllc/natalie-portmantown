@@ -57,11 +57,11 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .parts{margin-top:8px;font-size:13px;color:#c9cbd2}.parts a{color:inherit;text-decoration-color:#555}
 .by{margin-top:4px;font-size:13px;color:var(--mute)}
 /* two portmantowns for the same place: tap the better one */
-.deck:has(.battle){height:auto;margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
+.deck:has(.battle){height:auto;margin-top:clamp(16px,calc(var(--vh) * .08),70px);margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
 .battle h3{margin:0;text-align:center;font-size:14px;font-weight:700;color:#c9cbd2}.battle .how{margin:-6px 0 0;text-align:center;font-size:11px;color:var(--mute)}
 .battle .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{background:#0d0e11e6;border:1px solid var(--line);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;color:var(--ink);position:relative;transition:transform .15s,box-shadow .15s,opacity .15s}
-.pick b{font-size:16px;line-height:1.12;overflow-wrap:anywhere;hyphens:auto}.pick small{font-size:12px;color:var(--mute)}
+.pick b{font-size:16px;line-height:1.12;overflow-wrap:break-word;hyphens:manual}.pick small{font-size:12px;color:var(--mute)}
 .pick:hover,.pick:focus-visible{box-shadow:0 0 0 2px var(--pink)}.pick:active{transform:scale(.97)}
 .pick{touch-action:none;user-select:none}.pick.up{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c55}.pick.down{box-shadow:0 0 0 2px var(--no),0 0 30px #ee352e55}
 .pick.won{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c66;animation:winUp .65s cubic-bezier(.5,-.35,.7,.4) forwards;z-index:2}.pick.lost{animation:loseDown .65s cubic-bezier(.45,0,.9,.6) forwards}
@@ -224,7 +224,7 @@ let fighting=null;
 function render(){
   const l=deck(), n=Object.keys(R).length;
   const r=rival(l); fighting=r?[l[0],r]:null;
-  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Which is better? Tap it.</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
+  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Tap which is better</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
     : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
     : `<div class="empty"><h2>${LIVE&&!loaded?'Loading…':DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
   
@@ -543,7 +543,30 @@ const rag=(()=>{
   requestAnimationFrame(frame);
   return {put,toss,mood,bias,won,tap};
 })();
-function setBg(d){ const b=d&&BG[d[3]]; $('bg').style.backgroundImage=b?`url(${b.img})`:''; const c=$('credit'); c.hidden=!b; if(b) c.href=b.page; }
+// a photo of the place behind the card: the built-in ones first, otherwise the lead photo of the place's Wikipedia article
+const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',DC:'D.C.'};
+const PLACEPIC={}; try{ Object.assign(PLACEPIC,JSON.parse(sessionStorage.getItem('npt-placepic')||'{}')); }catch{}
+function titlesFor(place){ const p=String(place).split(',').map(x=>x.trim()).filter(Boolean), out=[];
+  if(p[1]&&ST[p[1]]) out.push(`${p[0]}, ${ST[p[1]]}`);
+  if(p[1]==='NYC') out.push(`${p[0]}, Manhattan`,p[0]);
+  out.push(p.slice(0,2).join(', '), p[0]); return [...new Set(out)]; }
+async function placePic(place){
+  if(place in PLACEPIC) return PLACEPIC[place];
+  let hit=null;
+  for(const t of titlesFor(place)){ try{
+    const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g,'_'))}?redirect=true`); if(!r.ok) continue;
+    const d=await r.json(); if(d.type!=='standard') continue;
+    const o=d.originalimage, th=d.thumbnail; let src=String((o?.width>1400?th?.source:o?.source)||th?.source||'').replace(/\?.*$/,'');
+    if(o?.width>1400) src=src.replace(/\/\d+px-/,'/1000px-');
+    if(/\.jpe?g$/i.test(src)&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src)){ hit={img:src,page:d.content_urls?.desktop?.page||`https://en.wikipedia.org/wiki/${d.titles.canonical}`}; }
+    break;   // the first article found decides: no lead photo there means no photo
+  }catch{ break; } }
+  PLACEPIC[place]=hit; try{ sessionStorage.setItem('npt-placepic',JSON.stringify(PLACEPIC)); }catch{}
+  return hit; }
+let bgFor=null;
+function setBg(d){ bgFor=d; const show=b=>{ if(bgFor!==d) return; $('bg').style.backgroundImage=b?`url("${b.img}")`:''; const c=$('credit'); c.hidden=!b; if(b) c.href=b.page; };
+  const b=d&&BG[d[3]]; if(b||!d||!LIVE){ show(b); return; }
+  show(PLACEPIC[d[3]]||null); if(!(d[3] in PLACEPIC)) placePic(d[3]).then(show); }
 // one line, shrunk to fit, so the whole name reads at a glance
 function fit(){ for(const n of document.querySelectorAll('.card .name')){   // the biggest size at which the whole name shows, on one line or wrapped
   const c=n.closest('.card'), ok=()=>n.scrollWidth<=n.clientWidth && c.scrollHeight<=c.clientHeight+1;
@@ -552,7 +575,7 @@ document.fonts?.ready.then(()=>fit()); addEventListener('resize',()=>fit());
 // after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
 let idleT=0;
 function nudge(){ const c=$('count'); if(!c) return; c.classList.remove('show'); clearTimeout(idleT);
-  idleT=setTimeout(()=>{ if(!document.querySelector('dialog[open]')){ c.textContent='Swipe, or use the arrow keys'; c.classList.add('show'); } },15000); }
+  idleT=setTimeout(()=>{ if(!document.querySelector('dialog[open]')){ c.textContent=matchMedia('(pointer:coarse)').matches?'Swipe to rank it':'Swipe, or use the arrow keys'; c.classList.add('show'); } },15000); }
 addEventListener('pointerdown',nudge,true); addEventListener('keydown',nudge,true); nudge();
 addEventListener('resize',fit);
 // in a battle, swipe one up to make it the winner, or swipe one down to make it the loser (a tap picks it too)
@@ -575,7 +598,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
   setTimeout(render,650); }
-function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}<br><span style="color:var(--mute)">Same place, a different celebrity.</span>`; $('beatText').value=''; $('beatWho').value=''; $('beatBy').value=credit(); $('beatMsg').textContent=''; $('beat').showModal(); }
+function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}<br><span style="color:var(--mute)">Same place, a different celebrity.</span>`; $('beatText').value=''; $('beatWho').value=''; $('beatBy').value=credit(); $('beatMsg').textContent=''; beatSeen=''; label('beatGo'); $('beat').showModal(); document.activeElement?.blur(); }   // no keyboard until they tap a field
 function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'All'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
