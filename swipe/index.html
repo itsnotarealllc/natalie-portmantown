@@ -12,7 +12,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",Helvetica,Arial,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+dialog:focus{outline:none}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
 .phone{container-type:inline-size;position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px 18px}
 @media (min-width:600px){body{min-height:100dvh;display:grid;place-items:center;background:var(--bg)}
  .phone{--vh:min(900px,100dvh);height:var(--vh);min-height:0;width:420px;overflow-y:auto;background:none;scrollbar-width:none}}
@@ -165,7 +165,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <label>Your name <span class="opt">optional, for credit</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
 <p class="msg" id="beatMsg" role="status"></p>
 <div class="row"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary" id="beatGo">Add it</button></div></form></dialog>
-<dialog id="add"><form id="addForm"><h2>New portmantown</h2>
+<dialog id="add" tabindex="-1"><form id="addForm"><h2>New portmantown</h2>
 <button type="button" class="ghost" id="sparkBtn" style="padding:0;min-height:32px;color:var(--pink);font-weight:400">Inspo</button>
 <div id="spark" hidden></div>
 <label>Your portmantown<input id="aText" maxlength="120" required autocomplete="off"></label>
@@ -792,7 +792,8 @@ $('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e
   finally{ delete f.dataset.busy; }
 });
 // ----- New portmantown: any person, any place -----
-function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; $('aWhoSugg').innerHTML=''; PF.a.picked=null; seen.a=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
+function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; $('aWhoSugg').innerHTML=''; PF.a.picked=null; seen.a=''; label('addGo'); $('add').showModal(); $('add').focus();   // focus the sheet, not Inspo, so no focus ring opens on it
+  if(LIVE) loadGaz(); }
 $('aWhere').addEventListener('input',()=>placeInput('a'));
 // celebrity suggestions, as on the map: Wikipedia titles that start with what was typed, people only
 let celebSugg=[]; const celebT={}, humanCache=new Map();
