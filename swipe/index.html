@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .edge.on{transform:scale(1.18)}.e-yes.on,.e-no.on{transform:translateX(-50%) scale(1.18)}.e-work.on,.e-skip.on{transform:translateY(-50%) scale(1.18)}
 .card.go-yes{box-shadow:0 0 0 2px var(--yes),0 0 40px #00933c66}.card.go-no{box-shadow:0 0 0 2px var(--no),0 0 40px #ee352e66}
 .card.go-work{box-shadow:0 0 0 2px var(--work),0 0 40px #fccc0a55}.card.go-skip{box-shadow:0 0 0 2px #888}
-header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 2px 14px}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 2px 14px}.listing header{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding-left:20px;padding-right:20px;box-shadow:0 1px 0 var(--line)}
 h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursive;color:var(--pink)}
 .navs{display:flex;gap:14px;align-items:center;white-space:nowrap;margin-left:12px}a.navbtn{display:inline-flex;align-items:center;text-decoration:none}
 .navbtn{font-weight:500;font-size:15px;color:var(--mute);min-height:44px;padding:0 4px}
@@ -41,7 +41,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 
 /* the card is a station sign: black, white rule at the top, big white name */
 .stage{flex:1;display:flex;flex-direction:column;min-height:0}
-.deck{position:relative;flex:none;width:60%;margin:auto auto 44px;height:clamp(230px,calc(var(--vh) * .36),310px)}
+.deck{position:relative;flex:none;width:66%;margin:auto auto 44px;height:clamp(230px,calc(var(--vh) * .36),310px)}
 .card{position:absolute;inset:0;background:#0d0e11;border-radius:22px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;padding:30px 18px 18px;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s ease;overflow:hidden}
 .card::before{content:"";position:absolute;left:18px;right:18px;top:16px;height:3px;background:#fff;border-radius:2px}
 .card.under{transform:scale(.95) translateY(12px);opacity:.5}.card.under>*{visibility:hidden}
@@ -78,11 +78,11 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;padding:30px;border:1px dashed var(--line);border-radius:22px}
 .empty h2{margin:0;font-size:26px}
 
-.tools{display:flex;justify-content:center;align-items:center;margin:16px auto 0;width:84%;gap:10px}
+.tools{display:flex;justify-content:center;align-items:center;margin:12px auto 0;width:84%;gap:10px}
 .tools button{min-height:44px;font-weight:700;font-size:15px}
 #beatBtn{background:var(--pink);color:#fff;border-radius:999px;padding:0 16px;min-height:38px;font-size:13px}
 #sparkBtn{color:var(--mute);padding:0 4px}
-.count{font-size:13px;color:var(--mute);text-align:center;margin-top:10px;min-height:20px}
+.count{font-size:13px;color:var(--mute);text-align:center;margin-top:10px;min-height:20px;opacity:0;transition:opacity .6s}.count.show{opacity:1}
 .count b{color:var(--ink)}
 #spark{margin-top:6px;padding:12px 14px;border-radius:14px;background:#0d0e11;border:1px solid var(--line);font-size:15px;color:#c9cbd2}
 #spark b{color:#fff;font-weight:500}#spark button{color:var(--pink);font-weight:700;min-height:32px;padding:0 10px 0 0}#spark .use{font-size:13px;padding:0 0 0 8px}
@@ -118,8 +118,8 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
-  <div class="tools"><button id="beatBtn">+ New portmantown</button></div>
   <div id="last"></div>
+  <div class="tools"><button id="beatBtn">+ New portmantown</button></div>
   <div class="count" id="count"></div>
 </section>
 <section id="all" hidden>
@@ -203,7 +203,7 @@ function render(){
   $('deck').innerHTML = fighting ? `<div class="battle"><h3>Which is better? Tap it.</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
     : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
     : `<div class="empty"><h2>${DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
-  $('count').textContent='Swipe, or use the arrow keys';
+  
   hook($('deck').querySelector('.card:not(.under)')); hookPicks();
   fit(); setBg(l[0]); rag.put(fighting ? [...$('deck').querySelectorAll('.pick')].map((el,i)=>({el,d:fighting[i],role:'battle',idx:i}))
     : l[0] ? [{el:$('deck').querySelector('.card:not(.under)'),d:l[0],role:'main'}] : []);
@@ -521,8 +521,15 @@ const rag=(()=>{
 })();
 function setBg(d){ const b=d&&BG[d[3]]; $('bg').style.backgroundImage=b?`url(${b.img})`:''; const c=$('credit'); c.hidden=!b; if(b) c.href=b.page; }
 // one line, shrunk to fit, so the whole name reads at a glance
-function fit(){ for(const n of document.querySelectorAll('.card .name')){ let f=36; n.style.fontSize=f+'px';
-  while(f>16 && n.scrollWidth>n.clientWidth){ f-=1; n.style.fontSize=f+'px'; } if(n.scrollWidth>n.clientWidth){ n.style.whiteSpace='normal'; } } }
+function fit(){ for(const n of document.querySelectorAll('.card .name')){   // the biggest size at which the whole name shows, on one line or wrapped
+  const c=n.closest('.card'), ok=()=>n.scrollWidth<=n.clientWidth && c.scrollHeight<=c.clientHeight+1;
+  const p=c.querySelector('.parts'), m=c.querySelector('.pin'); if(p) p.style.fontSize=''; if(m) m.style.display=''; let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; if(m&&f<16) m.style.display='none'; n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }
+document.fonts?.ready.then(()=>fit()); addEventListener('resize',()=>fit());
+// after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
+let idleT=0;
+function nudge(){ const c=$('count'); if(!c) return; c.classList.remove('show'); clearTimeout(idleT);
+  idleT=setTimeout(()=>{ if(!document.querySelector('dialog[open]')){ c.textContent='Swipe, or use the arrow keys'; c.classList.add('show'); } },15000); }
+addEventListener('pointerdown',nudge,true); addEventListener('keydown',nudge,true); nudge();
 addEventListener('resize',fit);
 // in a battle, swipe one up to make it the winner, or swipe one down to make it the loser (a tap picks it too)
 let swiped=0;
@@ -545,7 +552,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   else { R[w[0]]='won'; save(); }
   setTimeout(render,450); }
 function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}`; $('beatText').value=''; $('beatWho').value=d[1]; $('beatWhere').value=d[3]; $('beatMore').hidden=true; $('beatSwap').hidden=false; $('beat').showModal(); }
-function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Back to play':'All'; document.querySelector('.phone').scrollTop=0; }
+function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'All'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
