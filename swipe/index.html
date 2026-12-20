@@ -242,7 +242,7 @@ function rate(how,v){
   if(how==='work'&&!beatOk){ render(); openBeat(d); return; }   // the card stays put until you add a better one
   const c=$('deck').querySelector('.card:not(.under)');
   if(how==='skip'){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); $('last').textContent=`Skipped ${d[0]}. It’ll come back.`; }
-  else { R[rk(d)]=how; save(); lastWork=how==='work'?d:null;
+  else { R[rk(d)]=how; save(); castVote(how,d); lastWork=how==='work'?d:null;
     $('last').innerHTML=`${SAY[how]} <b>${esc(d[0])}</b>`+(how==='work'?` · <button id="beatLast">Beat it</button>`:''); }
   if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches){ render(); return; }
   $('deck').querySelector('.e-'+how)?.classList.add('on'); c.classList.add('drag'); rag.toss(how);
@@ -592,7 +592,7 @@ function hookPicks(){ $('deck').querySelectorAll('.pick').forEach((el,i)=>{ let 
 // the winner stays in to face the next one for that place; if none are left it's done. The loser is marked.
 function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(i<0){ for(const d of [a,b]){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); } $('last').textContent='Both go back in the pile.'; render(); return; }
-  const w=i?b:a, lose=i?a:b; R[rk(lose)]='lost'; save(); WINS[w[0]]=(WINS[w[0]]||0)+1; try{localStorage.setItem('npt-nyc-wins',JSON.stringify(WINS))}catch{}
+  const w=i?b:a, lose=i?a:b; R[rk(lose)]='lost'; save(); castVote('win',w); WINS[w[0]]=(WINS[w[0]]||0)+1; try{localStorage.setItem('npt-nyc-wins',JSON.stringify(WINS))}catch{}
   rag.won(i); const bs=$('deck').querySelectorAll('.pick'); bs[i].classList.add('won'); bs[1-i].classList.add('lost');
   $('last').innerHTML=`<b>${esc(w[0])}</b> beats ${esc(lose[0])}`;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
@@ -661,8 +661,18 @@ function sync(list){
 if(LIVE){
   DECK.length=0;
   Store.init().then(m=>{ me=m||{}; if(!me.ok){ loaded=true; $('last').textContent='Can’t reach the list right now. Try again in a bit.'; render(); return; }
-    Store.onNames(sync,()=>{ $('last').textContent='Lost the connection to the list.'; }); });
+    Store.onNames(sync,()=>{ $('last').textContent='Lost the connection to the list.'; });
+    Store.onVotes(v=>{ if(!ballotReady){ ballot={...(v?.[me.uid]||{}),...ballot}; ballotReady=true; } },()=>{}); });
 }
+// what you decide here counts on the map: Like it and Hate it per name, and a battle's winner as your vote for that place
+// (the same ballot the map's own Like and Vote buttons use; one per person, anonymous)
+var ballot={}, ballotReady=false, ballotChain=Promise.resolve();
+function castVote(how,d){ const n=d?.[5]; if(!LIVE||!n||!me.uid) return;
+  if(how==='yes'){ ballot['like:'+n.id]=n.id; delete ballot['hate:'+n.id]; }
+  else if(how==='no'){ ballot['hate:'+n.id]=n.id; delete ballot['like:'+n.id]; }
+  else if(how==='win') ballot[n.placeId]=n.id;
+  else return;
+  const snap={...ballot}; ballotChain=ballotChain.then(()=>Store.setMyVotes(snap)).catch(()=>{}); }
 // every celebrity needs a Wikipedia article; its lead photo becomes the picture (same check as the map)
 async function wikiLookup(celeb){
   const k=String(celeb||'').trim(); if(!k) return null;

@@ -364,6 +364,9 @@ function tierFor(z){ return z<4?1 : z<6?2 : z<9?3 : 4; }
 // same votes table, under the key "celeb:<their Wikipedia article>" instead of a place id.
 const CELEB = 'celeb:';
 const LIKE = 'like:';   // likes live there too, under "like:<name id>": one per person per name
+const HATE = 'hate:';   // and the swipe game's Hate it, under "hate:<name id>"
+// how a name ranks: a vote for it as its place's best counts most, then likes, minus hates (the swipe game feeds all three)
+const score = c => c.votes*3 + c.likes - c.hates;
 function celebKey(n){
   const m = /\/wiki\/([^?#]+)/.exec(n.wiki||'');
   let k = m ? m[1] : (n.celeb||'');
@@ -374,17 +377,17 @@ function celebKey(n){
 let CELEBS = new Map();   // celebKey -> that celebrity's approved names, one per place, best first (only when 2+ places)
 function buildPlaces(){
   const by = new Map(), tally = {}, ctally = {};
-  const ltally = {};
-  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ const t = k.startsWith(CELEB)?ctally : k.startsWith(LIKE)?ltally : tally; t[nid]=(t[nid]||0)+1; }
+  const ltally = {}, htally = {};
+  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ const t = k.startsWith(CELEB)?ctally : k.startsWith(LIKE)?ltally : k.startsWith(HATE)?htally : tally; t[nid]=(t[nid]||0)+1; }
   const groups = new Map();
   for (const n of names){
     if (!by.has(n.placeId)) by.set(n.placeId,{id:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:4,cands:[]});
-    const p = by.get(n.placeId), c = {...n,votes:tally[n.id]||0,cvotes:ctally[n.id]||0,likes:ltally[n.id]||0,ckey:celebKey(n)}; p.cands.push(c);
+    const p = by.get(n.placeId), c = {...n,votes:tally[n.id]||0,cvotes:ctally[n.id]||0,likes:ltally[n.id]||0,hates:htally[n.id]||0,ckey:celebKey(n)}; c.score = score(c); p.cands.push(c);
     if (okd(n) && c.ckey){ if(!groups.has(c.ckey)) groups.set(c.ckey,[]); groups.get(c.ckey).push(c); }
     if (okd(n)) p.tier = Math.min(p.tier, [1,2,3,4].includes(n.tier)?n.tier:3);
   }
   for (const p of by.values()){
-    p.cands.sort((a,b)=>b.votes-a.votes || a.at-b.at);
+    p.cands.sort((a,b)=>b.score-a.score || b.votes-a.votes || a.at-b.at);
     p.total = p.cands.reduce((s,c)=>s+c.votes,0); p.lead = p.cands[0];
     p.okLead = p.cands.find(okd) || null;   // best approved name, shown when zoomed out
     p.newOnly = !p.okLead;
@@ -425,8 +428,10 @@ function drawMarkers(){
     m._html = html; m._w = 32 + textW(show.text) + (multi?28:0); m._new = p.newOnly; m._mine = p.cands.some(c=>c.by && c.by===me.uid);
     // a place with a vote going (2+ names) shows its label one zoom tier earlier and wins over single-name neighbours
     const rivals = p.cands.filter(okd).length;
-    m._tier = rivals>1 ? Math.max(2, p.tier-1) : p.tier;
-    m._pri = (p.id===selected?1e9:0) + (5-m._tier)*1e5 + (rivals>1?rivals*1e5:0) + p.total*100 + p.cands.length;
+    // a well-ranked name (from votes, likes and the swipe game) shows one zoom tier earlier too, and wins over its neighbours
+    const top = p.okLead ? p.okLead.score : 0;
+    m._tier = rivals>1 || top>=3 ? Math.max(2, p.tier-1) : p.tier;
+    m._pri = (p.id===selected?1e9:0) + (5-m._tier)*1e5 + (rivals>1?rivals*1e5:0) + Math.max(0,top)*1e3 + p.total*100 + p.cands.length;
   }
   for (const [id,m] of markers) if (!seen.has(id)){ map.removeLayer(m); markers.delete(id); }
   declutter();
@@ -1071,12 +1076,12 @@ function renderStats(){
   const rows = visitData?.rows || [], uniq = since => new Set(rows.filter(r=>r.day>=since).map(r=>r.visitor)).size;
   const perDay = [...Array(14)].map((_,i)=>{ const d=day(13-i); return {d, n:rows.filter(r=>r.day===d).length}; }), top = Math.max(1,...perDay.map(x=>x.n));
   const since = d => names.filter(n=>n.at >= Date.now()-d*864e5).length;
-  let placeVotes=0, celebVotes=0, likes=0;
-  for (const v of Object.values(votes)) for (const k of Object.keys(v||{})) k.startsWith(LIKE)?likes++ : k.startsWith(CELEB)?celebVotes++ : placeVotes++;
+  let placeVotes=0, celebVotes=0, likes=0, hates=0;
+  for (const v of Object.values(votes)) for (const k of Object.keys(v||{})) k.startsWith(LIKE)?likes++ : k.startsWith(CELEB)?celebVotes++ : k.startsWith(HATE)?hates++ : placeVotes++;
   const reported = new Set(Object.values(reports).flatMap(r=>Object.keys(r||{}))).size;
   const cands = [...P.values()].flatMap(p=>p.cands);
-  const fans = c => (c.likes||0) + (c.votes||0);   // a vote counts as a like
-  const liked = cands.filter(fans).sort((a,b)=>fans(b)-fans(a)).slice(0,5);
+  const fans = c => c.score;   // votes count most, then likes, minus hates
+  const liked = cands.filter(c=>fans(c)>0).sort((a,b)=>fans(b)-fans(a)).slice(0,5);
   const busy = [...P.values()].filter(p=>p.total).sort((a,b)=>b.total-a.total).slice(0,5);
   const tile = (n,l) => `<div><b>${n}</b><small>${l}</small></div>`;
   el.innerHTML = `
@@ -1087,8 +1092,8 @@ function renderStats(){
     <h3>Names</h3>
     <div class="tiles">${tile(since(1),'last 24 hours')}${tile(since(7),'last 7 days')}${tile(names.length,'total')}${tile(P.size,'places')}</div>
     <h3>Activity</h3>
-    <div class="tiles">${tile(placeVotes,'votes')}${tile(celebVotes,'best-place votes')}${tile(likes,'likes')}${tile(reported,'names reported')}</div>
-    ${liked.length?`<h3>Most liked <small>(likes + votes)</small></h3><ol class="toplist">${liked.map(c=>`<li><button class="lnk" data-go="${esc(c.placeId)}">${esc(c.text)}</button> <span>${fans(c)}</span></li>`).join('')}</ol>`:''}
+    <div class="tiles">${tile(placeVotes,'votes')}${tile(celebVotes,'best-place votes')}${tile(likes,'likes')}${tile(hates,'hates')}${tile(reported,'names reported')}</div>
+    ${liked.length?`<h3>Top ranked <small>(votes ×3 + likes − hates)</small></h3><ol class="toplist">${liked.map(c=>`<li><button class="lnk" data-go="${esc(c.placeId)}">${esc(c.text)}</button> <span>${fans(c)}</span></li>`).join('')}</ol>`:''}
     ${busy.length?`<h3>Most voted places</h3><ol class="toplist">${busy.map(p=>`<li><button class="lnk" data-go="${esc(p.id)}">${esc(p.place)}</button> <span>${p.total}</span></li>`).join('')}</ol>`:''}`;
 }
 document.addEventListener('toggle', e=>{ if (e.target.id==='stats'){ statsOpen = e.target.open; if (statsOpen) renderStats(); } }, true);   // vote counts show only from 2 up
