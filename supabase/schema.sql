@@ -137,3 +137,6 @@ create policy "visits: own insert" on public.visits for insert to authenticated 
 drop policy if exists "visits: admin reads" on public.visits;
 create policy "visits: admin reads" on public.visits for select to authenticated using (public.is_admin());
 grant select, insert on public.visits to authenticated;
+
+-- No exact repeats: the same name text (ignoring capitals and extra spaces) can only be on the map once.
+create unique index if not exists names_text_unique on public.names (lower(regexp_replace(btrim(text), '\s+', ' ', 'g')));

@@ -794,8 +794,13 @@ async function clearReports(id){ // admin only: drop this name from everyone's r
 }
 const alert0 = m => $('view').insertAdjacentHTML('afterbegin',`<p class="status">${esc(m)}</p>`);
 const say = s => { const m=$('formMsg'); if(m) m.textContent=s; };
+// exact repeats aren't allowed anywhere on the map: same letters, ignoring capitals and extra spaces
+const sameText = x => String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+const repeatOf = (text, except) => { const k=sameText(text); return names.find(n=>n.id!==except && sameText(n.text)===k); };
+const repeatMsg = d => `“${d.text}” is already on the map${d.place?`, at ${d.place}`:''}.`;
 const fail = err => { const m=String(err?.code||err?.message||'');
   return m.includes('rate_limited') ? `You’ve added ${PER_HOUR} names in the last hour. Take a breather and try again later.`
+  : m.includes('23505') || /duplicate key|names_text_unique/i.test(m) ? 'That name is already on the map.'
   : m.includes('blocked_words') ? 'That has a link or a word the map doesn’t allow. Try another.'
   : m.includes('needs_wikipedia') ? 'The celebrity needs a Wikipedia article. Pick one from the list.'
   : /row-level security|permission/i.test(m) ? 'Only the map’s admin can do that.'
@@ -890,7 +895,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();
-  const f = e.target, val = id => $(id).value.trim();
+  const f = e.target;
+  if (f.dataset.busy) return;
+  f.dataset.busy = '1';
+  try{ await onSubmit(f); } finally { delete f.dataset.busy; }
+});
+async function onSubmit(f){
+  const val = id => $(id).value.trim();
   if (!ready){ say('Not connected yet. Try again in a moment.'); return; }
   if (f.id==='adminLogin'){
     const em=val('adminEmail'), pw=$('adminPass').value; if(!em||!pw) return; $('adminMsg').textContent='Signing in…';
@@ -901,7 +912,7 @@ document.addEventListener('submit',async e=>{
   if (f.id==='addName'){
     const p=P.get(selected), text=val('newText'), celeb=val('newCeleb'), credit=val('newCredit');
     if (!p||!text) return;
-    if (p.cands.some(c=>c.text.toLowerCase()===text.toLowerCase())){ say('That one is already here.'); return; }
+    { const d=repeatOf(text); if (d){ say(repeatMsg(d)); return; } }
     { const g=guard(text,celeb,credit); if(g){ say(g); return; } }
     if (!fitsPlace(text,p.place) && f.dataset.sure!==text){
       f.dataset.sure=text;
@@ -918,6 +929,7 @@ document.addEventListener('submit',async e=>{
     const c=names.find(n=>n.id===f.dataset.id); if(!c) return;
     const text=val('edText'), celeb=val('edCeleb'), credit=val('edCredit');
     if (!text) return;
+    { const d=repeatOf(text,c.id); if (d){ say(repeatMsg(d)); return; } }
     const patch={text,celeb,credit};
     if (text!==c.text || celeb!==(c.celeb||'')) patch.hl = hlFor(text,celeb);
     if (celeb.toLowerCase()!==String(c.celeb||'').toLowerCase()){ const w=await wikiLookup(celeb); if(w) Object.assign(patch,{img:w.img,wiki:w.wiki}); }
@@ -944,19 +956,19 @@ document.addEventListener('submit',async e=>{
     const place=val('npPlace'), text=val('npText'), celeb=val('npCeleb'), credit=val('npCredit');
     if (!place||!text||!celeb) return;
     if (!pending){ say('Pick the place from the list, or tap “Tap the map instead”.'); showSugg(); return; }
+    { const d=repeatOf(text); if (d){ say(repeatMsg(d)); return; } }
     { const g=guard(place,text,celeb,credit); if(g){ say(g); return; } }
     remember(credit); say('Checking Wikipedia…');
     const w = await wikiLookup(celeb);
     if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
     const same = pending.existing ? P.get(pending.existing) : null;
-    if (same && same.cands.some(c=>c.text.toLowerCase()===text.toLowerCase())){ say('That one is already on the map.'); return; }
     const pid = same ? same.id : (place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
     const at = same ? {lat:same.lat,lng:same.lng,tier:same.tier,place:same.place} : {lat:pending.lat,lng:pending.lng,tier:pending.tier||3,place};
     say('Adding…');
     try{ await Store.addName({placeId:pid,...at,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); document.activeElement?.blur(); stopAdding(true); waitFor=pid; setSheet('half'); refresh(); focusOn({lat:at.lat,lng:at.lng}, map.getZoom()); }
     catch(err){ say(fail(err)); }
   }
-});
+}
 
 // does the portmantown borrow at least 3 letters in a row from the place's name?
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
