@@ -14,10 +14,10 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter T
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
 .phone{container-type:inline-size;position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px 18px}
-@media (min-width:600px){body{min-height:100dvh;display:grid;place-items:center;background:#15161a}
- .phone{--vh:min(844px,calc(100dvh - 40px));height:var(--vh);min-height:0;width:390px;overflow-y:auto;border-radius:44px;background:var(--bg);box-shadow:0 0 0 11px #2a2c33,0 30px 80px #000;transform:translateZ(0);scrollbar-width:none}}
+@media (min-width:600px){body{min-height:100dvh;display:grid;place-items:center;background:var(--bg)}
+ .phone{--vh:min(900px,100dvh);height:var(--vh);min-height:0;width:420px;overflow-y:auto;background:none;scrollbar-width:none}}
 #bg{position:absolute;inset:0;z-index:-1;background:#000 center/cover no-repeat;transition:background-image .4s,opacity .4s}
-@media (max-width:599px){#bg{position:fixed}}
+#bg{position:fixed}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#000c,#0008 40%,#000d)}
 #credit{position:absolute;right:14px;bottom:6px;font-size:10px;color:#ffffff70;text-decoration:none;z-index:1}
 .card{background:#0d0e11e6;backdrop-filter:blur(6px)}
@@ -41,7 +41,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 
 /* the card is a station sign: black, white rule at the top, big white name */
 .stage{flex:1;display:flex;flex-direction:column;min-height:0}
-.deck{position:relative;flex:none;width:66%;margin:auto auto 44px;height:clamp(230px,calc(var(--vh) * .36),310px)}
+.deck{position:relative;flex:none;width:66%;margin:auto auto 44px;height:clamp(240px,calc(var(--vh) * .44),340px)}
 .card{position:absolute;inset:0;background:#0d0e11;border-radius:22px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;padding:30px 18px 18px;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s ease;overflow:hidden}
 .card::before{content:"";position:absolute;left:18px;right:18px;top:16px;height:3px;background:#fff;border-radius:2px}
 .card.under{transform:scale(.95) translateY(12px);opacity:.5}.card.under>*{visibility:hidden}
@@ -51,10 +51,11 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .bullet img{width:100%;height:100%;object-fit:cover}
 .floor{flex:none;height:78px;margin-bottom:10px;border-bottom:1px solid #ffffff1f}
 .pick .floor{margin-bottom:4px;height:70px}
-.pin{display:block;width:84px;height:auto;margin:10px auto 0;overflow:hidden;border-radius:6px;background:#ffffff08}.pin path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pin .c{fill:#ffffff10;stroke:#ffffff40}.pin .h{fill:#ffffff30;stroke:#ffffffa0}
+.pin{display:block;flex:none;width:84px;height:auto;margin:10px auto 0;overflow:hidden;border-radius:6px;background:#ffffff08}.pin path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pin .c{fill:#ffffff10;stroke:#ffffff40}.pin .h{fill:#ffffff30;stroke:#ffffffa0}
 .pin circle{fill:var(--pink)}.pin .ring{fill:none;stroke:var(--pink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.6}
 .name{font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
-.parts{margin-top:8px;font-size:13px;color:#c9cbd2}.parts a{color:inherit;text-decoration-color:#555}
+.parts{margin-top:8px;font-size:13px;color:#c9cbd2}
+.card .parts{padding-right:18px}.parts a{color:inherit;text-decoration-color:#555}
 .by{margin-top:4px;font-size:13px;color:var(--mute)}
 /* two portmantowns for the same place: tap the better one */
 .deck:has(.battle){height:auto;margin-top:clamp(24px,calc(var(--vh) * .13),110px);margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
@@ -158,6 +159,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <dialog id="beat"><form id="beatForm"><h2>Think you can do better?</h2><p id="beatWhy"></p>
 <label>Portmantown<input id="beatText" maxlength="120" required autocomplete="off"></label>
 <label>Person<input id="beatWho" maxlength="80" required autocomplete="off"></label>
+<ul class="sugg" id="beatWhoSugg"></ul>
 <label>Place<input id="beatWhere" maxlength="120" required autocomplete="off"></label>
 <ul class="sugg" id="beatWhereSugg"></ul>
 <label>Your name <span class="opt">optional, for credit</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
@@ -168,6 +170,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <div id="spark" hidden></div>
 <label>Your portmantown<input id="aText" maxlength="120" required autocomplete="off"></label>
 <label>Celebrity<input id="aWho" maxlength="80" required placeholder="The person" autocomplete="off"></label>
+<ul class="sugg" id="aWhoSugg"></ul>
 <label>Place<input id="aWhere" maxlength="120" required placeholder="The spot" autocomplete="off"></label>
 <ul class="sugg" id="aWhereSugg"></ul>
 <label>Your name <span class="opt">optional, for credit</span><input id="aBy" maxlength="40" autocomplete="nickname"></label>
@@ -587,8 +590,8 @@ function setBg(d){ bgFor=d; const show=b=>{ if(bgFor!==d) return; $('bg').style.
 // one line, shrunk to fit, so the whole name reads at a glance
 function fit(){ for(const n of document.querySelectorAll('.card .name')){   // the biggest size at which the whole name shows, on one line or wrapped
   const c=n.closest('.card'), ok=()=>n.scrollWidth<=n.clientWidth && c.scrollHeight<=c.clientHeight+1;
-  const p=c.querySelector('.parts'), m=c.querySelector('.pin'); if(p) p.style.fontSize=''; if(m) m.style.display=''; let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; if(m&&f<16) m.style.display='none'; n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }
-document.fonts?.ready.then(()=>fit()); document.fonts?.addEventListener?.('loadingdone',()=>fit()); document.fonts?.load?.('800 28px "Inter Tight"').then(()=>fit(),()=>{}); addEventListener('load',()=>fit());   // the web font can land after the first fit: fit again when it does addEventListener('resize',()=>fit());
+  const p=c.querySelector('.parts'), m=c.querySelector('.pin'); if(p) p.style.fontSize=''; if(m){ m.style.display=''; m.style.width=''; } let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; if(m){ m.style.width=f<20?'44px':f<28?'60px':''; if(f<14) m.style.display='none'; } n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }   // a smaller map before a smaller name; no map only as a last resort
+document.fonts?.ready.then(()=>fit()); document.fonts?.addEventListener?.('loadingdone',()=>fit()); document.fonts?.load?.('800 28px "Inter Tight"').then(()=>fit(),()=>{}); addEventListener('load',()=>fit()); addEventListener('resize',()=>fit());   // the web font can land after the first fit: fit again when it does
 // after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
 let idleT=0;
 function nudge(){ const c=$('count'); if(!c) return; c.classList.remove('show'); clearTimeout(idleT);
@@ -636,6 +639,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.id==='edCancel') $('edit').close();
   else if(t.id==='edOk') adminDo('ok');
   else if(t.id==='edDel') adminDo('del',t);
+  else if(t.dataset.celeb!=null){ const i=$(t.dataset.for); if(i) i.value=celebSugg[+t.dataset.celeb]||i.value; t.closest('ul').innerHTML=''; }
   else if(t.dataset.place!=null){ const [k,n]=t.dataset.place.split(':'); pickPlace(k,+n); }
   else if(t.id==='addCancel') $('add').close();
   else if(t.id==='againBtn'){ R={}; save(); $('last').textContent='Votes reset. Everything’s back in the pile.'; render(); show('play'); }   // only this device forgets: what you voted stays counted on the map until you swipe it again
@@ -757,7 +761,7 @@ const seen={a:'',beat:''};
 function openBeat(d){ beatTarget=d;
   $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}`;
   $('beatText').value=''; $('beatText').placeholder=d[0]; $('beatWho').value=''; $('beatWho').placeholder=d[1];
-  $('beatWhere').value=d[3]; PF.beat.picked=d[5]?{n:d[3],existing:d[5].placeId}:{n:d[3]}; $('beatWhereSugg').innerHTML='';
+  $('beatWhere').value=d[3]; PF.beat.picked=d[5]?{n:d[3],existing:d[5].placeId}:{n:d[3]}; $('beatWhereSugg').innerHTML=''; $('beatWhoSugg').innerHTML='';
   $('beatBy').value=credit(); $('beatMsg').textContent=''; seen.beat=''; label('beatGo'); $('beat').showModal(); document.activeElement?.blur(); }   // no keyboard until they tap a field
 for(const id of ['beatText','beatWho','beatBy']) $(id).addEventListener('input',()=>{ seen.beat=''; $('beatMsg').textContent=''; label('beatGo'); });
 $('beatWhere').addEventListener('input',()=>placeInput('beat'));
@@ -788,8 +792,28 @@ $('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e
   finally{ delete f.dataset.busy; }
 });
 // ----- New portmantown: any person, any place -----
-function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; PF.a.picked=null; seen.a=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
+function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; $('aWhoSugg').innerHTML=''; PF.a.picked=null; seen.a=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
 $('aWhere').addEventListener('input',()=>placeInput('a'));
+// celebrity suggestions, as on the map: Wikipedia titles that start with what was typed, people only
+let celebSugg=[]; const celebT={}, humanCache=new Map();
+async function onlyPeople(pages){   // keep pages whose Wikidata item is "instance of: human" (Q5)
+  const ids=[...new Set(pages.map(p=>p.qid).filter(q=>q&&!humanCache.has(q)))];
+  if(ids.length){ const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),3000);
+    const sparql=`SELECT ?i WHERE { VALUES ?i { ${ids.map(q=>'wd:'+q).join(' ')} } ?i wdt:P31 wd:Q5 }`;
+    try{ const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql),{signal:ctl.signal});
+      const yes=new Set((await r.json()).results.bindings.map(b=>b.i.value.split('/').pop())); ids.forEach(q=>humanCache.set(q,yes.has(q)));
+    }catch{ return pages.filter(p=>/\b(born|\d{3,4}\s*[–-]\s*\d{3,4})\b/.test(p.desc) && !/\b(film|series|album|band|dynasty|show|game|character|season|war|relations|voyages|sitcom|television|feud)\b/i.test(p.desc)); }
+    finally{ clearTimeout(t); } }
+  return pages.filter(p=>humanCache.get(p.qid)); }
+async function suggestCelebs(input){ const q=input.value.trim(), ul=$(input.id+'Sugg'); if(!ul) return;
+  if(q.length<2){ ul.innerHTML=''; return; }
+  try{ const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=prefixsearch&gpsnamespace=0&gpslimit=20&gpssearch=${encodeURIComponent(q)}&prop=pageprops|description&ppprop=wikibase_item`);
+    const pages=Object.values((await r.json()).query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>({title:p.title,desc:p.description||'',qid:p.pageprops?.wikibase_item}));
+    const people=(await onlyPeople(pages)).slice(0,6); if(input.value.trim()!==q) return;
+    celebSugg=people.map(p=>p.title);
+    ul.innerHTML=people.map((p,i)=>`<li><button type="button" data-celeb="${i}" data-for="${input.id}">${esc(p.title)}${p.desc?`<small>${esc(p.desc)}</small>`:''}</button></li>`).join('');
+  }catch{ ul.innerHTML=''; } }
+for(const id of ['aWho','beatWho']) $(id).addEventListener('input',e=>{ clearTimeout(celebT[id]); celebT[id]=setTimeout(()=>suggestCelebs(e.target),250); });
 for(const id of ['aText','aWho','aBy']) $(id).addEventListener('input',()=>{ seen.a=''; $('addMsg').textContent=''; label('addGo'); });
 $('addForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy) return;
   const [v,who,where,by]=['aText','aWho','aWhere','aBy'].map(i=>$(i).value.trim()), msg=$('addMsg');
