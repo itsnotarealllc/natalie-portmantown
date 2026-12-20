@@ -57,7 +57,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .parts{margin-top:8px;font-size:13px;color:#c9cbd2}.parts a{color:inherit;text-decoration-color:#555}
 .by{margin-top:4px;font-size:13px;color:var(--mute)}
 /* two portmantowns for the same place: tap the better one */
-.deck:has(.battle){height:auto;margin-top:clamp(16px,calc(var(--vh) * .08),70px);margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
+.deck:has(.battle){height:auto;margin-top:clamp(24px,calc(var(--vh) * .13),110px);margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
 .battle h3{margin:0;text-align:center;font-size:14px;font-weight:700;color:#c9cbd2}.battle .how{margin:-6px 0 0;text-align:center;font-size:11px;color:var(--mute)}
 .battle .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{background:#0d0e11e6;border:1px solid var(--line);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;color:var(--ink);position:relative;transition:transform .15s,box-shadow .15s,opacity .15s}
@@ -80,7 +80,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;padding:30px;border:1px dashed var(--line);border-radius:22px}
 .empty h2{margin:0;font-size:26px}
 
-.tools{display:flex;justify-content:center;align-items:center;margin:12px auto 0;width:84%;gap:10px}
+.tools{display:flex;justify-content:center;align-items:center;margin:24px auto 0;width:84%;gap:10px}
 .tools button{min-height:44px;font-weight:700;font-size:15px}
 #beatBtn{background:var(--pink);color:#fff;border-radius:999px;padding:0 16px;min-height:38px;font-size:13px}
 #sparkBtn{color:var(--mute);padding:0 4px}
@@ -132,7 +132,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 </section>
 <section id="all" hidden>
   <h2>Every portmantown so far</h2>
-  <p><button class="ghost" id="addBtn2" style="padding:0;min-height:0;color:var(--pink)">Add your own</button> · <button class="ghost" id="againBtn" style="padding:0;min-height:0">Clear my votes</button></p>
+  <p><button class="ghost" id="addBtn2" style="padding:0;min-height:0;color:var(--pink)">Add your own</button> · <button class="ghost" id="againBtn" style="padding:0;min-height:0">Reset votes</button></p>
   <ol class="board" id="board"></ol>
 </section>
 <dialog id="howto" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
@@ -617,7 +617,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.id==='edDel') adminDo('del',t);
   else if(t.dataset.place!=null) pickPlace(+t.dataset.place);
   else if(t.id==='addCancel') $('add').close();
-  else if(t.id==='againBtn'){ R={}; save(); $('last').textContent=''; render(); }
+  else if(t.id==='againBtn'){ R={}; save(); $('last').textContent='Votes reset. Everything’s back in the pile.'; render(); show('play'); }   // only this device forgets: what you voted stays counted on the map until you swipe it again
   else if(t.id==='sparkBtn'||t.id==='reSpark'){ const p=PEOPLE[Math.random()*PEOPLE.length|0], s=SPOTS[Math.random()*SPOTS.length|0];
     $('spark').hidden=false; $('sparkBtn').hidden=true; $('spark').dataset.p=p[0]; $('spark').dataset.s=s;
     $('spark').innerHTML=`A person: <b>${esc(p[0])}</b> <span style="color:var(--mute)">${esc(p[1])}</span><button type="button" class="use" id="useWho">Use</button><br>A spot: <b>${esc(s)}</b><button type="button" class="use" id="useWhere">Use</button><br><button type="button" id="reSpark">Another</button><button type="button" id="hideSpark" style="color:var(--mute)">Hide</button>`; }
