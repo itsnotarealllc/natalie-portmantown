@@ -794,9 +794,8 @@ async function clearReports(id){ // admin only: drop this name from everyone's r
 }
 const alert0 = m => $('view').insertAdjacentHTML('afterbegin',`<p class="status">${esc(m)}</p>`);
 const say = s => { const m=$('formMsg'); if(m) m.textContent=s; };
-// exact repeats aren't allowed anywhere on the map: same letters, ignoring capitals and extra spaces
-const sameText = x => String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
-const repeatOf = (text, except) => { const k=sameText(text); return names.find(n=>n.id!==except && sameText(n.text)===k); };
+// exact repeats aren't allowed anywhere on the map: the same text, character for character
+const repeatOf = (text, except) => names.find(n=>n.id!==except && n.text===text);
 const repeatMsg = d => `“${d.text}” is already on the map${d.place?`, at ${d.place}`:''}.`;
 const fail = err => { const m=String(err?.code||err?.message||'');
   return m.includes('rate_limited') ? `You’ve added ${PER_HOUR} names in the last hour. Take a breather and try again later.`
