@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NYC Hot or Not · Natalie Portmantown</title>
+<meta name="theme-color" content="#ff2f7d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="../play/play.css">
+<style>.tabs{grid-template-columns:repeat(3,1fr)}.card .why{margin-top:10px;font-size:14px;color:var(--mute);max-width:32ch}</style>
+</head>
+<body>
+<header class="top">
+  <h1><a href="./">Natalie Portmantown</a></h1>
+  <span class="sub">NYC · Hot or Not</span>
+  <span class="pill">📍 New York City</span>
+</header>
+<main>
+  <section id="tab-play">
+    <div class="stats" id="stats"></div>
+    <div class="deck" id="deck"></div>
+    <div class="actions">
+      <button class="big not" id="notBtn"><span aria-hidden="true">🧊</span><b>Not</b></button>
+      <button class="better" id="beatBtn">✏️ I can beat it</button>
+      <button class="big hot" id="hotBtn"><span aria-hidden="true">🔥</span><b>Hot</b></button>
+    </div>
+    <div class="last" id="last"></div>
+    <p class="hint">Swipe right if it’s funny, left if it’s not. <button class="ghost" id="againBtn" style="min-height:30px;font-size:13px">Start over</button></p>
+  </section>
+  <section id="tab-top" hidden>
+    <h3>Your NYC hot list</h3>
+    <ol class="board" id="board"></ol>
+  </section>
+</main>
+<dialog id="beat"><form id="beatForm"><h2>I can beat it</h2><p class="mute" id="beatWhy"></p>
+<label>Your version<input id="beatText" maxlength="120" required placeholder="Same person, same place, funnier"></label>
+<div class="row end"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary">Beat it</button></div></form></dialog>
+<nav class="tabs">
+  <button data-tab="play" aria-current="page"><span>🔥</span>Play</button>
+  <button data-tab="top"><span>🏆</span>Your list</button>
+  <a href="../play/"><span>🌎</span>Everywhere</a>
+</nav>
+<script>
+// NYC local legends × NYC spots that aren't the obvious ones. Ratings stay in this browser.
+const DECK = [
+ ['Mr. Gray’s Papaya','Mr. G',"Irv_Gikofsky",'Gray’s Papaya','PIX11’s weatherman × the hot dog stand'],
+ ['Mr. Gowanus','Mr. G',"Irv_Gikofsky",'Gowanus, Brooklyn','PIX11’s weatherman × the canal'],
+ ['Al Rockaway','Al Roker',"Al_Roker",'Rockaway, Queens','WNBC weather × the beach'],
+ ['Storm Fieldston','Storm Field',"Storm_Field",'Fieldston, Bronx','The weatherman named Storm × the Bronx'],
+ ['Floyd Bennett Frank Field','Frank Field',"Frank_Field_(meteorologist)",'Floyd Bennett Field','Storm’s dad × the old airfield'],
+ ['Ernie Astoriastos','Ernie Anastos',"Ernie_Anastos",'Astoria, Queens','“Keep it positive” × Astoria'],
+ ['Chuck Scarbay Ridge','Chuck Scarborough',"Chuck_Scarborough",'Bay Ridge, Brooklyn','Fifty years at WNBC × Bay Ridge'],
+ ['Mike Francessea Gate','Mike Francesa',"Mike_Francesa",'Sea Gate, Brooklyn','WFAN × the gated beach town'],
+ ['Curtis Sliwashington Heights','Curtis Sliwa',"Curtis_Sliwa",'Washington Heights','Guardian Angels beret × uptown'],
+ ['Ed Kochs Bay','Ed Koch',"Ed_Koch",'Kips Bay, Manhattan','“How’m I doin’?” × Kips Bay'],
+ ['Fran Lebowillets Point','Fran Lebowitz',"Fran_Lebowitz",'Willets Point, Queens','Professional New Yorker × the chop shops'],
+ ['Spike Lefferts Gardens','Spike Lee',"Spike_Lee",'Prospect Lefferts Gardens','Do the Right Thing × PLG'],
+ ['Inwood Manuel Miranda','Lin-Manuel Miranda',"Lin-Manuel_Miranda",'Inwood, Manhattan','In the Heights × the actual top of Manhattan'],
+ ['Ghostface Fresh Killah','Ghostface Killah',"Ghostface_Killah",'Fresh Kills, Staten Island','Wu-Tang × the old landfill'],
+ ['Method Manor Heights','Method Man',"Method_Man",'Manor Heights, Staten Island','Wu-Tang × Shaolin'],
+ ['Nastoria','Nas',"Nas",'Astoria, Queens','Queensbridge × Astoria'],
+ ['Cardi Bayside','Cardi B',"Cardi_B",'Bayside, Queens','The Bronx’s own × Bayside'],
+ ['Tony Dumbo Danza','Tony Danza',"Tony_Danza",'DUMBO, Brooklyn','Who’s the Boss × under the Manhattan Bridge overpass'],
+ ['Sue Simmons Island','Sue Simmons',"Sue_Simmons",'Roosevelt Island','WNBC’s anchor × the tram'],
+ ['Sam Championsunset Park','Sam Champion',"Sam_Champion",'Sunset Park, Brooklyn','Channel 7 weather × Sunset Park'],
+];
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R={}; try{R=JSON.parse(localStorage.getItem('npt-nyc')||'{}')}catch{}
+const save=()=>{try{localStorage.setItem('npt-nyc',JSON.stringify(R))}catch{}};
+const imgs={};
+let MINE=[]; try{MINE=JSON.parse(localStorage.getItem('npt-nyc-mine')||'[]')}catch{}
+for(const m of MINE) DECK.push(m);
+const deck=()=>DECK.filter(d=>!R[d[0]]);
+function card(d,under){
+  const ini=d[1].match(/\b\p{L}/gu).slice(0,2).join('');
+  return `<article class="card${under?' under':''}"><span class="stamp hot">HOT</span><span class="stamp not">NOT</span>
+  ${imgs[d[2]]?`<img class="ph" src="${imgs[d[2]]}" alt="" draggable="false">`:`<span class="ph">${esc(ini)}</span>`}
+  <div class="where">📍 ${esc(d[3])}</div><div class="name">${esc(d[0])}</div>
+  <div class="parts"><a href="https://en.wikipedia.org/wiki/${d[2]}" target="_blank" rel="noopener">${esc(d[1])}</a></div><div class="why">${esc(d[4])}</div></article>`;
+}
+function render(){
+  const l=deck(), n=Object.keys(R).length, hot=Object.values(R).filter(v=>v==='hot').length;
+  $('stats').innerHTML=`<span><b>${n}</b> of ${DECK.length} rated</span><span>🔥 <b>${hot}</b> hot</span>`;
+  $('deck').innerHTML = l[0] ? (l[1]?card(l[1],1):'')+card(l[0]) : `<div class="empty"><h2>That’s all of NYC (for now)</h2><p class="mute">See your list, or start over.</p></div>`;
+  hook($('deck').querySelector('.card:not(.under)'));
+  $('board').innerHTML = DECK.filter(d=>R[d[0]]).sort((a,b)=>(R[b[0]]==='hot')-(R[a[0]]==='hot')).map((d,i)=>`<li><span class="rk">${i+1}</span><span class="ph">${R[d[0]]==='hot'?'🔥':'🧊'}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></span><span class="sc">${R[d[0]]==='hot'?'Hot':'<small>Not</small>'}</span></li>`).join('') || '<li class="none">Rate some first.</li>';
+}
+function rate(how){
+  const d=deck()[0]; if(!d) return;
+  const c=$('deck').querySelector('.card:not(.under)');
+  if(c){c.style.transform=`translateX(${how==='hot'?120:-120}%) rotate(${how==='hot'?18:-18}deg)`;c.style.opacity=0;}
+  R[d[0]]=how; save();
+  $('last').innerHTML=`You said <b>${how==='hot'?'hot 🔥':'not 🧊'}</b> to ${esc(d[0])}.`;
+  setTimeout(render,220);
+}
+function hook(card){
+  if(!card) return; let x0=null,y0=0,dx=0,id;
+  const h=card.querySelector('.stamp.hot'),n=card.querySelector('.stamp.not');
+  card.addEventListener('dragstart',e=>e.preventDefault());
+  card.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId;});
+  card.addEventListener('pointermove',e=>{ if(x0==null||e.pointerId!==id)return; dx=e.clientX-x0;
+    if(Math.abs(dx)<8&&!card.classList.contains('drag'))return;
+    if(!card.classList.contains('drag')){ if(Math.abs(e.clientY-y0)>Math.abs(dx)){x0=null;return;} card.classList.add('drag'); card.setPointerCapture(id); }
+    card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`; h.style.opacity=Math.min(1,Math.max(0,dx/90)); n.style.opacity=Math.min(1,Math.max(0,-dx/90)); });
+  const end=()=>{ if(x0==null)return; x0=null; if(!card.classList.contains('drag'))return; card.classList.remove('drag');
+    if(Math.abs(dx)>Math.min(110,card.offsetWidth*.28)) rate(dx>0?'hot':'not'); else {card.style.transform='';h.style.opacity=0;n.style.opacity=0;} };
+  card.addEventListener('pointerup',end); card.addEventListener('pointercancel',end);
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
+  if(t.id==='hotBtn')rate('hot'); else if(t.id==='notBtn')rate('not');
+  else if(t.id==='beatBtn'){ const d=deck()[0]; if(!d) return; $('beatWhy').textContent=`Beat “${d[0]}” (${d[1]} × ${d[3]}).`; $('beatText').value=''; $('beat').showModal(); }
+  else if(t.id==='beatCancel') $('beat').close();
+  else if(t.id==='againBtn'){R={};save();$('last').innerHTML='';render();}
+  else if(t.dataset.tab){ for(const s of ['play','top']) $('tab-'+s).hidden=s!==t.dataset.tab; document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',b===t)); render(); }});
+$('beatForm').addEventListener('submit',e=>{ e.preventDefault(); const d=deck()[0], v=$('beatText').value.trim(); if(!d||!v) return;
+  const m=[v,d[1],d[2],d[3],`Your version. Beats “${d[0]}”?`]; MINE.push(m); DECK.push(m); try{localStorage.setItem('npt-nyc-mine',JSON.stringify(MINE))}catch{}
+  $('beat').close(); R[v]='hot'; rate('not'); $('last').innerHTML=`Yours is in: <b>${esc(v)}</b> beat ${esc(d[0])}.`; });
+document.addEventListener('keydown',e=>{ if(document.querySelector('dialog[open]')) return; if(e.key==='ArrowRight')rate('hot'); else if(e.key==='ArrowLeft')rate('not'); });
+render();
+// photos from Wikipedia
+const titles=[...new Set(DECK.map(d=>d[2]))];
+for(let i=0;i<titles.length;i+=20) fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&titles='+encodeURIComponent(titles.slice(i,i+20).map(t=>decodeURIComponent(t).replace(/_/g,' ')).join('|')))
+  .then(r=>r.json()).then(d=>{ const map={}; for(const x of d.query.normalized||[]) map[x.to]=x.from; for(const x of d.query.redirects||[]) map[x.to]=map[x.from]||x.from;
+    for(const p of Object.values(d.query.pages||{})) if(p.thumbnail){ const k=(map[p.title]||p.title).replace(/ /g,'_'); imgs[k]=p.thumbnail.source; imgs[p.title.replace(/ /g,'_')]=p.thumbnail.source; }
+    render(); }).catch(()=>{});
+</script>
+</body>
+</html>
