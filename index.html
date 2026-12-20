@@ -86,6 +86,9 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cand form{grid-column:1/-1;border:0;padding-top:6px}
 .primary{background:var(--pink);color:#fff}
 .addcta{width:100%;min-height:52px;font-size:17px;box-shadow:0 3px 12px #0003}
+/* adding a name: a button on the map itself, just above the panel */
+.fab{position:fixed;z-index:1001;right:14px;bottom:calc(var(--sheet) + 14px);min-height:46px;padding:0 18px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--pink),0 3px 12px #0004;transition:bottom .25s,opacity .2s}
+body[data-sheet=full] .fab{opacity:0;pointer-events:none}
 .head{display:grid;gap:6px}.addform{padding:4px 2px 0}.addform>.place{margin:0}#addBtn[aria-expanded=true]{background:var(--soft);color:var(--ink);box-shadow:none}.head h2:empty{display:none}.head .place:empty{display:none}
 .ghost{background:none;color:var(--ink);border:1.5px solid var(--edge)}
 form{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
@@ -138,6 +141,7 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
   h1{font-size:24px}
   #sheet{left:16px;right:auto;width:420px;top:150px;bottom:16px;height:auto;border-radius:20px}
   .grab{display:none}
+  .fab,body[data-sheet=full] .fab{bottom:24px;right:24px;opacity:1;pointer-events:auto}
   .scroll{padding-top:16px}
   .banner{bottom:auto;top:24px;left:calc(50% + 220px)}
   .leaflet-top{top:0}.leaflet-left{left:auto;right:10px}.leaflet-top.leaflet-left{right:10px;left:auto}
@@ -149,13 +153,14 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <div id="map" role="application" aria-label="Map of portmanteau place names"></div>
 <div class="top">
   <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
-  <div class="chips"><button id="howBtn" class="how" aria-haspopup="dialog">Play</button><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
+  <div class="chips"><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
 <dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
   <p>Make a portmanteau of a person and a place, like <b>Brad Pittsburgh</b>.</p>
   <ul><li><b>Swipe</b> to rank the portmantown.</li><li><b>Pick a winner</b> when two go head to head.</li><li><b>Add your own</b> portmantown.</li></ul>
   <a id="howPlay" class="primary" href="/swipe/" autofocus>Start swiping</a>
   <button id="howOk" class="howMap">Back to map</button></dialog>
+<button id="addBtn" class="fab" aria-expanded="false">+ Add a portmantown</button>
 <div class="banner">Tap the map where it goes · <u id="cancelAdd">back</u></div>
 <section id="sheet" aria-label="Places"><button class="grab" id="grab" aria-label="Expand or collapse the list"><span></span></button><div class="scroll" id="scroll"><div id="view"><p class="status">Loading the map…</p></div></div></section>
 
@@ -549,7 +554,7 @@ function renderList(v){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     ${me.isAdmin?`<details id="stats"${statsOpen?' open':''}><summary>Stats</summary><div id="statsBody"></div></details>`:''}
     <div id="queue"></div>
-    <div class="head"><button class="primary addcta" id="addBtn" aria-expanded="false">+ Add a portmantown</button><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    <div class="head"><button class="primary addcta" id="playBtn" aria-haspopup="dialog">Play</button><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
@@ -561,7 +566,7 @@ function renderList(v){
       ${photo(c,'ph')}<div><b>${fancy(c)}</b><small>${c.celeb?(okUrl(c.wiki)?`<a href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.celeb)}</a>`:esc(c.celeb))+' · ':''}${esc(c.place)} · ${c.credit?'by '+esc(c.credit):'by Anon'}${reportCount(c.id)?` · <strong class="rep">reported ${reportCount(c.id)}×</strong>`:''}</small>
       <span class="acts"><button class="primary" data-ok="${esc(c.id)}">Approve</button><button class="ghost" data-qedit="${esc(c.id)}">Edit</button><button class="ghost" data-del="${esc(c.id)}">Deny</button><button class="lnk" data-go="${esc(c.placeId)}">See it</button></span></div></li>`).join('')}</ul>`;
   $('cnt').textContent = q ? `${list.length} ${list.length===1?'match':'matches'}` : '';
-  $('addBtn').hidden = !!q && !composing;
+  $('addBtn').hidden = !!q && !composing; $('playBtn').hidden = !!q || composing;
   $('addBtn').setAttribute('aria-expanded', composing);
   $('addBtn').textContent = (composing ? '− ' : '+ ') + 'Add a portmantown';
   if (!composing) $('addSlot').innerHTML = '';
@@ -867,7 +872,7 @@ function hlFor(text,celeb){ const s=hlSpan(text,celeb); return s?[s]:[]; }
 
 document.addEventListener('click',e=>{
   const t = e.target.closest('button,u'); if(!t) return;
-  if (t.id==='howBtn'){ $('how').showModal(); return; }
+  if (t.id==='howBtn' || t.id==='playBtn'){ $('how').showModal(); return; }
   if (t.id==='howOk'){ $('how').close(); return; }
   if (t.dataset.v){ select(null); setSheet('peek'); map.flyToBounds(VIEWS[t.dataset.v],{duration:.6,...pad()}); }
   else if (t.dataset.go){

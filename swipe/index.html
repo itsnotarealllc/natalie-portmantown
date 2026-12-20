@@ -94,7 +94,21 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 /* all of them */
 #all h2{font-size:22px;margin:4px 0 4px}#all p{color:var(--mute);margin:0 0 14px;font-size:14px}
 .board{list-style:none;margin:0;padding:0}
-.board li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.board>li{border-bottom:1px solid var(--line)}
+.board .row{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 0;text-align:left;color:var(--ink);background:none;min-height:0;font-weight:400}
+.board .chev{font-style:normal;color:var(--mute);font-size:22px;transition:transform .2s}.board li.open .chev{transform:rotate(90deg)}
+.detail{padding:0 0 16px 34px}.detail .pin.big{display:block;width:100%;height:auto;max-height:150px;margin:2px 0 8px}
+.dsub{margin:0 0 10px;font-size:14px;color:#c9cbd2}.dsub a{color:inherit}
+.dacts{display:flex;flex-wrap:wrap;gap:8px}.dacts button{min-height:38px;padding:0 14px;border-radius:999px;background:#1d1f25;color:#fff;font-size:14px;font-weight:600}
+.dacts button[aria-pressed=true]{background:var(--pink)}.dacts button[data-rate=no][aria-pressed=true]{background:var(--no)}
+.cands{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.cand{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}.cand.lead{border-color:var(--pink)}
+.cand .ph{grid-row:1/span 2;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#1d1f25;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--pink)}
+.cand b{font-size:16px;line-height:1.2}.cand small{grid-column:2;color:var(--mute);font-size:13px}
+.cand .vote{grid-row:1/span 2;grid-column:3}.cand .vote button{min-height:36px;padding:0 14px;min-width:76px;border-radius:999px;background:#1d1f25;color:#fff;font-weight:600;font-size:14px}.cand .vote button[aria-pressed=true]{background:var(--pink)}
+.formhead{margin:16px 0 4px;font-size:15px;font-weight:700}
+.board .dacts button,.board .cand .vote button{color:#fff}.board .row{color:var(--ink)}.board>li{scroll-margin-top:72px}
+.infobtn{position:absolute;bottom:8px;right:10px;z-index:3;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1.5px solid #8a8d96;color:#c9cbd2;background:none;font:italic 700 14px/1 Georgia,serif;display:grid;place-items:center}
 .board .mk{font-size:13px;text-align:center}.mk.yes{color:var(--yes)}.mk.no{color:var(--no)}.mk.work{color:var(--work)}
 .board b{display:block;font-size:17px;line-height:1.2}.board small{color:var(--mute);font-size:13px}
 .board button{color:var(--pink);font-weight:700;font-size:14px;min-height:40px}
@@ -109,7 +123,7 @@ dialog .pair2[hidden]{display:none}
 .opt{font-weight:400;color:var(--mute);font-size:12px}.msg{min-height:18px;margin:10px 0 0;font-size:13px;color:#ffb3cb}
 .sugg{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.sugg:empty{display:none}
 .sugg button{display:block;width:100%;text-align:left;min-height:40px;padding:6px 12px;border-radius:10px;background:#1a1c22;color:#fff;font-size:14px}.sugg small{display:block;color:var(--mute);font-size:12px}
-.edbtn{position:absolute;bottom:8px;right:10px;z-index:3;font-size:12px;min-height:28px;padding:0 10px;border-radius:999px;background:#1d1f25;color:#c9cbd2}
+.edbtn{position:absolute;bottom:8px;left:10px;z-index:3;font-size:12px;min-height:28px;padding:0 10px;border-radius:999px;background:#1d1f25;color:#c9cbd2}
 .confirm{display:flex;gap:10px;align-items:center;margin:0 0 6px;padding:10px;border-radius:14px;background:#0d0e11;border:1px solid var(--line);color:#fff;font-size:15px}.confirm img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--pink)}.confirm small{display:block;color:#c9cbd2;font-size:13px;margin-top:2px}
 .tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#3a2a00;color:#ffd400;font-size:11px;font-weight:700;vertical-align:middle}dialog .pair2{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .note{font-size:13px;margin-top:8px}
 label{display:block;font-weight:600;font-size:14px;margin-top:12px}
@@ -122,7 +136,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <body>
 <div class="phone">
 <div id="bg"></div><a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
-<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play" title="How to play">?</button><a class="navbtn" href="../">Map</a><button class="navbtn" id="navBtn">All</button></nav></header>
+<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play" title="How to play">?</button><a class="navbtn" href="../">Map</a><button class="navbtn" id="navBtn">Rankings</button></nav></header>
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
@@ -131,7 +145,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
   <div class="count" id="count"></div>
 </section>
 <section id="all" hidden>
-  <h2>Every portmantown so far</h2>
+  <h2>Rankings</h2>
   <p><button class="ghost" id="addBtn2" style="padding:0;min-height:0;color:var(--pink)">Add your own</button> · <button class="ghost" id="againBtn" style="padding:0;min-height:0">Reset votes</button></p>
   <ol class="board" id="board"></ol>
 </section>
@@ -141,8 +155,10 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <p class="small">Arrow keys and a D-pad work too. When two share a place, tap the better one.</p>
 <div class="row"><button type="button" class="primary" id="howGo" style="width:100%">Start swiping</button></div></dialog>
 <dialog id="beat"><form id="beatForm"><h2>Think you can do better?</h2><p id="beatWhy"></p>
-<label>Your portmantown<input id="beatText" maxlength="120" required autocomplete="off"></label>
-<label>Celebrity<input id="beatWho" maxlength="80" required placeholder="Someone new" autocomplete="off"></label>
+<label>Portmantown<input id="beatText" maxlength="120" required autocomplete="off"></label>
+<label>Person<input id="beatWho" maxlength="80" required autocomplete="off"></label>
+<label>Place<input id="beatWhere" maxlength="120" required autocomplete="off"></label>
+<ul class="sugg" id="beatWhereSugg"></ul>
 <label>Your name <span class="opt">optional, for credit</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
 <p class="msg" id="beatMsg" role="status"></p>
 <div class="row"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary" id="beatGo">Add it</button></div></form></dialog>
@@ -209,7 +225,7 @@ function card(d,under){
     <div class="floor"></div>${me.isAdmin&&d[5]&&!under?`<button class="edbtn" data-edit="${DECK.indexOf(d)}">Edit</button>`:''}
     <div class="name">${esc(d[0])}</div>
     <div class="parts"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d[2])}" target="_blank" rel="noopener">${esc(d[1])}</a> × ${esc(d[3])}${pending(d)?'<i class="tag">NEW</i>':''}</div>
-    ${pin(d)}
+    ${pin(d)}${under?'':`<button class="infobtn" data-info="${DECK.indexOf(d)}" aria-label="More about this one">i</button>`}
   </article>`;
 }
 const EDGES=`<button class="edge e-yes" data-dir="yes" tabindex="-1"><i>↑</i>Like it</button>
@@ -231,7 +247,7 @@ function render(){
   hook($('deck').querySelector('.card:not(.under)')); hookPicks();
   fit(); setBg(l[0]); rag.put(fighting ? [...$('deck').querySelectorAll('.pick')].map((el,i)=>({el,d:fighting[i],role:'battle',idx:i}))
     : l[0] ? [{el:$('deck').querySelector('.card:not(.under)'),d:l[0],role:'main'}] : []);
-  $('board').innerHTML=DECK.map((d,i)=>[d,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0])).map(([d,i])=>`<li><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b>${pending(d)?'<i class="tag">NEW</i>':''}<small>${esc(d[1])} × ${esc(d[3])}${d[4]?' · '+esc(d[4]):''}</small></span>${me.isAdmin&&d[5]?`<button data-edit="${i}" style="color:var(--mute)">Edit</button>`:''}<button data-beat="${i}">Beat it</button></li>`).join('');
+  renderBoard();
 }
 // physics: the card keeps your finger's speed when you let go, spins, and falls under gravity; a short drag springs back with a wobble
 const G=0.0028;   // gravity, px per ms²
@@ -261,7 +277,7 @@ function hook(c){
   const dir=()=>Math.abs(dx)>Math.abs(dy)?(dx<0?'work':'skip'):(dy<0?'yes':'no');
   const light=d=>DIRS.forEach(k=>{ $('deck').querySelector('.e-'+k)?.classList.toggle('on',k===d); c.classList.toggle('go-'+k,k===d); });
   c.addEventListener('dragstart',e=>e.preventDefault());
-  c.addEventListener('pointerdown',e=>{ if(e.target.closest('a,.edge,.edbtn')||flying)return; x0=e.clientX;y0=e.clientY;dx=dy=0;id=e.pointerId;trail=[[performance.now(),0,0]]; c.classList.add('held'); $('deck').classList.add('held'); });
+  c.addEventListener('pointerdown',e=>{ if(e.target.closest('a,.edge,.edbtn,.infobtn')||flying)return; x0=e.clientX;y0=e.clientY;dx=dy=0;id=e.pointerId;trail=[[performance.now(),0,0]]; c.classList.add('held'); $('deck').classList.add('held'); });
   c.addEventListener('pointermove',e=>{ if(x0==null||e.pointerId!==id)return; dx=e.clientX-x0; dy=e.clientY-y0;
     trail.push([performance.now(),dx,dy]); if(trail.length>6) trail.shift();
     if(Math.hypot(dx,dy)<8&&!c.classList.contains('drag'))return;
@@ -598,8 +614,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
   setTimeout(render,650); }
-function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}<br><span style="color:var(--mute)">Same place, a different celebrity.</span>`; $('beatText').value=''; $('beatWho').value=''; $('beatBy').value=credit(); $('beatMsg').textContent=''; beatSeen=''; label('beatGo'); $('beat').showModal(); document.activeElement?.blur(); }   // no keyboard until they tap a field
-function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'All'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
+function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
@@ -612,17 +627,22 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.id==='howBtn') $('howto').showModal();
   else if(t.id==='addBtn'||t.id==='addBtn2') openAdd();
   else if(t.dataset.edit!=null) openEdit(DECK[+t.dataset.edit]);
+  else if(t.dataset.info!=null) openInfo(DECK[+t.dataset.info]);
+  else if(t.dataset.open!=null){ const d=DECK[+t.dataset.open]; openRow=openRow===d?null:d; renderBoard(); }
+  else if(t.dataset.rate) listRate(DECK[+t.dataset.i],t.dataset.rate);
+  else if(t.dataset.pvote!=null){ const d=DECK[+t.dataset.pvote]; if(d?.[5]) toggleKey(d[5].placeId,d[5].id); }
+  else if(t.dataset.cvote!=null){ const d=DECK[+t.dataset.cvote]; if(d?.[5]) toggleKey(CELEBK(d),d[5].id); }
   else if(t.id==='edCancel') $('edit').close();
   else if(t.id==='edOk') adminDo('ok');
   else if(t.id==='edDel') adminDo('del',t);
-  else if(t.dataset.place!=null) pickPlace(+t.dataset.place);
+  else if(t.dataset.place!=null){ const [k,n]=t.dataset.place.split(':'); pickPlace(k,+n); }
   else if(t.id==='addCancel') $('add').close();
   else if(t.id==='againBtn'){ R={}; save(); $('last').textContent='Votes reset. Everything’s back in the pile.'; render(); show('play'); }   // only this device forgets: what you voted stays counted on the map until you swipe it again
   else if(t.id==='sparkBtn'||t.id==='reSpark'){ const p=PEOPLE[Math.random()*PEOPLE.length|0], s=SPOTS[Math.random()*SPOTS.length|0];
     $('spark').hidden=false; $('sparkBtn').hidden=true; $('spark').dataset.p=p[0]; $('spark').dataset.s=s;
     $('spark').innerHTML=`A person: <b>${esc(p[0])}</b> <span style="color:var(--mute)">${esc(p[1])}</span><button type="button" class="use" id="useWho">Use</button><br>A spot: <b>${esc(s)}</b><button type="button" class="use" id="useWhere">Use</button><br><button type="button" id="reSpark">Another</button><button type="button" id="hideSpark" style="color:var(--mute)">Hide</button>`; }
   else if(t.id==='useWho') $('aWho').value=$('spark').dataset.p;
-  else if(t.id==='useWhere'){ $('aWhere').value=$('spark').dataset.s; placeInput(); }
+  else if(t.id==='useWhere'){ $('aWhere').value=$('spark').dataset.s; placeInput('a'); }
   else if(t.id==='hideSpark'){ $('spark').hidden=true; $('sparkBtn').hidden=false; }
 });
 for(const d of ['beat','add','howto','edit']) $(d).addEventListener('click',e=>{ if(e.target===$(d)) $(d).close(); });
@@ -662,7 +682,7 @@ if(LIVE){
   DECK.length=0;
   Store.init().then(m=>{ me=m||{}; if(!me.ok){ loaded=true; $('last').textContent='Can’t reach the list right now. Try again in a bit.'; render(); return; }
     Store.onNames(sync,()=>{ $('last').textContent='Lost the connection to the list.'; });
-    Store.onVotes(v=>{ if(!ballotReady){ ballot={...(v?.[me.uid]||{}),...ballot}; ballotReady=true; } },()=>{}); });
+    Store.onVotes(v=>{ VOTES=v||{}; if(!ballotReady){ ballot={...(v?.[me.uid]||{}),...ballot}; ballotReady=true; } if(!$('all').hidden) renderBoard(); },()=>{}); });
 }
 // what you decide here counts on the map: Like it and Hate it per name, and a battle's winner as your vote for that place
 // (the same ballot the map's own Like and Vote buttons use; one per person, anonymous)
@@ -672,7 +692,7 @@ function castVote(how,d){ const n=d?.[5]; if(!LIVE||!n||!me.uid) return;
   else if(how==='no'){ ballot['hate:'+n.id]=n.id; delete ballot['like:'+n.id]; }
   else if(how==='win') ballot[n.placeId]=n.id;
   else return;
-  const snap={...ballot}; ballotChain=ballotChain.then(()=>Store.setMyVotes(snap)).catch(()=>{}); }
+  saveBallot(); }
 // every celebrity needs a Wikipedia article; its lead photo becomes the picture (same check as the map)
 async function wikiLookup(celeb){
   const k=String(celeb||'').trim(); if(!k) return null;
@@ -698,84 +718,133 @@ const slug=p=>(p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').s
 // a quick look before it's added: the portmantown, who (as Wikipedia has them) and where
 function confirmHtml(text,w,place){
   return `<div class="confirm">${w.thumb?`<img src="${esc(w.thumb)}" alt="">`:''}<div><b>${esc(text)}</b><small>${esc(w.celeb)} × ${esc(place)}</small></div></div><span style="color:var(--mute)">Look right? Tap Add it, or change anything above.</span>`; }
-// ----- Beat it: same place, a different celebrity -----
-let beatSeen='';
+// ----- place picking, shared by Beat it and New portmantown: places already on the map, then a list of cities, then Photon -----
+let GAZ=null;
+const PF={a:{in:'aWhere',list:'aWhereSugg',picked:null,sugg:[],hits:[],q:'',t:0}, beat:{in:'beatWhere',list:'beatWhereSugg',picked:null,sugg:[],hits:[],q:'',t:0}};
+async function loadGaz(){ if(GAZ) return GAZ;
+  try{ const d=await (await fetch('../places.json')).json();
+    GAZ=d.cities.map(([n,reg,lat,lng,pop])=>({n:`${n}, ${reg}`,k:norm(n),f:norm(`${n} ${reg} ${d.states[reg]||''}`),lat,lng,pop,tier:pop>=1e6?2:3})); }catch{ GAZ=[]; }
+  return GAZ; }
+function findPlaces(q,k){ const z=norm(q); if(!z) return [];
+  const out=[], seen=new Set(), add=x=>{ const kk=norm(x.n); if(!seen.has(kk)&&out.length<7){ seen.add(kk); out.push(x); } };
+  for(const p of PLACES.values()) if(norm(p.n).startsWith(z)) add({...p,sub:'already on the map'});
+  const hits=(GAZ||[]).filter(g=>g.k.startsWith(z)||g.f.startsWith(z)); hits.sort((a,b)=>(b.k===z)-(a.k===z)||b.pop-a.pop); hits.forEach(add);
+  if(k&&PF[k].q===q) PF[k].hits.forEach(add);
+  return out; }
+function showSugg(k){ const s=PF[k], q=$(s.in).value; s.sugg=findPlaces(q,k);
+  $(s.list).innerHTML=s.picked?'':s.sugg.map((p,i)=>`<li><button type="button" data-place="${k}:${i}">${esc(p.n)}${p.sub?`<small>${esc(p.sub)}</small>`:''}</button></li>`).join(''); }
+function photon(k){ const s=PF[k], q=$(s.in).value; clearTimeout(s.t); if(norm(q).length<3) return;
+  s.t=setTimeout(async()=>{ try{
+    const d=await (await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`)).json();
+    if($(s.in).value!==q) return;
+    const tierOf=t=>({country:1,state:1,city:2,county:3,district:4,locality:4,street:4,house:4})[t]||3;
+    s.q=q; s.hits=(d.features||[]).map(f=>{ const pr=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
+      const where=[pr.city&&pr.city!==pr.name?pr.city:'',pr.state,pr.country].filter(Boolean).join(', ');
+      return {n:where?`${pr.name}, ${where}`:pr.name,lat:+(+lat).toFixed(5),lng:+(+lng).toFixed(5),tier:tierOf(pr.type),sub:pr.osm_value?pr.osm_value.replace(/_/g,' '):''}; })
+      .filter(g=>g.n&&isFinite(g.lat)&&isFinite(g.lng));
+    showSugg(k); }catch{} },300); }
+function placeInput(k){ const s=PF[k]; s.picked=null; seen[k]=''; $(k==='a'?'addMsg':'beatMsg').textContent=''; label(k==='a'?'addGo':'beatGo'); if(!LIVE) return; loadGaz().then(()=>showSugg(k)); showSugg(k); photon(k); }
+function pickPlace(k,i){ const s=PF[k], p=s.sugg[i]; if(!p) return; s.picked=p; $(s.in).value=p.n; $(s.list).innerHTML=''; seen[k]=''; $(k==='a'?'addMsg':'beatMsg').textContent=''; label(k==='a'?'addGo':'beatGo'); }
+// where a new name goes: a place already on the map keeps its id, so the names there share one vote
+function placeFor(p){ const same=p.existing?PLACES.get(p.existing):[...PLACES.values()].find(x=>norm(x.n)===norm(p.n));
+  return same?{placeId:same.existing,place:same.n,lat:same.lat,lng:same.lng,tier:same.tier}:{placeId:slug(p.n),place:p.n,lat:p.lat,lng:p.lng,tier:p.tier||3}; }
+function resolvePlace(k){ const s=PF[k], where=$(s.in).value.trim(); if(s.picked) return s.picked;
+  const hit=findPlaces(where,k).find(p=>norm(p.n)===norm(where)); if(hit) s.picked=hit; return s.picked; }
 const label=(id,ready)=>{ $(id).textContent=!LIVE||ready?'Add it':'Next'; };
-for(const id of ['beatText','beatWho','beatBy']) $(id).addEventListener('input',()=>{ beatSeen=''; $('beatMsg').textContent=''; label('beatGo'); });
+const seen={a:'',beat:''};
+// ----- Beat it: your take on the same place (or move it), with the original as a hint in each field -----
+function openBeat(d){ beatTarget=d;
+  $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}`;
+  $('beatText').value=''; $('beatText').placeholder=d[0]; $('beatWho').value=''; $('beatWho').placeholder=d[1];
+  $('beatWhere').value=d[3]; PF.beat.picked=d[5]?{n:d[3],existing:d[5].placeId}:{n:d[3]}; $('beatWhereSugg').innerHTML='';
+  $('beatBy').value=credit(); $('beatMsg').textContent=''; seen.beat=''; label('beatGo'); $('beat').showModal(); document.activeElement?.blur(); }   // no keyboard until they tap a field
+for(const id of ['beatText','beatWho','beatBy']) $(id).addEventListener('input',()=>{ seen.beat=''; $('beatMsg').textContent=''; label('beatGo'); });
+$('beatWhere').addEventListener('input',()=>placeInput('beat'));
 $('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy) return;
-  const d=beatTarget, v=$('beatText').value.trim(), who=$('beatWho').value.trim(), by=$('beatBy').value.trim(), msg=$('beatMsg');
-  if(!d||!v||!who||dupe('beatText',v)) return;
-  if(norm(who)===norm(d[1])){ msg.textContent=`Pick someone other than ${d[1]}.`; return; }
+  const d=beatTarget, v=$('beatText').value.trim(), who=$('beatWho').value.trim(), where=$('beatWhere').value.trim(), by=$('beatBy').value.trim(), msg=$('beatMsg');
+  if(!d||!v||!who||!where||dupe('beatText',v)) return;
+  const samePlace=norm(where)===norm(d[3]);
+  if(samePlace&&norm(who)===norm(d[1])){ msg.textContent=`Try someone other than ${d[1]}, or a different place.`; return; }
   f.dataset.busy=1;
   try{
-    if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),d[3],`Yours, against “${d[0]}”`]; MINE.push(m); DECK.splice(DECK.indexOf(d)+1,0,m); saveMine(); R[v]='yes'; save(); }
+    if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),where,`Yours, against “${d[0]}”`]; MINE.push(m); DECK.splice(DECK.indexOf(d)+1,0,m); saveMine(); R[v]='yes'; save(); }
     else {
+      const p=resolvePlace('beat');
+      if(!p){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('beat'); return; }
       msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
       if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
-      if(norm(w.celeb)===norm(d[1])){ msg.textContent=`Pick someone other than ${d[1]}.`; return; }
-      const sig=[v,w.celeb,by].join('|');
-      if(beatSeen!==sig){ beatSeen=sig; msg.innerHTML=confirmHtml(v,w,d[3]); label('beatGo',1); return; }   // confirm first
-      msg.textContent='Adding…'; remember(by); const n=d[5];
-      await Store.addName({placeId:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:n.tier,text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
+      if(samePlace&&norm(w.celeb)===norm(d[1])){ msg.textContent=`Try someone other than ${d[1]}, or a different place.`; return; }
+      const sig=[v,w.celeb,p.n,by].join('|');
+      if(seen.beat!==sig){ seen.beat=sig; msg.innerHTML=confirmHtml(v,w,p.n); label('beatGo',1); return; }   // confirm first
+      msg.textContent='Adding…'; remember(by);
+      await Store.addName({...placeFor(p),text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
       ownAdds.add(key(v));
     }
-    beatSeen=''; $('beat').close();
+    seen.beat=''; $('beat').close();
     if(deck()[0]===d){ beatOk=true; rate('work'); beatOk=false; } else render();
     $('last').innerHTML=`Added <b>${esc(v)}</b>`+(LIVE&&!me.isAdmin?'. It goes on the map once it’s approved.':'');
   }catch(err){ msg.textContent=fail(err); }
   finally{ delete f.dataset.busy; }
 });
-// ----- New portmantown: any celebrity, any place -----
-let pickedPlace=null, addSeen='', GAZ=null, photonHits=[], photonQ='', photonT=0;
-function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; pickedPlace=null; addSeen=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
-async function loadGaz(){ if(GAZ) return GAZ;
-  try{ const d=await (await fetch('../places.json')).json();
-    GAZ=d.cities.map(([n,reg,lat,lng,pop])=>({n:`${n}, ${reg}`,k:norm(n),f:norm(`${n} ${reg} ${d.states[reg]||''}`),lat,lng,pop,tier:pop>=1e6?2:3})); }catch{ GAZ=[]; }
-  return GAZ; }
-function findPlaces(q){ const k=norm(q); if(!k) return [];
-  const out=[], seen=new Set(), add=x=>{ const kk=norm(x.n); if(!seen.has(kk)&&out.length<7){ seen.add(kk); out.push(x); } };
-  for(const p of PLACES.values()) if(norm(p.n).startsWith(k)) add({...p,sub:'already on the map'});
-  const hits=(GAZ||[]).filter(g=>g.k.startsWith(k)||g.f.startsWith(k)); hits.sort((a,b)=>(b.k===k)-(a.k===k)||b.pop-a.pop); hits.forEach(add);
-  if(photonQ===q) photonHits.forEach(add);
-  return out; }
-let SUGG=[];
-function showSugg(){ const q=$('aWhere').value; SUGG=findPlaces(q);
-  $('aWhereSugg').innerHTML=pickedPlace?'':SUGG.map((p,i)=>`<li><button type="button" data-place="${i}">${esc(p.n)}${p.sub?`<small>${esc(p.sub)}</small>`:''}</button></li>`).join(''); }
-function photon(q){ clearTimeout(photonT); if(norm(q).length<3) return;
-  photonT=setTimeout(async()=>{ try{
-    const d=await (await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`)).json();
-    if($('aWhere').value!==q) return;
-    const tierOf=t=>({country:1,state:1,city:2,county:3,district:4,locality:4,street:4,house:4})[t]||3;
-    photonQ=q; photonHits=(d.features||[]).map(f=>{ const pr=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
-      const where=[pr.city&&pr.city!==pr.name?pr.city:'',pr.state,pr.country].filter(Boolean).join(', ');
-      return {n:where?`${pr.name}, ${where}`:pr.name,lat:+(+lat).toFixed(5),lng:+(+lng).toFixed(5),tier:tierOf(pr.type),sub:pr.osm_value?pr.osm_value.replace(/_/g,' '):''}; })
-      .filter(g=>g.n&&isFinite(g.lat)&&isFinite(g.lng));
-    showSugg(); }catch{} },300); }
-function placeInput(){ pickedPlace=null; addSeen=''; $('addMsg').textContent=''; label('addGo'); if(!LIVE) return; loadGaz().then(showSugg); showSugg(); photon($('aWhere').value); }
-function pickPlace(i){ const p=SUGG[i]; if(!p) return; pickedPlace=p; $('aWhere').value=p.n; $('aWhereSugg').innerHTML=''; addSeen=''; $('addMsg').textContent=''; label('addGo'); }
-$('aWhere').addEventListener('input',placeInput);
-for(const id of ['aText','aWho','aBy']) $(id).addEventListener('input',()=>{ addSeen=''; $('addMsg').textContent=''; label('addGo'); });
+// ----- New portmantown: any person, any place -----
+function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; PF.a.picked=null; seen.a=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
+$('aWhere').addEventListener('input',()=>placeInput('a'));
+for(const id of ['aText','aWho','aBy']) $(id).addEventListener('input',()=>{ seen.a=''; $('addMsg').textContent=''; label('addGo'); });
 $('addForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy) return;
   const [v,who,where,by]=['aText','aWho','aWhere','aBy'].map(i=>$(i).value.trim()), msg=$('addMsg');
   if(!v||!who||!where||dupe('aText',v)) return;
   if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),where,'Added by you']; MINE.push(m); DECK.push(m); saveMine(); $('add').close(); render(); return; }
-  if(!pickedPlace){ const hit=findPlaces(where).find(p=>norm(p.n)===norm(where)); if(hit) pickedPlace=hit; }
-  if(!pickedPlace){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg(); return; }
+  const p=resolvePlace('a');
+  if(!p){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('a'); return; }
   f.dataset.busy=1;
   try{
     msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
     if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
-    const sig=[v,w.celeb,pickedPlace.n,by].join('|');
-    if(addSeen!==sig){ addSeen=sig; msg.innerHTML=confirmHtml(v,w,pickedPlace.n); label('addGo',1); return; }
+    const sig=[v,w.celeb,p.n,by].join('|');
+    if(seen.a!==sig){ seen.a=sig; msg.innerHTML=confirmHtml(v,w,p.n); label('addGo',1); return; }
     msg.textContent='Adding…'; remember(by);
-    const p=pickedPlace, same=p.existing?PLACES.get(p.existing):[...PLACES.values()].find(x=>norm(x.n)===norm(p.n));
-    const at=same?{placeId:same.existing,place:same.n,lat:same.lat,lng:same.lng,tier:same.tier}:{placeId:slug(p.n),place:p.n,lat:p.lat,lng:p.lng,tier:p.tier||3};
-    await Store.addName({...at,text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
+    await Store.addName({...placeFor(p),text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
     ownAdds.add(key(v)); $('add').close(); render();
     $('last').innerHTML=`Added <b>${esc(v)}</b>`+(me.isAdmin?'':'. It goes on the map once it’s approved.');
   }catch(err){ msg.textContent=fail(err); }
   finally{ delete f.dataset.busy; }
 });
+// ----- Rankings: every portmantown, best first; tap one to open it, with the same votes as on the map -----
+var VOTES={}, openRow=null;
+const CELEBK=d=>{ const n=d[5]||{}; let k=/\/wiki\/([^?#]+)/.exec(n.wiki||'')?.[1]||d[1]||''; try{ k=decodeURIComponent(k); }catch{} k=k.replace(/_/g,' ').trim().toLowerCase(); return k?'celeb:'+k.slice(0,200):''; };
+function tallies(){ const t={vote:{},like:{},hate:{},celeb:{}}, all={...VOTES}; if(me.uid) all[me.uid]=ballot;
+  for(const v of Object.values(all)) for(const [k,id] of Object.entries(v||{})){ const b=k.startsWith('like:')?t.like:k.startsWith('hate:')?t.hate:k.startsWith('celeb:')?t.celeb:t.vote; b[id]=(b[id]||0)+1; }
+  return t; }
+const scoreOf=(d,t)=>{ const id=d[5]?.id; if(!id) return ({yes:1,won:2,no:-1,lost:-1})[R[rk(d)]]||0; return 3*(t.vote[id]||0)+(t.like[id]||0)-(t.hate[id]||0); };
+const cnt=n=>n>=2?` · ${n}`:'';   // like the map: a count only from 2 up
+const face=d=>{ const s=FACE[d[1]]||imgUrl(d[5]?.img); return s?`<img class="ph" src="${s}" alt="" loading="lazy">`:`<span class="ph">${esc((d[1].match(/\b\p{L}/gu)||['?']).slice(0,2).join('').toUpperCase())}</span>`; };
+const seeable=d=>!d[5]||d[5].approved!==false||me.isAdmin||d[5].by===me.uid;
+function detail(d,t){ const i=DECK.indexOf(d), n=d[5], mine=R[rk(d)];
+  const wiki=`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d[2])}" target="_blank" rel="noopener">${esc(d[1])}</a>`;
+  let h=`<div class="detail">${pin(d).replace('class="pin"','class="pin big"')}
+    <p class="dsub">${wiki} × ${esc(d[3])}${d[4]?' · '+esc(d[4]):''}${pending(d)?'<i class="tag">NEW</i>':''}</p>
+    <div class="dacts"><button data-rate="yes" data-i="${i}" aria-pressed="${mine==='yes'}">Like it${n?cnt(t.like[n.id]||0):''}</button><button data-rate="no" data-i="${i}" aria-pressed="${mine==='no'}">Hate it</button><button data-beat="${i}">Beat it</button>${me.isAdmin&&n?`<button data-edit="${i}">Edit</button>`:''}</div>`;
+  if(n){
+    const here=DECK.filter(e=>e[5]&&e[5].placeId===n.placeId&&seeable(e)).sort((a,b)=>scoreOf(b,t)-scoreOf(a,t));
+    if(here.length>1){ const my=ballot[n.placeId];
+      h+=`<h3 class="formhead">Best name for ${esc(d[3])}</h3><ol class="cands">${here.map((e,j)=>`<li class="cand${j===0?' lead':''}">${face(e)}<b>${esc(e[0])}</b><small>${esc(e[1])}${e[4]?' · '+esc(e[4]):''}</small><span class="vote"><button data-pvote="${DECK.indexOf(e)}" aria-pressed="${my===e[5].id}">${my===e[5].id?'Voted':'Vote'}${cnt(t.vote[e[5].id]||0)}</button></span></li>`).join('')}</ol>`; }
+    const ck=CELEBK(d), seen=new Set(), same=DECK.filter(e=>e[5]&&seeable(e)&&CELEBK(e)===ck&&!seen.has(e[5].placeId)&&seen.add(e[5].placeId));
+    if(ck&&same.length>1){ const my=ballot[ck]; same.sort((a,b)=>(t.celeb[b[5].id]||0)-(t.celeb[a[5].id]||0));
+      h+=`<h3 class="formhead">Which ${esc(d[1])} is best?</h3><ol class="cands">${same.map((e,j)=>`<li class="cand${j===0&&t.celeb[e[5].id]?' lead':''}">${face(e)}<b>${esc(e[0])}</b><small>${esc(e[3])}</small><span class="vote"><button data-cvote="${DECK.indexOf(e)}" aria-pressed="${my===e[5].id}">${my===e[5].id?'Voted':'Vote'}${cnt(t.celeb[e[5].id]||0)}</button></span></li>`).join('')}</ol>`; }
+  }
+  return h+'</div>'; }
+function renderBoard(){ const t=tallies();
+  const rows=DECK.filter(seeable).map(d=>[d,scoreOf(d,t)]).sort((a,b)=>b[1]-a[1]||a[0][0].localeCompare(b[0][0]));
+  $('board').innerHTML=rows.map(([d])=>{ const i=DECK.indexOf(d), open=openRow&&rk(openRow)===rk(d);
+    return `<li class="${open?'open':''}"><button class="row" data-open="${i}" aria-expanded="${open}"><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></span><i class="chev">›</i></button>${open?detail(d,t):''}</li>`; }).join(''); }
+function openInfo(d){ openRow=d; show('all'); renderBoard(); const li=$('board').querySelector('li.open'); li?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+// change your mind from the list: tap again to take a vote back
+function listRate(d,how){ const k=rk(d), n=d[5];
+  if(R[k]===how){ delete R[k]; if(n){ delete ballot[(how==='yes'?'like:':'hate:')+n.id]; saveBallot(); } }
+  else { R[k]=how; castVote(how,d); }
+  save(); renderBoard(); }
+function toggleKey(key,id){ if(ballot[key]===id) delete ballot[key]; else ballot[key]=id; saveBallot(); renderBoard(); }
+function saveBallot(){ if(!LIVE||!me.uid) return; const snap={...ballot}; ballotChain=ballotChain.then(()=>Store.setMyVotes(snap)).catch(()=>{}); }
 // ----- admin: edit, approve or delete right here (sign in on the map first, at natalieportmantown.com/#admin) -----
 let editing=null;
 function openEdit(d){ if(!me.isAdmin||!d?.[5]) return; editing=d; const n=d[5];
