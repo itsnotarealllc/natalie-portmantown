@@ -103,7 +103,13 @@ dialog{border:0;border-radius:22px;padding:22px;width:min(400px,calc(100vw - 24p
 dialog::backdrop{background:#000b}
 dialog h2{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 6px;color:var(--mute);font-size:15px}
 dialog .pair2[hidden]{display:none}
-#howto .dirs{list-style:none;margin:12px 0;padding:0;display:grid;gap:9px}#howto .dirs li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}#howto .dirs b{color:#fff;min-width:70px}#howto .dirs i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1d1f25;color:#fff;font-size:13px}#howto .small{font-size:13px}dialog .pair2{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .note{font-size:13px;margin-top:8px}
+#howto .dirs{list-style:none;margin:12px 0;padding:0;display:grid;gap:9px}#howto .dirs li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}#howto .dirs b{color:#fff;min-width:70px}#howto .dirs i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1d1f25;color:#fff;font-size:13px}#howto .small{font-size:13px}
+.opt{font-weight:400;color:var(--mute);font-size:12px}.msg{min-height:18px;margin:10px 0 0;font-size:13px;color:#ffb3cb}
+.sugg{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.sugg:empty{display:none}
+.sugg button{display:block;width:100%;text-align:left;min-height:40px;padding:6px 12px;border-radius:10px;background:#1a1c22;color:#fff;font-size:14px}.sugg small{display:block;color:var(--mute);font-size:12px}
+.edbtn{position:absolute;bottom:8px;right:10px;z-index:3;font-size:12px;min-height:28px;padding:0 10px;border-radius:999px;background:#1d1f25;color:#c9cbd2}
+.confirm{display:flex;gap:10px;align-items:center;margin:0 0 6px;padding:10px;border-radius:14px;background:#0d0e11;border:1px solid var(--line);color:#fff;font-size:15px}.confirm img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--pink)}.confirm small{display:block;color:#c9cbd2;font-size:13px;margin-top:2px}
+.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#3a2a00;color:#ffd400;font-size:11px;font-weight:700;vertical-align:middle}dialog .pair2{display:grid;grid-template-columns:1fr 1fr;gap:10px}dialog .note{font-size:13px;margin-top:8px}
 label{display:block;font-weight:600;font-size:14px;margin-top:12px}
 input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padding:8px 12px;border:1px solid #3a3d46;border-radius:12px;background:#000;color:#fff}
 .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
@@ -114,7 +120,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <body>
 <div class="phone">
 <div id="bg"></div><a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
-<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play" title="How to play">?</button><a class="navbtn" href="/">Map</a><button class="navbtn" id="navBtn">All</button></nav></header>
+<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play" title="How to play">?</button><a class="navbtn" href="../">Map</a><button class="navbtn" id="navBtn">All</button></nav></header>
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
@@ -129,22 +135,37 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 </section>
 <dialog id="howto" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
 <p>Judge portmantowns, one card at a time.</p>
-<ul class="dirs"><li><i>↑</i><b>Like it</b> Swipe up</li><li><i>↓</i><b>Hate it</b> Swipe down</li><li><i>←</i><b>Beat it</b> Swipe left and write a better one</li><li><i>→</i><b>Skip it</b> Swipe right</li></ul>
+<ul class="dirs"><li><i>↑</i><b>Like it</b> Swipe up</li><li><i>↓</i><b>Hate it</b> Swipe down</li><li><i>←</i><b>Beat it</b> Swipe left and try a better celebrity for that place</li><li><i>→</i><b>Skip it</b> Swipe right</li></ul>
 <p class="small">Arrow keys and a D-pad work too. When two share a place, tap the better one.</p>
 <div class="row"><button type="button" class="primary" id="howGo" style="width:100%">Start swiping</button></div></dialog>
 <dialog id="beat"><form id="beatForm"><h2>Think you can do better?</h2><p id="beatWhy"></p>
-<label>Your version<input id="beatText" maxlength="120" required></label>
-<button type="button" class="ghost" id="beatSwap" style="padding:0;min-height:36px;color:var(--pink)">Change the person or place</button>
-<div class="pair2" id="beatMore" hidden><label>Who<input id="beatWho" maxlength="80"></label><label>Where<input id="beatWhere" maxlength="80"></label></div>
-<div class="row"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary">Add mine</button></div></form></dialog>
+<label>Your portmantown<input id="beatText" maxlength="120" required autocomplete="off"></label>
+<label>Celebrity<input id="beatWho" maxlength="80" required placeholder="Someone new" autocomplete="off"></label>
+<label>Your name <span class="opt">optional, for credit</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
+<p class="msg" id="beatMsg" role="status"></p>
+<div class="row"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary" id="beatGo">Add it</button></div></form></dialog>
 <dialog id="add"><form id="addForm"><h2>New portmantown</h2>
 <button type="button" class="ghost" id="sparkBtn" style="padding:0;min-height:32px;color:var(--pink);font-weight:400">Inspo</button>
 <div id="spark" hidden></div>
-<label>Your portmantown<input id="aText" maxlength="120" required></label>
-<label>Who<input id="aWho" maxlength="80" required placeholder="The person"></label>
-<label>Where<input id="aWhere" maxlength="80" required placeholder="The spot"></label>
-<div class="row"><button type="button" class="ghost" id="addCancel">Cancel</button><button class="primary">Add it</button></div></form></dialog>
+<label>Your portmantown<input id="aText" maxlength="120" required autocomplete="off"></label>
+<label>Celebrity<input id="aWho" maxlength="80" required placeholder="The person" autocomplete="off"></label>
+<label>Place<input id="aWhere" maxlength="120" required placeholder="The spot" autocomplete="off"></label>
+<ul class="sugg" id="aWhereSugg"></ul>
+<label>Your name <span class="opt">optional, for credit</span><input id="aBy" maxlength="40" autocomplete="nickname"></label>
+<p class="msg" id="addMsg" role="status"></p>
+<div class="row"><button type="button" class="ghost" id="addCancel">Cancel</button><button class="primary" id="addGo">Add it</button></div></form></dialog>
+<dialog id="edit"><form id="editForm"><h2>Edit portmantown</h2><p class="small" id="edWhere" style="color:var(--mute)"></p>
+<label>Portmantown<input id="edText" maxlength="120" required autocomplete="off"></label>
+<label>Celebrity<input id="edWho" maxlength="80" required autocomplete="off"></label>
+<label>Credit<input id="edBy" maxlength="40" autocomplete="off"></label>
+<p class="msg" id="edMsg" role="status"></p>
+<div class="row" style="justify-content:space-between"><button type="button" class="ghost" id="edDel" style="color:var(--no)">Delete</button><button type="button" class="ghost" id="edOk" style="color:var(--yes)" hidden>Approve</button></div>
+<div class="row" style="margin-top:6px"><button type="button" class="ghost" id="edCancel">Cancel</button><button class="primary">Save</button></div></form></dialog>
 </div>
+<script src="../hl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="../store.js"></script>
 <script>
 {
 const NYC = [["Christina Riisci", "Christina Ricci", "Christina_Ricci", "Jacob Riis Park, Queens", "by LP"], ["George W. Bushwick", "George W. Bush", "George_W._Bush", "Bushwick, Brooklyn", "by Ashley"], ["Bed-Stuyvester Stallone", "Sylvester Stallone", "Sylvester_Stallone", "Bed-Stuy, Brooklyn", "by Taylor"], ["Brooklyn Shields", "Brooke Shields", "Brooke_Shields", "Brooklyn, NY", "by Kyle"], ["Samuel L. Jackson Heights", "Samuel L. Jackson", "Samuel_L._Jackson", "Jackson Heights, Queens", "by Lou"], ["Jeffriis Epstein Beach", "Jeffrey Epstein", "Jeffrey_Epstein", "Jacob Riis Park, Queens", "by Lou (begrudgingly)"], ["Hakeem Jeffriis Beach", "Hakeem Jeffries", "Hakeem_Jeffries", "Jacob Riis Park, Queens", ""], ["Hank Williamsburg", "Hank Williams", "Hank_Williams", "Williamsburg, Brooklyn", "by Kyle"], ["Newajoaquin Phoenix", "Joaquin Phoenix", "Joaquin_Phoenix", "Newark, NJ", "by LP"], ["Morris Day and the Times Square", "Morris Day", "Morris_Day", "Times Square, NYC", "by Kyle"], ["DaBaby Bay Ridge", "DaBaby", "DaBaby", "Bay Ridge, Brooklyn", "by LP"], ["Ridgewoody Harrelson", "Woody Harrelson", "Woody_Harrelson", "Ridgewood, Queens", "by LP"], ["Bill Murray Hill", "Bill Murray", "Bill_Murray", "Murray Hill, Manhattan", "by Kyle"], ["George H.W. Bushwick", "George H. W. Bush", "George_H._W._Bush", "Bushwick, Brooklyn", "by Meg"], ["Fi-Diana, Princess of Wales", "Diana, Princess of Wales", "Diana%2C_Princess_of_Wales", "Financial District, NYC", "by Meg"], ["Michael Bayonne", "Michael Bay", "Michael_Bay", "Bayonne, NJ", ""]], REST = [["Havanna White", "Vanna White", "Vanna_White", "Havana", "by Lou"], ["Ryan Goslincoln", "Ryan Gosling", "Ryan_Gosling", "Lincoln, NE", "by Taylor"], ["Vietnoam Chomsky", "Noam Chomsky", "Noam_Chomsky", "Vietnam", "by Taylor"], ["Tempe Impala", "Tame Impala", "Tame_Impala", "Tempe, AZ", "by Ashley"], ["Daniel Kalyucatan Peninsula", "Daniel Kaluuya", "Daniel_Kaluuya", "Yucatán Peninsula", "by Taylor"], ["Meryland Streep", "Meryl Streep", "Meryl_Streep", "Maryland", "by Lou"], ["Brad Pittsburgh", "Brad Pitt", "Brad_Pitt", "Pittsburgh, PA", "by Taylor, Eric"], ["Ariana Rio Grande", "Ariana Grande", "Ariana_Grande", "Rio Grande", "by Taylor"], ["Mar-a-Lagot Robbie", "Margot Robbie", "Margot_Robbie", "Mar-a-Lago, FL", "by Lou"], ["Phoebe Bridgetport", "Phoebe Bridgers", "Phoebe_Bridgers", "Bridgeport, CT", "by Ashley"], ["Scarlett Johanssonberg", "Scarlett Johansson", "Scarlett_Johansson", "Johannesburg, South Africa", "by Ashley"], ["Kanye West Virginia", "Kanye West", "Kanye_West", "West Virginia", "by Taylor"], ["Santa Ana Kendrick", "Anna Kendrick", "Anna_Kendrick", "Santa Ana, CA", "by Taylor"], ["Sacramentoby McGuire", "Tobey Maguire", "Tobey_Maguire", "Sacramento, CA", "by Taylor"], ["Big Boistown", "Big Boi", "Big_Boi", "Boystown, Chicago", "by LP"], ["Doris Kearns Goodwisconsin", "Doris Kearns Goodwin", "Doris_Kearns_Goodwin", "Wisconsin", "by Lou"], ["Daniel Radcliffs of Moher", "Daniel Radcliffe", "Daniel_Radcliffe", "Cliffs of Moher, Ireland", "by Ashley"], ["Richmond Gere", "Richard Gere", "Richard_Gere", "Richmond, VA", ""], ["Bostindia Arie", "India Arie", "India_Arie", "Boston, MA", ""], ["M. Night Shamalansing", "M. Night Shyamalan", "M._Night_Shyamalan", "Lansing, MI", ""], ["Parker Poseattle", "Parker Posey", "Parker_Posey", "Seattle, WA", "by Taylor"], ["Jennifer Coolridge Mountains", "Jennifer Coolidge", "Jennifer_Coolidge", "Blue Ridge Mountains", "by Taylor"], ["Samuel L. Paso", "Samuel L. Jackson", "Samuel_L._Jackson", "El Paso, TX", "by Lou"], ["Mount Saint Helena Bonham Carter", "Helena Bonham Carter", "Helena_Bonham_Carter", "Mount Saint Helens, Washington, United States", "by Anon"], ["PensaCole Escola", "Cole Escola", "Cole_Escola", "Pensacola, FL", "by LP"], ["Chicagomez Addams", "Gomez Addams", "Gomez_Addams", "Chicago, IL", "by LP"], ["Ben Sillaredo", "Ben Stiller", "Ben_Stiller", "Laredo, TX", "by Taylor"], ["Lindsay Loakland", "Lindsay Lohan", "Lindsay_Lohan", "Oakland, CA", "by LP"], ["Chappell Roanoke", "Chappell Roan", "Chappell_Roan", "Roanoke, VA", "by Ashley"], ["Milana Del Rey", "Lana Del Rey", "Lana_Del_Rey", "Milan, Italy", "by Taylor"], ["Tokyo-Yo Ma", "Yo-Yo Ma", "Yo-Yo_Ma", "Tokyo, Japan", "by Taylor"], ["JoJokinawa Siwa", "JoJo Siwa", "JoJo_Siwa", "Okinawa, Japan", "by LP & Taylor"], ["Todd Glasgow", "Todd Glass", "Todd_Glass", "Glasgow, Scotland", "by Taylor"], ["Queensland Latifah", "Queen Latifah", "Queen_Latifah", "Queensland, Australia", "by LP"], ["Sarah Maas Vegas", "Sarah J. Maas", "Sarah_J._Maas", "Las Vegas, NV", "by Ashley"], ["Cairoman Polanski", "Roman Polanski", "Roman_Polanski", "Cairo, Egypt", "by Taylor"], ["Vin Diseville", "Vin Diesel", "Vin_Diesel", "Seville, Spain", "by Taylor"], ["PortOprah Winfrey", "Oprah Winfrey", "Oprah_Winfrey", "Porto, Portugal", "by Taylor"], ["Honalucy Liu", "Lucy Liu", "Lucy_Liu", "Honolulu, HI", "by Ashley"], ["Saudi Arabeyoncé", "Beyoncé", "Beyonc%C3%A9", "Saudi Arabia", "by Taylor"], ["Daytonaaliyah", "Aaliyah", "Aaliyah", "Daytona Beach, FL", "by Taylor"], ["Balisa Kudrow", "Lisa Kudrow", "Lisa_Kudrow", "Bali, Indonesia", "by Taylor"], ["Courtney Bangcox", "Courteney Cox", "Courteney_Cox", "Bangkok, Thailand", "by Taylor"], ["Kalamazooey Deschanel", "Zooey Deschanel", "Zooey_Deschanel", "Kalamazoo, MI", "by Ashley"], ["Cincinatalie Portman", "Natalie Portman", "Natalie_Portman", "Cincinnati, OH", "by Ashley"], ["Missouri Misdemeanor Elliott", "Missy Elliott", "Missy_Elliott", "Missouri", "by LP"], ["Tom Bradetroit", "Tom Brady", "Tom_Brady", "Detroit, MI", "by Taylor"], ["Nikola TesLA", "Nikola Tesla", "Nikola_Tesla", "Los Angeles, CA", "by Taylor"], ["Arnold Schwarzeniger", "Arnold Schwarzenegger", "Arnold_Schwarzenegger", "Niger", "by Lou"], ["Junoel Fielding", "Noel Fielding", "Noel_Fielding", "Juneau, AK", "by Ashley"], ["Michael Humbolton Park", "Michael Bolton", "Michael_Bolton", "Humboldt Park, Chicago", "by Lou"], ["Montanya Harding", "Tonya Harding", "Tonya_Harding", "Montana", "by LP"], ["Marvin Gaithersburg", "Marvin Gaye", "Marvin_Gaye", "Gaithersburg, MD", "by Lou"], ["Tallalassie", "Lassie", "Lassie", "Tallahassee, FL", "by LP"], ["United Arab Eminemirates", "Eminem", "Eminem", "United Arab Emirates", "by LP & Lou"], ["JoJo Tallahassiwa", "JoJo Siwa", "JoJo_Siwa", "Tallahassee, FL", "by Taylor"], ["Nijerry Seinfeld", "Jerry Seinfeld", "Jerry_Seinfeld", "Nigeria", "by LP"], ["Julia St. Louis Dreyfus", "Julia Louis-Dreyfus", "Julia_Louis-Dreyfus", "St. Louis, MO", "by Ashley"], ["North Dakota Johnson", "Dakota Johnson", "Dakota_Johnson", "North Dakota", "by Lou"], ["South Dakota Fanning", "Dakota Fanning", "Dakota_Fanning", "South Dakota", "by Lou"], ["JoJohannesburg Siwa", "JoJo Siwa", "JoJo_Siwa", "Johannesburg, South Africa", "by Lou"], ["Kelly Clarkansas", "Kelly Clarkson", "Kelly_Clarkson", "Arkansas", "by Lou"], ["Elvis Pressex", "Elvis Presley", "Elvis_Presley", "Essex, England", "by Lou"], ["Sabrinapa Valley Carpenter", "Sabrina Carpenter", "Sabrina_Carpenter", "Napa Valley, CA", "by LP"], ["Danny DeVitokyo", "Danny DeVito", "Danny_DeVito", "Tokyo, Japan", "by Lou"], ["Eriq La Salzburg", "Eriq La Salle", "Eriq_La_Salle", "Salzburg, Austria", "by LP, Jill"], ["Skrillessex", "Skrillex", "Skrillex", "Essex, England", "by Lou"], ["Gomaura Tierney", "Maura Tierney", "Maura_Tierney", "Gomorrah (Dead Sea)", "by LP"], ["Indianaprincess of Wales", "Diana, Princess of Wales", "Diana%2C_Princess_of_Wales", "Indiana", "by LP"], ["Monicalifornia Lewinsky", "Monica Lewinsky", "Monica_Lewinsky", "California", "by LP"], ["Grace Jones Town", "Grace Jones", "Grace_Jones", "Jones Town, Kingston, Jamaica", "by Kyle"], ["Vanilla Iceland", "Vanilla Ice", "Vanilla_Ice", "Iceland", "by Kyle"], ["Rebecca Romania", "Rebecca Romijn", "Rebecca_Romijn", "Romania", "by Kyle"], ["Bruce Willis Field", "Bruce Willis", "Bruce_Willis", "Willis Tower, Chicago", "by Kyle"], ["Samuel L. Jacksonville", "Samuel L. Jackson", "Samuel_L._Jackson", "Jacksonville, FL", "by Kyle"], ["Maryland Manson", "Marilyn Manson", "Marilyn_Manson", "Maryland", "by Kyle"], ["Daniel Johnestoniaston", "Daniel Johnston", "Daniel_Johnston", "Estonia", "by Lou"], ["Danyellowstone Johnston", "Daniel Johnston", "Daniel_Johnston", "Yellowstone", "by Lou"], ["Stone Cold Steve Austin, TX", "Stone Cold Steve Austin", "Stone_Cold_Steve_Austin", "Austin, TX", "by Kyle"], ["Charleston Manson", "Charles Manson", "Charles_Manson", "Charleston, SC", "by Kyle"], ["John Waynesboro Gacy", "John Wayne Gacy", "John_Wayne_Gacy", "Waynesboro, VA", "by LP"], ["Ed Gainesville", "Ed Gein", "Ed_Gein", "Gainesville, FL", "by Kyle"], ["British Columbeyoncé", "Beyoncé", "Beyonc%C3%A9", "British Columbia", "by LP"], ["Russia Limbaugh", "Rush Limbaugh", "Rush_Limbaugh", "Russia", "by Kyle"], ["Little Rock Hudson", "Rock Hudson", "Rock_Hudson", "Little Rock, AR", "by Kyle"], ["Phoenix, Arizonia Sotomayor", "Sonia Sotomayor", "Sonia_Sotomayor", "Phoenix, AZ", ""], ["Adam SanDiegoberg", "Andy Samberg", "Andy_Samberg", "San Diego, CA", "by Stewy, Lou"], ["RuSaint Paul", "RuPaul", "RuPaul", "St. Paul, MN", "by Kyle"], ["Saint Paulie Shore", "Pauly Shore", "Pauly_Shore", "St. Paul, MN", "by Kyle"], ["Berlin-Manuel Miranda", "Lin-Manuel Miranda", "Lin-Manuel_Miranda", "Berlin, Germany", "by Lou"], ["Heathrow Ledger", "Heath Ledger", "Heath_Ledger", "Heathrow, London", "by Kyle"], ["Dwayne \"The Wayne The Plymouth Rock\" Johnson", "Dwayne Johnson", "Dwayne_Johnson", "Plymouth Rock, MA", "by Lou"], ["Julie Pakistandrews", "Julie Andrews", "Julie_Andrews", "Pakistan", "by LP"], ["Fiona Minneappleous", "Fiona Apple", "Fiona_Apple", "Minneapolis, MN", "by LP"], ["Sarah McLochness", "Sarah McLachlan", "Sarah_McLachlan", "Loch Ness, Scotland", "by LP"], ["Johnnepal Cash", "Johnny Cash", "Johnny_Cash", "Nepal", "by LP"], ["Zohran Mamdaniece", "Zohran Mamdani", "Zohran_Mamdani", "Nice, France", "by LP"], ["Chiang Miley Cyrus", "Miley Cyrus", "Miley_Cyrus", "Chiang Mai, Thailand", "by Kyle"], ["St. Paul Walker", "Paul Walker", "Paul_Walker", "St. Paul, MN", "by Kyle"], ["Louisville Anderson", "Louie Anderson", "Louie_Anderson", "Louisville, KY", "by Kyle"], ["David Allen Copenhagen", "David Allan Coe", "David_Allan_Coe", "Copenhagen, Denmark", "by Taylor"], ["Port-au-Prince Rogers Nelson", "Prince", "Prince_(musician)", "Port-au-Prince, Haiti", "by Kyle"], ["Pueblo Pascal", "Pedro Pascal", "Pedro_Pascal", "Pueblo, CO", "by Kyle"], ["Weird Albuquerque", "\"Weird Al\" Yankovic", "%22Weird_Al%22_Yankovic", "Albuquerque, NM", "by Brock"], ["Rwanda Sykes", "Wanda Sykes", "Wanda_Sykes", "Rwanda", "by Brock"], ["Georgia Clooney", "George Clooney", "George_Clooney", "Georgia (state)", ""], ["Tallaehasee Coates", "Ta-Nehisi Coates", "Ta-Nehisi_Coates", "Tallahassee, FL", ""], ["Method Mansfield", "Method Man", "Method_Man", "Mansfield, OH", "by Eric"], ["Mexicoco Chanel City", "Coco Chanel", "Coco_Chanel", "Mexico City", ""], ["Mark Bruffalo", "Mark Ruffalo", "Mark_Ruffalo", "Buffalo, NY", "by Lou"], ["Buffalo the Vampire Slayer", "Buffy the Vampire Slayer", "Buffy_the_Vampire_Slayer", "Buffalo, NY", "by Bun"], ["Buffalo Billy the Kid", "Billy the Kid", "Billy_the_Kid", "Buffalo, NY", "by Eric"], ["Siouxsie and the Banshees City", "Siouxsie and the Banshees", "Siouxsie_and_the_Banshees", "Sioux City, IA", "by Jill"], ["Siouxsie Falls", "Siouxsie Sioux", "Siouxsie_Sioux", "Sioux Falls, SD", "by Bun"], ["Biggie Smallsville", "The Notorious B.I.G.", "The_Notorious_B.I.G.", "Smallville, KS (fictional)", "by Eric"], ["Steve Nashville", "Steve Nash", "Steve_Nash", "Nashville, TN", "by Eric"], ["Jean-Claude Hoover Dam", "Jean-Claude Van Damme", "Jean-Claude_Van_Damme", "Hoover Dam", "by LP"], ["Rio de Jean-Claude Van Damnio", "Jean-Claude Van Damme", "Jean-Claude_Van_Damme", "Rio de Janeiro, Brazil", "by Jill"], ["Denzel Washington, DC", "Denzel Washington", "Denzel_Washington", "Washington, DC", "by Jill"], ["Delaware River Phoenix", "River Phoenix", "River_Phoenix", "Delaware River", "by Lou"], ["Marilyn Monrovia", "Marilyn Monroe", "Marilyn_Monroe", "Monrovia, Liberia", "by Jill"], ["Noah Wyleesburg", "Noah Wyle", "Noah_Wyle", "Leesburg, VA", "by Meg"], ["Nevis and Butt-Head", "Beavis and Butt-Head", "Beavis_and_Butt-Head", "Nevis", "by LP"], ["St. Eartha Kitts", "Eartha Kitt", "Eartha_Kitt", "St Kitts", "by Meg"], ["Charlize Therizona", "Charlize Theron", "Charlize_Theron", "Arizona", "by Lou"], ["Sabrina Carpenterre Haute", "Sabrina Carpenter", "Sabrina_Carpenter", "Terre Haute, IN", "by Meg"], ["Tbilisilena Quintanilla", "Selena Quintanilla", "Selena", "Tbilisi, Georgia", "by Lou"], ["Cumming-Na Wen", "Ming-Na Wen", "Ming-Na_Wen", "Cumming, GA", "by LP"], ["Weird Alabama", "\"Weird Al\" Yankovic", "\"Weird_Al\"_Yankovic", "Alabama, United States", "by Lou"], ["Alberta Brooks", "Albert Brooks", "Albert_Brooks", "Alberta, Canada", "by Lou"], ["Orlandoechii", "Doechii", "Doechii", "Orlando, FL", "by Lou"], ["R. Kelleesburg", "R. Kelly", "R._Kelly", "Leesburg, FL", "by Taylor"], ["Orlando Bloom", "Orlando Bloom", "Orlando_Bloom", "Orlando, FL", "by Taylor"], ["United States of America Ferrera", "America Ferrera", "America_Ferrera", "United States of America", "by Lou"], ["Salt Lake Bell City", "Lake Bell", "Lake_Bell", "Salt Lake City, UT", "by LP"], ["Istanpitbull", "Pitbull", "Pitbull_(rapper)", "Istanbul, Türkiye", "by Ashley"], ["Dublin-Manuel Miranda", "Lin-Manuel Miranda", "Lin-Manuel_Miranda", "Dublin, Ireland", "by LP"], ["Michael York", "Michael York", "Michael_York", "York, United Kingdom", ""], ["San Francisco Ford Coppola", "Francis Ford Coppola", "Francis_Ford_Coppola", "San Francisco, CA", ""], ["Peter North America", "Peter North (actor)", "Peter_North_(actor)", "North America", ""], ["Ho Chi Minneapolis", "Ho Chi Minh", "Ho_Chi_Minh", "Minneapolis, MN", ""], ["Shoko Asaharrisburg", "Shoko Asahara", "Shoko_Asahara", "Harrisburg, PA", ""], ["Slippery Rock Hudson", "Rock Hudson", "Rock_Hudson", "Slippery Rock, Pennsylvania, United States", ""], ["Peter North", "Peter North (actor)", "Peter_North_(actor)", "North, Cameroon", ""], ["Lawrenceville Schiller", "Lawrence Schiller", "Lawrence_Schiller", "Lawrenceville, Pittsburgh, Pennsylvania, United States", ""], ["Francis Beacon", "Francis Bacon (artist)", "Francis_Bacon_(artist)", "Beacon, NY", ""], ["Alexis Texas", "Alexis Texas", "Alexis_Texas", "Texas", ""], ["Brad Pittsfield", "Brad Pitt", "Brad_Pitt", "Pittsfield, MA", "by Hals"], ["James Caanazawa", "James Caan", "James_Caan", "Kanazawa, Japan", "by Hals"], ["Les Wexford", "Les Wexner", "Les_Wexner", "Wexford, Pine Township, Pennsylvania, United States", ""], ["Nanty Ho Chi Mihn", "Ho Chi Minh", "Ho_Chi_Minh", "Nanty Glo, Pennsylvania, United States", ""], ["Timothy Chalameda", "Timothée Chalamet", "Timothée_Chalamet", "Alameda, CA", "by Lou"], ["Timothy Chalameda", "Timothée Chalamet", "Timothée_Chalamet", "Alameda, CA", "by Lou"], ["Timothy Chalomeda", "Timothée Chalamet", "Timothée_Chalamet", "Alameda, CA", "by Lou"], ["Timothy Chalameda", "Timothée Chalamet", "Timothée_Chalamet", "Alameda, CA", "by Lou"], ["Sicily Strong", "Cecily Strong", "Cecily_Strong", "Sicily, Italy", "by Lou"]];
@@ -169,7 +190,8 @@ const taken=t=>DECK.some(d=>key(d[0])===key(t));
 const dupe=(id,t)=>{ const el=$(id); el.setCustomValidity(taken(t)?'That one is already in the game.':''); if(taken(t)){ el.reportValidity(); return true; } return false; };
 for(const id of ['aText','beatText']) $(id).addEventListener('input',()=>$(id).setCustomValidity(''));
 const saveMine=()=>{try{localStorage.setItem('npt-nyc-mine',JSON.stringify(MINE))}catch{}};
-const deck=()=>DECK.filter(d=>!R[d[0]]);
+const rk=d=>d[5]?.id||d[0];   // ratings are kept by the name's id in the shared list
+const deck=()=>DECK.filter(d=>!R[rk(d)]);
 const DIRS=['yes','no','work','skip'], MARK={yes:'▲',no:'▼',work:'◀',lost:'✕',won:'★'}, SAY={yes:'Liked',no:'Hated',work:'Beating'};
 const FLY={yes:'translateY(-160%) rotate(-25deg) scale(.7)',no:'translateY(150%) rotate(35deg) scale(.8)',work:'translateX(-150%) rotate(-200deg) scale(.6)',skip:'translateX(160%) rotate(400deg) scale(.4)'};
 const POP={yes:['😂','🤣','💯','🙌'],no:['😐','🥱','💀','🙅'],work:['🔧','🛠️','✏️','🧐'],skip:['💨','👋','🫥']};
@@ -177,14 +199,14 @@ let beatTarget=null, lastWork=null;
 
 // a small outline map with a pin: zoomed to the metro for big markets (New York, the Bay Area, Chicago, the Twin Cities, DC),
 // the lower 48 for other US places, and the country (with its neighbours) everywhere else
-function pin(d){ const g=GEO[d[0]], m=g&&MAPS[g[0]]; if(!m) return ''; const [w]=m.v.split(' '), r=w/40;
+function pin(d){ const g=PLACE_GEO[d[3]]||GEO[d[0]], m=g&&MAPS[g[0]]; if(!m) return ''; const [w]=m.v.split(' '), r=w/40;
   return `<svg class="pin" viewBox="0 0 ${m.v}" role="img" aria-label="${esc(d[3])} on a map"><path class="c" d="${m.c}"/><path class="h" d="${g[3]||m.h}"/><circle class="ring" cx="${g[1]}" cy="${g[2]}" r="${r*1.9}"/><circle cx="${g[1]}" cy="${g[2]}" r="${r}"/></svg>`; }
 function card(d,under){
   const ini=(d[1].match(/\b\p{L}/gu)||['?']).slice(0,2).join('');
   return `<article class="card${under?' under':''}">
-    <div class="floor"></div>
+    <div class="floor"></div>${me.isAdmin&&d[5]&&!under?`<button class="edbtn" data-edit="${DECK.indexOf(d)}">Edit</button>`:''}
     <div class="name">${esc(d[0])}</div>
-    <div class="parts"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d[2])}" target="_blank" rel="noopener">${esc(d[1])}</a> × ${esc(d[3])}</div>
+    <div class="parts"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d[2])}" target="_blank" rel="noopener">${esc(d[1])}</a> × ${esc(d[3])}${pending(d)?'<i class="tag">NEW</i>':''}</div>
     ${pin(d)}
   </article>`;
 }
@@ -193,7 +215,7 @@ const EDGES=`<button class="edge e-yes" data-dir="yes" tabindex="-1"><i>↑</i>L
   <button class="edge e-work" data-dir="work" tabindex="-1"><i>←</i><span>Beat it</span></button>
   <button class="edge e-skip" data-dir="skip" tabindex="-1"><i>→</i><span>Skip it</span></button>`;
 // a battle: another unrated portmantown for the same place
-const spot=d=>d[3].trim().toLowerCase();   // the same place, state or country included
+const spot=d=>d[5]?.placeId||d[3].trim().toLowerCase();   // the same place, state or country included
 let WINS={}; try{WINS=JSON.parse(localStorage.getItem('npt-nyc-wins')||'{}')}catch{}
 function rival(l){ const d=l[0]; return d&&l.find(e=>e!==d&&spot(e)===spot(d)); }
 let fighting=null;
@@ -202,12 +224,12 @@ function render(){
   const r=rival(l); fighting=r?[l[0],r]:null;
   $('deck').innerHTML = fighting ? `<div class="battle"><h3>Which is better? Tap it.</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
     : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
-    : `<div class="empty"><h2>${DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
+    : `<div class="empty"><h2>${LIVE&&!loaded?'Loading…':DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
   
   hook($('deck').querySelector('.card:not(.under)')); hookPicks();
   fit(); setBg(l[0]); rag.put(fighting ? [...$('deck').querySelectorAll('.pick')].map((el,i)=>({el,d:fighting[i],role:'battle',idx:i}))
     : l[0] ? [{el:$('deck').querySelector('.card:not(.under)'),d:l[0],role:'main'}] : []);
-  $('board').innerHTML=DECK.map((d,i)=>[d,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0])).map(([d,i])=>`<li><span class="mk ${R[d[0]]||''}">${MARK[R[d[0]]]||''}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}${d[4]?' · '+esc(d[4]):''}</small></span><button data-beat="${i}">Beat it</button></li>`).join('');
+  $('board').innerHTML=DECK.map((d,i)=>[d,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0])).map(([d,i])=>`<li><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b>${pending(d)?'<i class="tag">NEW</i>':''}<small>${esc(d[1])} × ${esc(d[3])}${d[4]?' · '+esc(d[4]):''}</small></span>${me.isAdmin&&d[5]?`<button data-edit="${i}" style="color:var(--mute)">Edit</button>`:''}<button data-beat="${i}">Beat it</button></li>`).join('');
 }
 // physics: the card keeps your finger's speed when you let go, spins, and falls under gravity; a short drag springs back with a wobble
 const G=0.0028;   // gravity, px per ms²
@@ -215,11 +237,11 @@ const KICK={yes:[0,-1.6],no:[0,1.2],work:[-1.6,-.3],skip:[1.6,-.3]};   // for ta
 let flying=false;
 function rate(how,v){
   const d=deck()[0]; if(!d||flying||fighting) return;
+  if(how==='work'&&!beatOk){ render(); openBeat(d); return; }   // the card stays put until you add a better one
   const c=$('deck').querySelector('.card:not(.under)');
   if(how==='skip'){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); $('last').textContent=`Skipped ${d[0]}. It’ll come back.`; }
-  else { R[d[0]]=how; save(); lastWork=how==='work'?d:null;
+  else { R[rk(d)]=how; save(); lastWork=how==='work'?d:null;
     $('last').innerHTML=`${SAY[how]} <b>${esc(d[0])}</b>`+(how==='work'?` · <button id="beatLast">Beat it</button>`:''); }
-  if(how==='work') setTimeout(()=>{ if(!document.querySelector('dialog[open]')) openBeat(d); },380);   // needs work: write your own
   if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches){ render(); return; }
   $('deck').querySelector('.e-'+how)?.classList.add('on'); c.classList.add('drag'); rag.toss(how);
   let [vx,vy]=v||KICK[how]; let x=v?v[2]:0, y=v?v[3]:0, r=v?v[4]:0;
@@ -237,7 +259,7 @@ function hook(c){
   const dir=()=>Math.abs(dx)>Math.abs(dy)?(dx<0?'work':'skip'):(dy<0?'yes':'no');
   const light=d=>DIRS.forEach(k=>{ $('deck').querySelector('.e-'+k)?.classList.toggle('on',k===d); c.classList.toggle('go-'+k,k===d); });
   c.addEventListener('dragstart',e=>e.preventDefault());
-  c.addEventListener('pointerdown',e=>{ if(e.target.closest('a,.edge')||flying)return; x0=e.clientX;y0=e.clientY;dx=dy=0;id=e.pointerId;trail=[[performance.now(),0,0]]; c.classList.add('held'); $('deck').classList.add('held'); });
+  c.addEventListener('pointerdown',e=>{ if(e.target.closest('a,.edge,.edbtn')||flying)return; x0=e.clientX;y0=e.clientY;dx=dy=0;id=e.pointerId;trail=[[performance.now(),0,0]]; c.classList.add('held'); $('deck').classList.add('held'); });
   c.addEventListener('pointermove',e=>{ if(x0==null||e.pointerId!==id)return; dx=e.clientX-x0; dy=e.clientY-y0;
     trail.push([performance.now(),dx,dy]); if(trail.length>6) trail.shift();
     if(Math.hypot(dx,dy)<8&&!c.classList.contains('drag'))return;
@@ -333,7 +355,7 @@ const rag=(()=>{
   }
   const STICKS=[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10],[0,2],[3,2],[5,2]];
   const MUSCLE=[.1,.14,.18,.07,.05,.07,.05,.12,1,.12,1];   // twice as firm as a pure ragdoll
-  const head=d=>{ const f=FACE[d[1]]; if(!f) return null; if(!imgs[f]){ const i=new Image(); i.src=f; imgs[f]=i; } return imgs[f]; };
+  const head=d=>{ const f=FACE[d[1]]||imgUrl(d[5]?.img); if(!f) return null; if(!imgs[f]){ const i=new Image(); i.src=f; imgs[f]=i; } return imgs[f]; };
   // where the figure's box is on the canvas right now: a card follows its drag / spring / flight transform
   function base(el,cr,box){
     if(el.classList.contains('card')){ const st=getComputedStyle(el).transform;
@@ -545,47 +567,202 @@ function hookPicks(){ $('deck').querySelectorAll('.pick').forEach((el,i)=>{ let 
 // the winner stays in to face the next one for that place; if none are left it's done. The loser is marked.
 function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(i<0){ for(const d of [a,b]){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); } $('last').textContent='Both go back in the pile.'; render(); return; }
-  const w=i?b:a, lose=i?a:b; R[lose[0]]='lost'; save(); WINS[w[0]]=(WINS[w[0]]||0)+1; try{localStorage.setItem('npt-nyc-wins',JSON.stringify(WINS))}catch{}
+  const w=i?b:a, lose=i?a:b; R[rk(lose)]='lost'; save(); WINS[w[0]]=(WINS[w[0]]||0)+1; try{localStorage.setItem('npt-nyc-wins',JSON.stringify(WINS))}catch{}
   rag.won(i); const bs=$('deck').querySelectorAll('.pick'); bs[i].classList.add('won'); bs[1-i].classList.add('lost');
   $('last').innerHTML=`<b>${esc(w[0])}</b> beats ${esc(lose[0])}`;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
-  else { R[w[0]]='won'; save(); }
+  else { R[rk(w)]='won'; save(); }
   setTimeout(render,450); }
-function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}`; $('beatText').value=''; $('beatWho').value=d[1]; $('beatWhere').value=d[3]; $('beatMore').hidden=true; $('beatSwap').hidden=false; $('beat').showModal(); }
+function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}<br><span style="color:var(--mute)">Same place, a different celebrity.</span>`; $('beatText').value=''; $('beatWho').value=''; $('beatBy').value=credit(); $('beatMsg').textContent=''; $('beat').showModal(); }
 function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'All'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
   else if(t.id==='navBtn') show($('all').hidden?'all':'play');
-  else if(t.id==='beatBtn'){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('add').showModal(); }
+  else if(t.id==='beatBtn') openAdd();
   else if(t.id==='beatLast'&&lastWork) openBeat(lastWork);
   else if(t.dataset.beat!=null) openBeat(DECK[+t.dataset.beat]);
   else if(t.id==='beatCancel') $('beat').close();
   else if(t.id==='howGo') $('howto').close();
   else if(t.id==='howBtn') $('howto').showModal();
-  else if(t.id==='beatSwap'){ $('beatMore').hidden=false; t.hidden=true; $('beatWho').focus(); }
-  else if(t.id==='addBtn'||t.id==='addBtn2'){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('add').showModal(); }
+  else if(t.id==='addBtn'||t.id==='addBtn2') openAdd();
+  else if(t.dataset.edit!=null) openEdit(DECK[+t.dataset.edit]);
+  else if(t.id==='edCancel') $('edit').close();
+  else if(t.id==='edOk') adminDo('ok');
+  else if(t.id==='edDel') adminDo('del',t);
+  else if(t.dataset.place!=null) pickPlace(+t.dataset.place);
   else if(t.id==='addCancel') $('add').close();
   else if(t.id==='againBtn'){ R={}; save(); $('last').textContent=''; render(); }
   else if(t.id==='sparkBtn'||t.id==='reSpark'){ const p=PEOPLE[Math.random()*PEOPLE.length|0], s=SPOTS[Math.random()*SPOTS.length|0];
     $('spark').hidden=false; $('sparkBtn').hidden=true; $('spark').dataset.p=p[0]; $('spark').dataset.s=s;
     $('spark').innerHTML=`A person: <b>${esc(p[0])}</b> <span style="color:var(--mute)">${esc(p[1])}</span><button type="button" class="use" id="useWho">Use</button><br>A spot: <b>${esc(s)}</b><button type="button" class="use" id="useWhere">Use</button><br><button type="button" id="reSpark">Another</button><button type="button" id="hideSpark" style="color:var(--mute)">Hide</button>`; }
   else if(t.id==='useWho') $('aWho').value=$('spark').dataset.p;
-  else if(t.id==='useWhere') $('aWhere').value=$('spark').dataset.s;
+  else if(t.id==='useWhere'){ $('aWhere').value=$('spark').dataset.s; placeInput(); }
   else if(t.id==='hideSpark'){ $('spark').hidden=true; $('sparkBtn').hidden=false; }
 });
-$('beatForm').addEventListener('submit',e=>{ e.preventDefault(); const d=beatTarget, v=$('beatText').value.trim(), who=$('beatWho').value.trim()||d[1], where=$('beatWhere').value.trim()||d[3]; if(!d||!v||dupe('beatText',v)) return;
-  const m=[v,who,who===d[1]?d[2]:who.replace(/ /g,'_'),where,`Yours, against “${d[0]}”`]; MINE.push(m); DECK.splice(DECK.indexOf(d)+1,0,m); saveMine(); R[v]='yes'; save();
-  $('beat').close(); $('last').innerHTML=`Added <b>${esc(v)}</b>`; if(deck()[0]===d) rate('work'); else render(); });
-$('addForm').addEventListener('submit',e=>{ e.preventDefault(); const v=['aText','aWho','aWhere'].map(i=>$(i).value.trim()); if(v.some(x=>!x)||dupe('aText',v[0])) return;
-  const m=[v[0],v[1],v[1].replace(/ /g,'_'),v[2],'Added by you']; MINE.push(m); DECK.push(m); saveMine(); $('add').close(); render(); });
-for(const d of ['beat','add','howto']) $(d).addEventListener('click',e=>{ if(e.target===$(d)) $(d).close(); });
+for(const d of ['beat','add','howto','edit']) $(d).addEventListener('click',e=>{ if(e.target===$(d)) $(d).close(); });
 document.addEventListener('keydown',e=>{ if(document.querySelector('dialog[open]')||$('play').hidden) return;
   const k={ArrowUp:'yes',ArrowDown:'no',ArrowLeft:'work',ArrowRight:'skip'}[e.key]; if(!k) return; e.preventDefault(); press(k); });
 const press=k=>{ if(fighting){ if(k==='work') pick(0); else if(k==='skip') pick(1); else if(k==='no') pick(-1); } else rate(k); };
 let pad={}; const poll=()=>{ for(const g of navigator.getGamepads?.()||[]){ if(!g)continue;
   for(const [b,k] of [[12,'yes'],[13,'no'],[14,'work'],[15,'skip']]){ const on=g.buttons[b]?.pressed; if(on&&!pad[b]&&!document.querySelector('dialog[open]')) press(k); pad[b]=on; } } requestAnimationFrame(poll); };
 addEventListener('gamepadconnected',()=>{ if(!poll.on){ poll.on=1; poll(); } });
+// ---------- the shared list: on natalieportmantown.com the game reads and writes the map's own database ----------
+// Standalone (no Store on the page) it keeps working from the built-in list, saved in this browser only.
+var LIVE=!!window.Store, loaded=false, me={}, beatOk=false, ownAdds=new Set();
+const PLACE_GEO={}; for(const d of [...NYC,...REST]) if(GEO[d[0]]&&!PLACE_GEO[d[3]]) PLACE_GEO[d[3]]=GEO[d[0]];
+function imgUrl(p){ return !p?'':/^img\//.test(p)?'../'+p:/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(p)?p:''; }
+function pending(d){ return !!d[5]&&d[5].approved===false; }
+function credit(){ try{ return localStorage.getItem('npt-credit')||''; }catch{ return ''; } }
+const remember=c=>{ try{ localStorage.setItem('npt-credit',c); }catch{} };
+const norm=x=>String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const wikiTitle=u=>{ try{ return decodeURIComponent(String(u||'').split('/wiki/')[1]||''); }catch{ return ''; } };
+const fromRow=n=>[n.text,n.celeb||'',wikiTitle(n.wiki)||String(n.celeb||'').replace(/ /g,'_'),n.place||'',n.credit?'by '+n.credit:'',n];
+const PLACES=new Map();   // placeId -> a place already on the map
+function sync(list){
+  const rows=list.filter(n=>n.text&&n.placeId&&isFinite(n.lat)&&isFinite(n.lng)&&(n.approved!==false||me.isAdmin||n.by===me.uid));
+  PLACES.clear(); for(const n of rows) if(!PLACES.has(n.placeId)) PLACES.set(n.placeId,{n:n.place,lat:n.lat,lng:n.lng,tier:n.tier,existing:n.placeId});
+  const byId=new Map(rows.map(n=>[n.id,n]));
+  for(let i=DECK.length-1;i>=0;i--){ const d=DECK[i], n=d[5]&&byId.get(d[5].id);
+    if(!n){ DECK.splice(i,1); continue; } const f=fromRow(n); for(let j=0;j<6;j++) d[j]=f[j]; byId.delete(n.id); }
+  for(const n of byId.values()){ const d=fromRow(n);
+    if(ownAdds.has(key(n.text))){ ownAdds.delete(key(n.text)); R[n.id]='yes'; save(); }   // your own: no need to judge it
+    DECK.splice(loaded?Math.random()*(DECK.length+1)|0:DECK.length,0,d); }
+  if(!loaded) for(let i=DECK.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [DECK[i],DECK[j]]=[DECK[j],DECK[i]]; }
+  { const seen=new Set(); for(let i=0;i<DECK.length;i++){ const k=key(DECK[i][0]); if(seen.has(k)) DECK.splice(i--,1); else seen.add(k); } }
+  loaded=true;
+  if(!flying&&!$('deck').classList.contains('held')&&!document.querySelector('dialog[open]')) render();
+}
+if(LIVE){
+  DECK.length=0;
+  Store.init().then(m=>{ me=m||{}; if(!me.ok){ loaded=true; $('last').textContent='Can’t reach the list right now. Try again in a bit.'; render(); return; }
+    Store.onNames(sync,()=>{ $('last').textContent='Lost the connection to the list.'; }); });
+}
+// every celebrity needs a Wikipedia article; its lead photo becomes the picture (same check as the map)
+async function wikiLookup(celeb){
+  const k=String(celeb||'').trim(); if(!k) return null;
+  const reuse=DECK.find(d=>d[5]&&norm(d[1])===norm(k)&&/^img\//.test(d[5].img||''));
+  try{
+    const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(k.replace(/ /g,'_'))}?redirect=true`);
+    if(!r.ok) return null; const d=await r.json();
+    if(d.type!=='standard'||!d.titles?.canonical) return null;
+    let img=(d.thumbnail?.source||'').replace(/\?.*$/,'').replace(/\/\d+px-/,'/330px-'); if(!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(img)) img='';
+    if(reuse&&norm(reuse[1])===norm(d.titles.normalized||d.title)) img=reuse[5].img;
+    return {celeb:d.titles.normalized||d.title||k, wiki:`https://en.wikipedia.org/wiki/${d.titles.canonical}`, img, thumb:d.thumbnail?.source||''};
+  }catch{ return window.Store?.preview ? {celeb:k,wiki:'',img:'',thumb:''} : null; }
+}
+const fail=err=>{ const m=String(err?.code||err?.message||'');
+  return m.includes('rate_limited')?'You’ve added a lot in the last hour. Take a breather and try again later.'
+  : m.includes('23505')||/duplicate key|names_text_unique/i.test(m)?'That one is already on the map.'
+  : m.includes('blocked_words')?'That has a link or a word the map doesn’t allow. Try another.'
+  : m.includes('needs_wikipedia')?'The celebrity needs a Wikipedia article.'
+  : /row-level security|permission/i.test(m)?'Only the map’s admin can do that.'
+  : 'That didn’t save. Check your connection and try again.'; };
+const hlOf=(t,c)=>{ const x=window.hlSpan?.(t,c); return x?[x]:[]; };
+const slug=p=>(p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
+// a quick look before it's added: the portmantown, who (as Wikipedia has them) and where
+function confirmHtml(text,w,place){
+  return `<div class="confirm">${w.thumb?`<img src="${esc(w.thumb)}" alt="">`:''}<div><b>${esc(text)}</b><small>${esc(w.celeb)} × ${esc(place)}</small></div></div><span style="color:var(--mute)">Look right? Tap Add it, or change anything above.</span>`; }
+// ----- Beat it: same place, a different celebrity -----
+let beatSeen='';
+const label=(id,ready)=>{ $(id).textContent=!LIVE||ready?'Add it':'Next'; };
+for(const id of ['beatText','beatWho','beatBy']) $(id).addEventListener('input',()=>{ beatSeen=''; $('beatMsg').textContent=''; label('beatGo'); });
+$('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy) return;
+  const d=beatTarget, v=$('beatText').value.trim(), who=$('beatWho').value.trim(), by=$('beatBy').value.trim(), msg=$('beatMsg');
+  if(!d||!v||!who||dupe('beatText',v)) return;
+  if(norm(who)===norm(d[1])){ msg.textContent=`Pick someone other than ${d[1]}.`; return; }
+  f.dataset.busy=1;
+  try{
+    if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),d[3],`Yours, against “${d[0]}”`]; MINE.push(m); DECK.splice(DECK.indexOf(d)+1,0,m); saveMine(); R[v]='yes'; save(); }
+    else {
+      msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
+      if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
+      if(norm(w.celeb)===norm(d[1])){ msg.textContent=`Pick someone other than ${d[1]}.`; return; }
+      const sig=[v,w.celeb,by].join('|');
+      if(beatSeen!==sig){ beatSeen=sig; msg.innerHTML=confirmHtml(v,w,d[3]); label('beatGo',1); return; }   // confirm first
+      msg.textContent='Adding…'; remember(by); const n=d[5];
+      await Store.addName({placeId:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:n.tier,text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
+      ownAdds.add(key(v));
+    }
+    beatSeen=''; $('beat').close();
+    if(deck()[0]===d){ beatOk=true; rate('work'); beatOk=false; } else render();
+    $('last').innerHTML=`Added <b>${esc(v)}</b>`+(LIVE&&!me.isAdmin?'. It goes on the map once it’s approved.':'');
+  }catch(err){ msg.textContent=fail(err); }
+  finally{ delete f.dataset.busy; }
+});
+// ----- New portmantown: any celebrity, any place -----
+let pickedPlace=null, addSeen='', GAZ=null, photonHits=[], photonQ='', photonT=0;
+function openAdd(){ $('addForm').reset(); $('spark').hidden=true; $('sparkBtn').hidden=false; $('aBy').value=credit(); $('addMsg').textContent=''; $('aWhereSugg').innerHTML=''; pickedPlace=null; addSeen=''; label('addGo'); $('add').showModal(); if(LIVE) loadGaz(); }
+async function loadGaz(){ if(GAZ) return GAZ;
+  try{ const d=await (await fetch('../places.json')).json();
+    GAZ=d.cities.map(([n,reg,lat,lng,pop])=>({n:`${n}, ${reg}`,k:norm(n),f:norm(`${n} ${reg} ${d.states[reg]||''}`),lat,lng,pop,tier:pop>=1e6?2:3})); }catch{ GAZ=[]; }
+  return GAZ; }
+function findPlaces(q){ const k=norm(q); if(!k) return [];
+  const out=[], seen=new Set(), add=x=>{ const kk=norm(x.n); if(!seen.has(kk)&&out.length<7){ seen.add(kk); out.push(x); } };
+  for(const p of PLACES.values()) if(norm(p.n).startsWith(k)) add({...p,sub:'already on the map'});
+  const hits=(GAZ||[]).filter(g=>g.k.startsWith(k)||g.f.startsWith(k)); hits.sort((a,b)=>(b.k===k)-(a.k===k)||b.pop-a.pop); hits.forEach(add);
+  if(photonQ===q) photonHits.forEach(add);
+  return out; }
+let SUGG=[];
+function showSugg(){ const q=$('aWhere').value; SUGG=findPlaces(q);
+  $('aWhereSugg').innerHTML=pickedPlace?'':SUGG.map((p,i)=>`<li><button type="button" data-place="${i}">${esc(p.n)}${p.sub?`<small>${esc(p.sub)}</small>`:''}</button></li>`).join(''); }
+function photon(q){ clearTimeout(photonT); if(norm(q).length<3) return;
+  photonT=setTimeout(async()=>{ try{
+    const d=await (await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`)).json();
+    if($('aWhere').value!==q) return;
+    const tierOf=t=>({country:1,state:1,city:2,county:3,district:4,locality:4,street:4,house:4})[t]||3;
+    photonQ=q; photonHits=(d.features||[]).map(f=>{ const pr=f.properties||{}, [lng,lat]=f.geometry?.coordinates||[];
+      const where=[pr.city&&pr.city!==pr.name?pr.city:'',pr.state,pr.country].filter(Boolean).join(', ');
+      return {n:where?`${pr.name}, ${where}`:pr.name,lat:+(+lat).toFixed(5),lng:+(+lng).toFixed(5),tier:tierOf(pr.type),sub:pr.osm_value?pr.osm_value.replace(/_/g,' '):''}; })
+      .filter(g=>g.n&&isFinite(g.lat)&&isFinite(g.lng));
+    showSugg(); }catch{} },300); }
+function placeInput(){ pickedPlace=null; addSeen=''; $('addMsg').textContent=''; label('addGo'); if(!LIVE) return; loadGaz().then(showSugg); showSugg(); photon($('aWhere').value); }
+function pickPlace(i){ const p=SUGG[i]; if(!p) return; pickedPlace=p; $('aWhere').value=p.n; $('aWhereSugg').innerHTML=''; addSeen=''; $('addMsg').textContent=''; label('addGo'); }
+$('aWhere').addEventListener('input',placeInput);
+for(const id of ['aText','aWho','aBy']) $(id).addEventListener('input',()=>{ addSeen=''; $('addMsg').textContent=''; label('addGo'); });
+$('addForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy) return;
+  const [v,who,where,by]=['aText','aWho','aWhere','aBy'].map(i=>$(i).value.trim()), msg=$('addMsg');
+  if(!v||!who||!where||dupe('aText',v)) return;
+  if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),where,'Added by you']; MINE.push(m); DECK.push(m); saveMine(); $('add').close(); render(); return; }
+  if(!pickedPlace){ const hit=findPlaces(where).find(p=>norm(p.n)===norm(where)); if(hit) pickedPlace=hit; }
+  if(!pickedPlace){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg(); return; }
+  f.dataset.busy=1;
+  try{
+    msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
+    if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
+    const sig=[v,w.celeb,pickedPlace.n,by].join('|');
+    if(addSeen!==sig){ addSeen=sig; msg.innerHTML=confirmHtml(v,w,pickedPlace.n); label('addGo',1); return; }
+    msg.textContent='Adding…'; remember(by);
+    const p=pickedPlace, same=p.existing?PLACES.get(p.existing):[...PLACES.values()].find(x=>norm(x.n)===norm(p.n));
+    const at=same?{placeId:same.existing,place:same.n,lat:same.lat,lng:same.lng,tier:same.tier}:{placeId:slug(p.n),place:p.n,lat:p.lat,lng:p.lng,tier:p.tier||3};
+    await Store.addName({...at,text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
+    ownAdds.add(key(v)); $('add').close(); render();
+    $('last').innerHTML=`Added <b>${esc(v)}</b>`+(me.isAdmin?'':'. It goes on the map once it’s approved.');
+  }catch(err){ msg.textContent=fail(err); }
+  finally{ delete f.dataset.busy; }
+});
+// ----- admin: edit, approve or delete right here (sign in on the map first, at natalieportmantown.com/#admin) -----
+let editing=null;
+function openEdit(d){ if(!me.isAdmin||!d?.[5]) return; editing=d; const n=d[5];
+  $('edText').value=n.text; $('edWho').value=n.celeb||''; $('edBy').value=n.credit||''; $('edWhere').textContent=n.place+(n.approved===false?' · waiting for approval':'');
+  $('edOk').hidden=n.approved!==false; $('edDel').textContent='Delete'; $('edMsg').textContent=''; $('edit').showModal(); }
+$('editForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target; if(f.dataset.busy||!editing) return; const n=editing[5];
+  const text=$('edText').value.trim(), celeb=$('edWho').value.trim(), by=$('edBy').value.trim(), msg=$('edMsg'); if(!text||!celeb) return;
+  if(DECK.some(d=>d!==editing&&key(d[0])===key(text))){ msg.textContent='That one is already on the map.'; return; }
+  f.dataset.busy=1;
+  try{ const patch={text,celeb,credit:by};
+    if(text!==n.text||celeb!==(n.celeb||'')) patch.hl=hlOf(text,celeb);
+    if(norm(celeb)!==norm(n.celeb)){ msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(celeb); if(w) Object.assign(patch,{img:w.img,wiki:w.wiki}); }
+    msg.textContent='Saving…'; await Store.updateName(n.id,patch); $('edit').close(); render();
+    $('last').innerHTML=`Saved <b>${esc(text)}</b>`;
+  }catch(err){ msg.textContent=fail(err); }
+  finally{ delete f.dataset.busy; } });
+async function adminDo(what,btn){ if(!editing) return; const n=editing[5], msg=$('edMsg');
+  if(what==='del'&&btn.textContent!=='Tap again to delete'){ btn.textContent='Tap again to delete'; return; }
+  try{ if(what==='ok') await Store.updateName(n.id,{approved:true}); else await Store.deleteName(n.id);
+    $('edit').close(); render(); $('last').innerHTML=`${what==='ok'?'Approved':'Deleted'} <b>${esc(n.text)}</b>`; }
+  catch(err){ msg.textContent=fail(err); } }
+
 render();
 }
 </script>
