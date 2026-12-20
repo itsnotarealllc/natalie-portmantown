@@ -42,7 +42,8 @@ h1{font:400 clamp(15px,4.8vw,21px)/1.05 Shrikhand,cursive;margin:0;color:#fff;wh
 #how[open]{animation:howIn .22s cubic-bezier(.4,0,.2,1)}@keyframes howIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
 #how h2{font:400 24px/1.1 Shrikhand,cursive;color:var(--pink);margin:0 0 10px}
 #how p,#how ul{font-weight:300}#how b{font-weight:600}#howOk{font-weight:600}#how p{margin:0 0 10px}#how ul{margin:0 0 16px;padding-left:20px;display:grid;gap:6px;list-style:disc}#how li::marker{color:var(--pink)}
-#howOk{width:100%}
+#howPlay{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:999px;font-weight:600;text-decoration:none}
+#howOk.howMap{display:block;width:100%;margin-top:6px;min-height:40px;background:none;color:var(--mute);font-weight:500}
 .chips button{flex:none;min-height:36px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 1px 4px #0003}
 /* add button */
 /* bottom sheet */
@@ -153,7 +154,8 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
   <p>Make a portmanteau of a person and a place, like <b>Brad Pittsburgh</b>.</p>
   <ul><li><b>Explore</b> the map or search for a name or place.</li><li><b>Add a new one</b>, or try to beat what’s there.</li><li><b>Like</b> your favorites, and <b>vote</b> for a place’s best name.</li></ul>
-  <button id="howOk" class="primary" autofocus>Aaight</button></dialog>
+  <a id="howPlay" class="primary" href="/swipe/" autofocus>Play</a>
+  <button id="howOk" class="howMap">Just the map</button></dialog>
 <div class="banner">Tap the map where it goes · <u id="cancelAdd">back</u></div>
 <section id="sheet" aria-label="Places"><button class="grab" id="grab" aria-label="Expand or collapse the list"><span></span></button><div class="scroll" id="scroll"><div id="view"><p class="status">Loading the map…</p></div></div></section>
 
