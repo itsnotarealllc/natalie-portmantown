@@ -64,7 +64,9 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .pick b{font-size:16px;line-height:1.12;overflow-wrap:anywhere;hyphens:auto}.pick small{font-size:12px;color:var(--mute)}
 .pick:hover,.pick:focus-visible{box-shadow:0 0 0 2px var(--pink)}.pick:active{transform:scale(.97)}
 .pick{touch-action:none;user-select:none}.pick.up{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c55}.pick.down{box-shadow:0 0 0 2px var(--no),0 0 30px #ee352e55}
-.pick.won{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c66;transform:scale(1.04)}.pick.lost{opacity:.35;transform:scale(.94)}
+.pick.won{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c66;animation:winUp .65s cubic-bezier(.5,-.35,.7,.4) forwards;z-index:2}.pick.lost{animation:loseDown .65s cubic-bezier(.45,0,.9,.6) forwards}
+@keyframes winUp{0%{transform:none}25%{transform:translateY(8px) scale(1.04)}100%{transform:translateY(-140%) rotate(-12deg) scale(.8);opacity:0}}
+@keyframes loseDown{0%{transform:none}100%{transform:translateY(130%) rotate(28deg) scale(.85);opacity:0}}
 .battle .neither{align-self:center;color:var(--mute);font-weight:600;font-size:13px;min-height:36px}
 /* the four directions, outside the card, always there */
 .edge{position:absolute;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#9a9da6;transition:color .15s,transform .15s;padding:10px;z-index:2}
@@ -572,7 +574,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   $('last').innerHTML=`<b>${esc(w[0])}</b> beats ${esc(lose[0])}`;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
-  setTimeout(render,450); }
+  setTimeout(render,650); }
 function openBeat(d){ beatTarget=d; $('beatWhy').innerHTML=`Up against <b style="color:#fff">${esc(d[0])}</b><br>${esc(d[1])} × ${esc(d[3])}<br><span style="color:var(--mute)">Same place, a different celebrity.</span>`; $('beatText').value=''; $('beatWho').value=''; $('beatBy').value=credit(); $('beatMsg').textContent=''; $('beat').showModal(); }
 function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; $('navBtn').textContent=which==='all'?'Resume game':'All'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
