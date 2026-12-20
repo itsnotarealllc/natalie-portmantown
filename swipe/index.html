@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .card.go-work{box-shadow:0 0 0 2px var(--work),0 0 40px #fccc0a55}.card.go-skip{box-shadow:0 0 0 2px #888}
 header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 2px 14px}
 h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursive;color:var(--pink)}
-.navs{display:flex;gap:14px;align-items:center}a.navbtn{display:inline-flex;align-items:center;text-decoration:none}
+.navs{display:flex;gap:14px;align-items:center;white-space:nowrap;margin-left:12px}a.navbtn{display:inline-flex;align-items:center;text-decoration:none}
 .navbtn{font-weight:500;font-size:15px;color:var(--mute);min-height:44px;padding:0 4px}
 .navbtn b{color:var(--ink);font-weight:700}
 
@@ -114,7 +114,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <body>
 <div class="phone">
 <div id="bg"></div><a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
-<header><h1>Portmandown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play">?</button><a class="navbtn" href="/">Map</a><button class="navbtn" id="navBtn">All</button></nav></header>
+<header><h1>Portmandown</h1><nav class="navs"><button class="navbtn" id="howBtn">How to play</button><a class="navbtn" href="/">Map ↗</a><button class="navbtn" id="navBtn">All</button></nav></header>
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
@@ -580,7 +580,6 @@ let pad={}; const poll=()=>{ for(const g of navigator.getGamepads?.()||[]){ if(!
   for(const [b,k] of [[12,'yes'],[13,'no'],[14,'work'],[15,'skip']]){ const on=g.buttons[b]?.pressed; if(on&&!pad[b]&&!document.querySelector('dialog[open]')) press(k); pad[b]=on; } } requestAnimationFrame(poll); };
 addEventListener('gamepadconnected',()=>{ if(!poll.on){ poll.on=1; poll(); } });
 render();
-$('howto').showModal();
 }
 </script>
 </body>
