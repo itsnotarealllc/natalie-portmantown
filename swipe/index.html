@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portmandown</title>
+<title>Portmantown</title>
 <meta name="claude:search" content="A swipe game for New York City portmanteaus of people and places, styled like a subway station sign. Swipe up for yes, down for no, left for needs work, right to skip, or write a better one. Black and white with a pink accent.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=Shrikhand&display=swap">
 <style>
@@ -50,18 +50,18 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 @keyframes pop{from{transform:scale(.3) rotate(-20deg)}}
 .bullet img{width:100%;height:100%;object-fit:cover}
 .floor{flex:none;height:78px;margin-bottom:10px;border-bottom:1px solid #ffffff1f}
-.pick .floor{margin-bottom:4px}
+.pick .floor{margin-bottom:4px;height:70px}
 .pin{display:block;width:84px;height:auto;margin:10px auto 0;overflow:hidden;border-radius:6px;background:#ffffff08}.pin path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pin .c{fill:#ffffff10;stroke:#ffffff40}.pin .h{fill:#ffffff30;stroke:#ffffffa0}
 .pin circle{fill:var(--pink)}.pin .ring{fill:none;stroke:var(--pink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.6}
 .name{font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
 .parts{margin-top:8px;font-size:13px;color:#c9cbd2}.parts a{color:inherit;text-decoration-color:#555}
 .by{margin-top:4px;font-size:13px;color:var(--mute)}
 /* two portmantowns for the same place: tap the better one */
-.battle{position:absolute;inset:-6px -22% -30px;display:flex;flex-direction:column;gap:10px}
+.deck:has(.battle){height:auto;margin-bottom:8px}.battle{position:relative;margin:-6px -22% 0;display:flex;flex-direction:column;gap:10px}
 .battle h3{margin:0;text-align:center;font-size:14px;font-weight:700;color:#c9cbd2}.battle .how{margin:-6px 0 0;text-align:center;font-size:11px;color:var(--mute)}
-.battle .pair{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.battle .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{background:#0d0e11e6;border:1px solid var(--line);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;color:var(--ink);position:relative;transition:transform .15s,box-shadow .15s,opacity .15s}
-.pick b{font-size:18px;line-height:1.1}.pick small{font-size:12px;color:var(--mute)}
+.pick b{font-size:16px;line-height:1.12;overflow-wrap:anywhere;hyphens:auto}.pick small{font-size:12px;color:var(--mute)}
 .pick:hover,.pick:focus-visible{box-shadow:0 0 0 2px var(--pink)}.pick:active{transform:scale(.97)}
 .pick{touch-action:none;user-select:none}.pick.up{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c55}.pick.down{box-shadow:0 0 0 2px var(--no),0 0 30px #ee352e55}
 .pick.won{box-shadow:0 0 0 2px var(--yes),0 0 30px #00933c66;transform:scale(1.04)}.pick.lost{opacity:.35;transform:scale(.94)}
@@ -80,7 +80,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 
 .tools{display:flex;justify-content:center;align-items:center;margin:16px auto 0;width:84%;gap:10px}
 .tools button{min-height:44px;font-weight:700;font-size:15px}
-#beatBtn{background:var(--pink);color:#fff;border-radius:999px;padding:0 20px}
+#beatBtn{background:var(--pink);color:#fff;border-radius:999px;padding:0 16px;min-height:38px;font-size:13px}
 #sparkBtn{color:var(--mute);padding:0 4px}
 .count{font-size:13px;color:var(--mute);text-align:center;margin-top:10px;min-height:20px}
 .count b{color:var(--ink)}
@@ -114,11 +114,11 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <body>
 <div class="phone">
 <div id="bg"></div><a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
-<header><h1>Portmandown</h1><nav class="navs"><button class="navbtn" id="howBtn">How to play</button><a class="navbtn" href="/">Map ↗</a><button class="navbtn" id="navBtn">All</button></nav></header>
+<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How to play" title="How to play">?</button><a class="navbtn" href="/">Map</a><button class="navbtn" id="navBtn">All</button></nav></header>
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
-  <div class="tools"><button id="beatBtn">New portmantown</button></div>
+  <div class="tools"><button id="beatBtn">+ New portmantown</button></div>
   <div id="last"></div>
   <div class="count" id="count"></div>
 </section>
@@ -200,7 +200,7 @@ let fighting=null;
 function render(){
   const l=deck(), n=Object.keys(R).length;
   const r=rival(l); fighting=r?[l[0],r]:null;
-  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Which is better? Tap it.</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small>${pin(d)}</button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
+  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Which is better? Tap it.</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
     : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
     : `<div class="empty"><h2>${DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
   $('count').textContent='Swipe, or use the arrow keys';
