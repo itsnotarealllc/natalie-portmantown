@@ -108,7 +108,8 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .cand .vote{grid-row:1/span 2;grid-column:3}.cand .vote button{min-height:36px;padding:0 14px;min-width:76px;border-radius:999px;background:#1d1f25;color:#fff;font-weight:600;font-size:14px}.cand .vote button[aria-pressed=true]{background:var(--pink)}
 .formhead{margin:16px 0 4px;font-size:15px;font-weight:700}
 .board .dacts button,.board .cand .vote button{color:#fff}.board .row{color:var(--ink)}.board>li{scroll-margin-top:72px}
-.infobtn{position:absolute;bottom:8px;right:10px;z-index:3;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1.5px solid #8a8d96;color:#c9cbd2;background:none;font:italic 700 14px/1 Georgia,serif;display:grid;place-items:center}
+.infobtn{position:absolute;bottom:10px;right:12px;z-index:3;width:15px;height:15px;min-height:0;padding:0;border-radius:50%;border:1px solid #8a8d96;color:#c9cbd2;background:none;font:italic 700 10px/1 Georgia,serif;display:grid;place-items:center}
+.infobtn::after{content:'';position:absolute;inset:-12px}   /* a bigger target than it looks */
 .board .mk{font-size:13px;text-align:center}.mk.yes{color:var(--yes)}.mk.no{color:var(--no)}.mk.work{color:var(--work)}
 .board b{display:block;font-size:17px;line-height:1.2}.board small{color:var(--mute);font-size:13px}
 .board button{color:var(--pink);font-weight:700;font-size:14px;min-height:40px}
@@ -587,7 +588,7 @@ function setBg(d){ bgFor=d; const show=b=>{ if(bgFor!==d) return; $('bg').style.
 function fit(){ for(const n of document.querySelectorAll('.card .name')){   // the biggest size at which the whole name shows, on one line or wrapped
   const c=n.closest('.card'), ok=()=>n.scrollWidth<=n.clientWidth && c.scrollHeight<=c.clientHeight+1;
   const p=c.querySelector('.parts'), m=c.querySelector('.pin'); if(p) p.style.fontSize=''; if(m) m.style.display=''; let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; if(m&&f<16) m.style.display='none'; n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }
-document.fonts?.ready.then(()=>fit()); addEventListener('resize',()=>fit());
+document.fonts?.ready.then(()=>fit()); document.fonts?.addEventListener?.('loadingdone',()=>fit()); document.fonts?.load?.('800 28px "Inter Tight"').then(()=>fit(),()=>{}); addEventListener('load',()=>fit());   // the web font can land after the first fit: fit again when it does addEventListener('resize',()=>fit());
 // after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
 let idleT=0;
 function nudge(){ const c=$('count'); if(!c) return; c.classList.remove('show'); clearTimeout(idleT);
