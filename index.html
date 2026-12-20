@@ -362,6 +362,7 @@ function tierFor(z){ return z<4?1 : z<6?2 : z<9?3 : 4; }
 // same votes table, under the key "celeb:<their Wikipedia article>" instead of a place id.
 const CELEB = 'celeb:';
 const LIKE = 'like:';   // likes live there too, under "like:<name id>": one per person per name
+const NOT = 'not:';     // "not" ratings from the Hot or Not game (play/), under "not:<name id>": the map ignores them
 function celebKey(n){
   const m = /\/wiki\/([^?#]+)/.exec(n.wiki||'');
   let k = m ? m[1] : (n.celeb||'');
@@ -373,7 +374,7 @@ let CELEBS = new Map();   // celebKey -> that celebrity's approved names, one pe
 function buildPlaces(){
   const by = new Map(), tally = {}, ctally = {};
   const ltally = {};
-  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ const t = k.startsWith(CELEB)?ctally : k.startsWith(LIKE)?ltally : tally; t[nid]=(t[nid]||0)+1; }
+  for (const v of Object.values(votes)) for (const [k,nid] of Object.entries(v||{})){ if (k.startsWith(NOT)) continue; const t = k.startsWith(CELEB)?ctally : k.startsWith(LIKE)?ltally : tally; t[nid]=(t[nid]||0)+1; }
   const groups = new Map();
   for (const n of names){
     if (!by.has(n.placeId)) by.set(n.placeId,{id:n.placeId,place:n.place,lat:n.lat,lng:n.lng,tier:4,cands:[]});
@@ -1059,7 +1060,7 @@ function renderStats(){
   const perDay = [...Array(14)].map((_,i)=>{ const d=day(13-i); return {d, n:rows.filter(r=>r.day===d).length}; }), top = Math.max(1,...perDay.map(x=>x.n));
   const since = d => names.filter(n=>n.at >= Date.now()-d*864e5).length;
   let placeVotes=0, celebVotes=0, likes=0;
-  for (const v of Object.values(votes)) for (const k of Object.keys(v||{})) k.startsWith(LIKE)?likes++ : k.startsWith(CELEB)?celebVotes++ : placeVotes++;
+  for (const v of Object.values(votes)) for (const k of Object.keys(v||{})) k.startsWith(NOT)?0 : k.startsWith(LIKE)?likes++ : k.startsWith(CELEB)?celebVotes++ : placeVotes++;
   const reported = new Set(Object.values(reports).flatMap(r=>Object.keys(r||{}))).size;
   const cands = [...P.values()].flatMap(p=>p.cands);
   const fans = c => (c.likes||0) + (c.votes||0);   // a vote counts as a like

@@ -1,0 +1,943 @@
+{
+"note": "Local TV legends by region. Each has a Wikipedia article. Add more here.",
+"regions": [
+{
+"id": "nyc",
+"name": "New York City",
+"lat": 40.71,
+"lng": -74.01,
+"tz": [
+"America/New_York"
+],
+"people": [
+{
+"name": "Mr. G",
+"wiki": "https://en.wikipedia.org/wiki/Irv_Gikofsky",
+"img": "",
+"role": "PIX11’s weatherman. Everybody just calls him Mr. G."
+},
+{
+"name": "Al Roker",
+"wiki": "https://en.wikipedia.org/wiki/Al_Roker",
+"img": "",
+"role": "WNBC’s weather guy before Today. Started out doing weather in Syracuse."
+},
+{
+"name": "Sue Simmons",
+"wiki": "https://en.wikipedia.org/wiki/Sue_Simmons",
+"img": "",
+"role": "WNBC’s lead anchor from 1980 to 2012."
+},
+{
+"name": "Chuck Scarborough",
+"wiki": "https://en.wikipedia.org/wiki/Chuck_Scarborough",
+"img": "",
+"role": "WNBC’s lead anchor for fifty years, 1974 to 2024."
+},
+{
+"name": "Frank Field",
+"wiki": "https://en.wikipedia.org/wiki/Frank_Field_(meteorologist)",
+"img": "",
+"role": "New York’s TV weatherman for five decades."
+},
+{
+"name": "Storm Field",
+"wiki": "https://en.wikipedia.org/wiki/Storm_Field",
+"img": "",
+"role": "Frank’s son, also a New York weatherman. Yes, his name is Storm."
+},
+{
+"name": "Sam Champion",
+"wiki": "https://en.wikipedia.org/wiki/Sam_Champion",
+"img": "",
+"role": "Channel 7 weather, then Good Morning America."
+},
+{
+"name": "Bill Evans",
+"wiki": "https://en.wikipedia.org/wiki/Bill_Evans_(meteorologist)",
+"img": "",
+"role": "Longtime WABC weatherman."
+},
+{
+"name": "Ernie Anastos",
+"wiki": "https://en.wikipedia.org/wiki/Ernie_Anastos",
+"img": "",
+"role": "Anchored New York news for decades. “Keep it positive.”"
+},
+{
+"name": "Sal Marchiano",
+"wiki": "https://en.wikipedia.org/wiki/Sal_Marchiano",
+"img": "",
+"role": "44 years of New York sports on radio and TV."
+}
+]
+},
+{
+"id": "syracuse",
+"name": "Syracuse",
+"lat": 43.05,
+"lng": -76.15,
+"tz": [],
+"people": [
+{
+"name": "Al Roker",
+"wiki": "https://en.wikipedia.org/wiki/Al_Roker",
+"img": "",
+"role": "Got his start doing weather on Syracuse TV in the ’70s."
+}
+]
+},
+{
+"id": "buffalo",
+"name": "Buffalo",
+"lat": 42.89,
+"lng": -78.88,
+"tz": [],
+"people": [
+{
+"name": "Irv Weinstein",
+"wiki": "https://en.wikipedia.org/wiki/Irv_Weinstein",
+"img": "",
+"role": "Anchored WKBW’s Eyewitness News for 34 years."
+},
+{
+"name": "Tom Jolls",
+"wiki": "https://en.wikipedia.org/wiki/Tom_Jolls",
+"img": "",
+"role": "WKBW’s “Weather Outside” guy, and Commander Tom on kids’ TV."
+}
+]
+},
+{
+"id": "boston",
+"name": "Boston",
+"lat": 42.36,
+"lng": -71.06,
+"tz": [],
+"people": [
+{
+"name": "Harvey Leonard",
+"wiki": "https://en.wikipedia.org/wiki/Harvey_Leonard",
+"img": "",
+"role": "Boston’s go-to storm guy on Channel 7, then Channel 5."
+},
+{
+"name": "Don Kent",
+"wiki": "https://en.wikipedia.org/wiki/Don_Kent_(meteorologist)",
+"img": "",
+"role": "Boston’s radio and TV weatherman for decades."
+},
+{
+"name": "Natalie Jacobson",
+"wiki": "https://en.wikipedia.org/wiki/Natalie_Jacobson",
+"img": "",
+"role": "WCVB’s longtime anchor."
+},
+{
+"name": "Bob Lobel",
+"wiki": "https://en.wikipedia.org/wiki/Bob_Lobel",
+"img": "",
+"role": "WBZ sports. “Why can’t we get players like that?”"
+}
+]
+},
+{
+"id": "philly",
+"name": "Philadelphia",
+"lat": 39.95,
+"lng": -75.17,
+"tz": [],
+"people": [
+{
+"name": "Jim Gardner",
+"wiki": "https://en.wikipedia.org/wiki/Jim_Gardner_(broadcaster)",
+"img": "",
+"role": "6abc’s anchor for over four decades."
+},
+{
+"name": "Cecily Tynan",
+"wiki": "https://en.wikipedia.org/wiki/Cecily_Tynan",
+"img": "",
+"role": "6abc’s meteorologist from 1995 to 2026."
+},
+{
+"name": "Lisa Thomas-Laury",
+"wiki": "https://en.wikipedia.org/wiki/Lisa_Thomas-Laury",
+"img": "",
+"role": "Co-anchored 6abc’s evening news for twenty years."
+}
+]
+},
+{
+"id": "dc",
+"name": "Washington, D.C.",
+"lat": 38.9,
+"lng": -77.04,
+"tz": [],
+"people": [
+{
+"name": "Willard Scott",
+"wiki": "https://en.wikipedia.org/wiki/Willard_Scott",
+"img": "",
+"role": "WRC weatherman in D.C., and the first Ronald McDonald."
+},
+{
+"name": "Bob Ryan",
+"wiki": "https://en.wikipedia.org/wiki/Bob_Ryan_(meteorologist)",
+"img": "",
+"role": "WRC’s chief meteorologist from 1980 to 2010."
+},
+{
+"name": "Jim Vance",
+"wiki": "https://en.wikipedia.org/wiki/Jim_Vance",
+"img": "",
+"role": "Anchored D.C.’s News4 for over 45 years."
+},
+{
+"name": "Doug Hill",
+"wiki": "https://en.wikipedia.org/wiki/Doug_Hill_(meteorologist)",
+"img": "",
+"role": "ABC 7’s chief meteorologist."
+}
+]
+},
+{
+"id": "baltimore",
+"name": "Baltimore",
+"lat": 39.29,
+"lng": -76.61,
+"tz": [],
+"people": [
+{
+"name": "Oprah Winfrey",
+"wiki": "https://en.wikipedia.org/wiki/Oprah_Winfrey",
+"img": "",
+"role": "Co-anchored the evening news on WJZ in Baltimore before the talk show."
+}
+]
+},
+{
+"id": "pittsburgh",
+"name": "Pittsburgh",
+"lat": 40.44,
+"lng": -79.99,
+"tz": [],
+"people": [
+{
+"name": "Mister Rogers",
+"wiki": "https://en.wikipedia.org/wiki/Fred_Rogers",
+"img": "",
+"role": "Made Mister Rogers’ Neighborhood at Pittsburgh’s WQED."
+},
+{
+"name": "Chilly Billy Cardille",
+"wiki": "https://en.wikipedia.org/wiki/Bill_Cardille",
+"img": "",
+"role": "“Chilly Billy”, host of Chiller Theatre."
+},
+{
+"name": "Joe DeNardo",
+"wiki": "https://en.wikipedia.org/wiki/Joe_DeNardo",
+"img": "",
+"role": "Pittsburgh’s TV weatherman for decades."
+}
+]
+},
+{
+"id": "cleveland",
+"name": "Cleveland",
+"lat": 41.5,
+"lng": -81.69,
+"tz": [],
+"people": [
+{
+"name": "Dick Goddard",
+"wiki": "https://en.wikipedia.org/wiki/Dick_Goddard",
+"img": "",
+"role": "Fox 8’s weatherman for 50 years. Started the Woollybear Festival."
+},
+{
+"name": "Ghoulardi",
+"wiki": "https://en.wikipedia.org/wiki/Ernie_Anderson",
+"img": "",
+"role": "Ghoulardi, the late-night horror host on Channel 8."
+},
+{
+"name": "Big Chuck and Lil' John",
+"wiki": "https://en.wikipedia.org/wiki/Big_Chuck_and_Lil'_John",
+"img": "",
+"role": "Cleveland’s late-night horror-show duo."
+},
+{
+"name": "Dorothy Fuldheim",
+"wiki": "https://en.wikipedia.org/wiki/Dorothy_Fuldheim",
+"img": "",
+"role": "WEWS commentator who was still on air in her 90s."
+}
+]
+},
+{
+"id": "detroit",
+"name": "Detroit",
+"lat": 42.33,
+"lng": -83.05,
+"tz": [
+"America/Detroit"
+],
+"people": [
+{
+"name": "Sonny Eliot",
+"wiki": "https://en.wikipedia.org/wiki/Sonny_Eliot",
+"img": "",
+"role": "The weatherman who told jokes through the forecast."
+},
+{
+"name": "Bill Bonds",
+"wiki": "https://en.wikipedia.org/wiki/Bill_Bonds",
+"img": "",
+"role": "WXYZ’s fiery Action News anchor."
+}
+]
+},
+{
+"id": "cincinnati",
+"name": "Cincinnati",
+"lat": 39.1,
+"lng": -84.51,
+"tz": [],
+"people": [
+{
+"name": "Jerry Springer",
+"wiki": "https://en.wikipedia.org/wiki/Jerry_Springer",
+"img": "",
+"role": "WLWT news anchor (and mayor) before the talk show."
+},
+{
+"name": "Nick Clooney",
+"wiki": "https://en.wikipedia.org/wiki/Nick_Clooney",
+"img": "",
+"role": "Cincinnati anchorman. George’s dad."
+},
+{
+"name": "Ruth Lyons",
+"wiki": "https://en.wikipedia.org/wiki/Ruth_Lyons_(broadcaster)",
+"img": "",
+"role": "Cincinnati’s TV host often credited with inventing the daytime talk show."
+}
+]
+},
+{
+"id": "indy",
+"name": "Indianapolis",
+"lat": 39.77,
+"lng": -86.16,
+"tz": [
+"America/Indiana/Indianapolis"
+],
+"people": [
+{
+"name": "David Letterman",
+"wiki": "https://en.wikipedia.org/wiki/David_Letterman",
+"img": "",
+"role": "Did the weather on Indianapolis TV before late night."
+}
+]
+},
+{
+"id": "chicago",
+"name": "Chicago",
+"lat": 41.88,
+"lng": -87.63,
+"tz": [
+"America/Chicago"
+],
+"people": [
+{
+"name": "Tom Skilling",
+"wiki": "https://en.wikipedia.org/wiki/Tom_Skilling",
+"img": "",
+"role": "WGN’s weather guy from 1978 to 2024."
+},
+{
+"name": "Bill Kurtis",
+"wiki": "https://en.wikipedia.org/wiki/Bill_Kurtis",
+"img": "",
+"role": "Anchored WBBM’s news. That voice."
+},
+{
+"name": "Walter Jacobson",
+"wiki": "https://en.wikipedia.org/wiki/Walter_Jacobson",
+"img": "",
+"role": "Channel 2’s “Perspective” guy."
+},
+{
+"name": "Harry Volkman",
+"wiki": "https://en.wikipedia.org/wiki/Harry_Volkman",
+"img": "",
+"role": "The first weatherman to issue a tornado warning on TV."
+},
+{
+"name": "Jerry Taft",
+"wiki": "https://en.wikipedia.org/wiki/Jerry_Taft",
+"img": "",
+"role": "WLS’s chief meteorologist for 34 years."
+},
+{
+"name": "John Coleman",
+"wiki": "https://en.wikipedia.org/wiki/John_Coleman_(meteorologist)",
+"img": "",
+"role": "Chicago weatherman who went on to co-found The Weather Channel."
+}
+]
+},
+{
+"id": "twincities",
+"name": "Minneapolis–Saint Paul",
+"lat": 44.98,
+"lng": -93.27,
+"tz": [],
+"people": [
+{
+"name": "Paul Douglas",
+"wiki": "https://en.wikipedia.org/wiki/Paul_Douglas_(meteorologist)",
+"img": "",
+"role": "Twin Cities TV meteorologist."
+}
+]
+},
+{
+"id": "atlanta",
+"name": "Atlanta",
+"lat": 33.75,
+"lng": -84.39,
+"tz": [],
+"people": [
+{
+"name": "Glenn Burns",
+"wiki": "https://en.wikipedia.org/wiki/Glenn_Burns",
+"img": "",
+"role": "WSB’s chief meteorologist for 40 years."
+},
+{
+"name": "Monica Pearson",
+"wiki": "https://en.wikipedia.org/wiki/Monica_Jones_Kaufman_Pearson",
+"img": "",
+"role": "WSB’s anchor for decades."
+}
+]
+},
+{
+"id": "miami",
+"name": "Miami",
+"lat": 25.76,
+"lng": -80.19,
+"tz": [],
+"people": [
+{
+"name": "Ralph Renick",
+"wiki": "https://en.wikipedia.org/wiki/Ralph_Renick",
+"img": "",
+"role": "WTVJ’s first news anchor, Florida’s first TV station."
+},
+{
+"name": "Bryan Norcross",
+"wiki": "https://en.wikipedia.org/wiki/Bryan_Norcross",
+"img": "",
+"role": "Talked Miami through Hurricane Andrew all night."
+}
+]
+},
+{
+"id": "nola",
+"name": "New Orleans",
+"lat": 29.95,
+"lng": -90.07,
+"tz": [],
+"people": [
+{
+"name": "Nash Roberts",
+"wiki": "https://en.wikipedia.org/wiki/Nash_Roberts",
+"img": "",
+"role": "The hurricane forecaster New Orleans trusted."
+},
+{
+"name": "Margaret Orr",
+"wiki": "https://en.wikipedia.org/wiki/Margaret_Orr",
+"img": "",
+"role": "WDSU’s chief meteorologist."
+},
+{
+"name": "Angela Hill",
+"wiki": "https://en.wikipedia.org/wiki/Angela_Hill_(journalist)",
+"img": "",
+"role": "WWL’s longtime anchor."
+},
+{
+"name": "Bob Breck",
+"wiki": "https://en.wikipedia.org/wiki/Bob_Breck",
+"img": "",
+"role": "Fox 8’s chief meteorologist."
+},
+{
+"name": "Morgus the Magnificent",
+"wiki": "https://en.wikipedia.org/wiki/Morgus_the_Magnificent",
+"img": "",
+"role": "The mad-scientist horror host of late-night TV."
+}
+]
+},
+{
+"id": "houston",
+"name": "Houston",
+"lat": 29.76,
+"lng": -95.37,
+"tz": [],
+"people": [
+{
+"name": "Marvin Zindler",
+"wiki": "https://en.wikipedia.org/wiki/Marvin_Zindler",
+"img": "",
+"role": "Channel 13’s consumer reporter. “Slime in the ice machine!”"
+}
+]
+},
+{
+"id": "dfw",
+"name": "Dallas–Fort Worth",
+"lat": 32.78,
+"lng": -96.8,
+"tz": [],
+"people": [
+{
+"name": "Harold Taft",
+"wiki": "https://en.wikipedia.org/wiki/Harold_Taft",
+"img": "",
+"role": "“The World’s Greatest Weatherman”."
+},
+{
+"name": "Troy Dungan",
+"wiki": "https://en.wikipedia.org/wiki/Troy_Dungan",
+"img": "",
+"role": "WFAA’s weather guy for 30 years. The bow ties."
+},
+{
+"name": "Pete Delkus",
+"wiki": "https://en.wikipedia.org/wiki/Pete_Delkus",
+"img": "",
+"role": "WFAA’s chief meteorologist."
+},
+{
+"name": "Dale Hansen",
+"wiki": "https://en.wikipedia.org/wiki/Dale_Hansen",
+"img": "",
+"role": "WFAA sports, unplugged."
+}
+]
+},
+{
+"id": "okc",
+"name": "Oklahoma City",
+"lat": 35.47,
+"lng": -97.52,
+"tz": [],
+"people": [
+{
+"name": "Gary England",
+"wiki": "https://en.wikipedia.org/wiki/Gary_England",
+"img": "",
+"role": "Oklahoma’s tornado weatherman on Channel 9."
+}
+]
+},
+{
+"id": "phoenix",
+"name": "Phoenix",
+"lat": 33.45,
+"lng": -112.07,
+"tz": [
+"America/Phoenix"
+],
+"people": [
+{
+"name": "Ladmo",
+"wiki": "https://en.wikipedia.org/wiki/Ladmo",
+"img": "",
+"role": "Half of The Wallace and Ladmo Show. The Ladmo Bag!"
+}
+]
+},
+{
+"id": "la",
+"name": "Los Angeles",
+"lat": 34.05,
+"lng": -118.24,
+"tz": [
+"America/Los_Angeles"
+],
+"people": [
+{
+"name": "Fritz Coleman",
+"wiki": "https://en.wikipedia.org/wiki/Fritz_Coleman",
+"img": "",
+"role": "NBC4’s funny weatherman for 37 years."
+},
+{
+"name": "Dallas Raines",
+"wiki": "https://en.wikipedia.org/wiki/Dallas_Raines",
+"img": "",
+"role": "ABC7’s chief meteorologist."
+},
+{
+"name": "Jerry Dunphy",
+"wiki": "https://en.wikipedia.org/wiki/Jerry_Dunphy",
+"img": "",
+"role": "“From the desert to the sea, to all of Southern California…”"
+},
+{
+"name": "Hal Fishman",
+"wiki": "https://en.wikipedia.org/wiki/Hal_Fishman",
+"img": "",
+"role": "KTLA’s anchor, on air in L.A. from 1960 to 2007."
+},
+{
+"name": "Sam Rubin",
+"wiki": "https://en.wikipedia.org/wiki/Sam_Rubin",
+"img": "",
+"role": "KTLA’s entertainment guy for over thirty years."
+},
+{
+"name": "Christine Devine",
+"wiki": "https://en.wikipedia.org/wiki/Christine_Devine",
+"img": "",
+"role": "Fox 11’s anchor."
+}
+]
+},
+{
+"id": "sf",
+"name": "San Francisco Bay Area",
+"lat": 37.77,
+"lng": -122.42,
+"tz": [],
+"people": [
+{
+"name": "Spencer Christian",
+"wiki": "https://en.wikipedia.org/wiki/Spencer_Christian",
+"img": "",
+"role": "ABC7’s weatherman, after Good Morning America."
+},
+{
+"name": "Wendy Tokuda",
+"wiki": "https://en.wikipedia.org/wiki/Wendy_Tokuda",
+"img": "",
+"role": "Bay Area anchor."
+}
+]
+},
+{
+"id": "seattle",
+"name": "Seattle",
+"lat": 47.61,
+"lng": -122.33,
+"tz": [],
+"people": [
+{
+"name": "J. P. Patches",
+"wiki": "https://en.wikipedia.org/wiki/J._P._Patches",
+"img": "",
+"role": "KIRO’s kids’ show clown, 1958 to 1981."
+},
+{
+"name": "Jean Enersen",
+"wiki": "https://en.wikipedia.org/wiki/Jean_Enersen",
+"img": "",
+"role": "KING 5’s anchor for 42 years."
+},
+{
+"name": "Steve Pool",
+"wiki": "https://en.wikipedia.org/wiki/Steve_Pool",
+"img": "",
+"role": "KOMO’s weather guy."
+}
+]
+},
+{
+"id": "toronto",
+"name": "Toronto",
+"lat": 43.65,
+"lng": -79.38,
+"tz": [
+"America/Toronto"
+],
+"people": [
+{
+"name": "Dave Devall",
+"wiki": "https://en.wikipedia.org/wiki/Dave_Devall",
+"img": "",
+"role": "CFTO’s weatherman for 48 years, the longest weather career on record."
+},
+{
+"name": "Ed the Sock",
+"wiki": "https://en.wikipedia.org/wiki/Ed_the_Sock",
+"img": "",
+"role": "The cranky sock puppet of Toronto TV."
+},
+{
+"name": "Mr. Dressup",
+"wiki": "https://en.wikipedia.org/wiki/Ernie_Coombs",
+"img": "",
+"role": "Mr. Dressup, made at CBC Toronto."
+}
+]
+},
+{
+"id": "london",
+"name": "London",
+"lat": 51.51,
+"lng": -0.13,
+"tz": [
+"Europe/London"
+],
+"people": [
+{
+"name": "Michael Fish",
+"wiki": "https://en.wikipedia.org/wiki/Michael_Fish",
+"img": "",
+"role": "BBC weatherman who said there wasn’t a hurricane coming in 1987."
+},
+{
+"name": "Ian McCaskill",
+"wiki": "https://en.wikipedia.org/wiki/Ian_McCaskill",
+"img": "",
+"role": "BBC weatherman, much loved, much impersonated."
+},
+{
+"name": "Carol Kirkwood",
+"wiki": "https://en.wikipedia.org/wiki/Carol_Kirkwood",
+"img": "",
+"role": "BBC Breakfast weather."
+},
+{
+"name": "John Kettley",
+"wiki": "https://en.wikipedia.org/wiki/John_Kettley",
+"img": "",
+"role": "Weatherman with a hit song named after him."
+}
+]
+},
+{
+"id": "manchester",
+"name": "Manchester",
+"lat": 53.48,
+"lng": -2.24,
+"tz": [],
+"people": [
+{
+"name": "Tony Wilson",
+"wiki": "https://en.wikipedia.org/wiki/Tony_Wilson",
+"img": "",
+"role": "Granada Reports presenter who ran Factory Records."
+}
+]
+},
+{
+"id": "scotland",
+"name": "Glasgow",
+"lat": 55.86,
+"lng": -4.25,
+"tz": [],
+"people": [
+{
+"name": "Heather Reid",
+"wiki": "https://en.wikipedia.org/wiki/Heather_Reid",
+"img": "",
+"role": "“Heather the Weather” on BBC Scotland."
+}
+]
+},
+{
+"id": "cardiff",
+"name": "Cardiff",
+"lat": 51.48,
+"lng": -3.18,
+"tz": [],
+"people": [
+{
+"name": "Derek Brockway",
+"wiki": "https://en.wikipedia.org/wiki/Derek_Brockway",
+"img": "",
+"role": "BBC Wales weather."
+}
+]
+},
+{
+"id": "dublin",
+"name": "Dublin",
+"lat": 53.35,
+"lng": -6.26,
+"tz": [
+"Europe/Dublin"
+],
+"people": [
+{
+"name": "Evelyn Cusack",
+"wiki": "https://en.wikipedia.org/wiki/Evelyn_Cusack",
+"img": "",
+"role": "Met Éireann forecaster on RTÉ."
+},
+{
+"name": "Charlie Bird",
+"wiki": "https://en.wikipedia.org/wiki/Charlie_Bird",
+"img": "",
+"role": "RTÉ’s chief news correspondent."
+}
+]
+},
+{
+"id": "paris",
+"name": "Paris",
+"lat": 48.86,
+"lng": 2.35,
+"tz": [
+"Europe/Paris"
+],
+"people": [
+{
+"name": "Évelyne Dhéliat",
+"wiki": "https://en.wikipedia.org/wiki/Évelyne_Dhéliat",
+"img": "",
+"role": "TF1’s weather lady since the ’90s."
+}
+]
+},
+{
+"id": "germany",
+"name": "Germany",
+"lat": 51.17,
+"lng": 10.45,
+"tz": [
+"Europe/Berlin"
+],
+"people": [
+{
+"name": "Jörg Kachelmann",
+"wiki": "https://en.wikipedia.org/wiki/Jörg_Kachelmann",
+"img": "",
+"role": "Germany’s TV weather guy."
+}
+]
+},
+{
+"id": "nl",
+"name": "Netherlands",
+"lat": 52.37,
+"lng": 4.9,
+"tz": [
+"Europe/Amsterdam"
+],
+"people": [
+{
+"name": "Piet Paulusma",
+"wiki": "https://en.wikipedia.org/wiki/Piet_Paulusma",
+"img": "",
+"role": "SBS6’s Frisian weatherman."
+}
+]
+},
+{
+"id": "madrid",
+"name": "Madrid",
+"lat": 40.42,
+"lng": -3.7,
+"tz": [
+"Europe/Madrid"
+],
+"people": [
+{
+"name": "Mariano Medina",
+"wiki": "https://en.wikipedia.org/wiki/Mariano_Medina",
+"img": "",
+"role": "Spain’s first TV weatherman."
+}
+]
+},
+{
+"id": "rio",
+"name": "Rio de Janeiro",
+"lat": -22.91,
+"lng": -43.17,
+"tz": [
+"America/Sao_Paulo"
+],
+"people": [
+{
+"name": "Cid Moreira",
+"wiki": "https://en.wikipedia.org/wiki/Cid_Moreira",
+"img": "",
+"role": "The voice of Jornal Nacional."
+}
+]
+},
+{
+"id": "melbourne",
+"name": "Melbourne",
+"lat": -37.81,
+"lng": 144.96,
+"tz": [
+"Australia/Melbourne"
+],
+"people": [
+{
+"name": "Rob Gell",
+"wiki": "https://en.wikipedia.org/wiki/Rob_Gell",
+"img": "",
+"role": "Melbourne’s TV weatherman."
+}
+]
+},
+{
+"id": "nz",
+"name": "New Zealand",
+"lat": -41.29,
+"lng": 174.78,
+"tz": [
+"Pacific/Auckland"
+],
+"people": [
+{
+"name": "Jim Hickey",
+"wiki": "https://en.wikipedia.org/wiki/Jim_Hickey_(broadcaster)",
+"img": "",
+"role": "TVNZ’s weatherman for 22 years."
+},
+{
+"name": "Hilary Barry",
+"wiki": "https://en.wikipedia.org/wiki/Hilary_Barry",
+"img": "",
+"role": "Newsreader, now Seven Sharp."
+}
+]
+},
+{
+"id": "space",
+"name": "Low Earth orbit",
+"lat": 0,
+"lng": 0,
+"tz": [],
+"people": [
+{
+"name": "Chris Hadfield",
+"wiki": "https://en.wikipedia.org/wiki/Chris_Hadfield",
+"img": "",
+"role": "Sang Space Oddity on the space station."
+},
+{
+"name": "Scott Kelly",
+"wiki": "https://en.wikipedia.org/wiki/Scott_Kelly_(astronaut)",
+"img": "",
+"role": "Spent a year in space."
+}
+]
+}
+]
+}

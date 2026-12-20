@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Hot or Not · Natalie Portmantown</title>
+<meta name="description" content="Hot or not? Rate celebrity portmanteaus of places, write in a better one, and climb the leaderboard. Starring your local TV legends.">
+<meta property="og:title" content="Natalie Portmantown: Hot or Not">
+<meta property="og:description" content="Rate celebrity place names, write in a better one, and climb the leaderboard.">
+<meta name="theme-color" content="#ff2f7d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,600;9..40,700;9..40,800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header class="top">
+  <h1><a href="./" aria-label="Natalie Portmantown: Hot or Not">Natalie Portmantown</a></h1>
+  <span class="sub">Hot or Not</span>
+  <button class="pill" id="regionBtn" aria-label="Change your area"><span aria-hidden="true">📍</span> <span id="regionName">Finding you…</span></button>
+</header>
+
+<main>
+  <!-- Play -->
+  <section id="tab-play" class="tab" aria-labelledby="nav-play">
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="deck" id="deck"></div>
+    <div class="actions" id="actions">
+      <button class="big not" id="notBtn" aria-label="Not (left arrow)"><span aria-hidden="true">🧊</span><b>Not</b></button>
+      <button class="better" id="betterBtn" aria-label="Write a better one (B)"><span aria-hidden="true">✏️</span> I can do better</button>
+      <button class="big hot" id="hotBtn" aria-label="Hot (right arrow)"><span aria-hidden="true">🔥</span><b>Hot</b></button>
+    </div>
+    <div class="last" id="last" aria-live="polite"></div>
+    <p class="hint">Swipe right for hot, left for not. Or use ← and →.</p>
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="tab-top" class="tab" hidden>
+    <div class="seg" role="tablist" id="topSeg">
+      <button role="tab" data-board="hot" aria-selected="true">Hottest</button>
+      <button role="tab" data-board="near" aria-selected="false">Near you</button>
+      <button role="tab" data-board="creators" aria-selected="false">Creators</button>
+      <button role="tab" data-board="mine" aria-selected="false">Mine</button>
+    </div>
+    <ol class="board" id="board"></ol>
+  </section>
+
+  <!-- Local -->
+  <section id="tab-local" class="tab" hidden>
+    <div class="localHead">
+      <h2 id="localTitle">Local legends</h2>
+      <p class="mute" id="localWhy"></p>
+      <div class="row"><button class="ghost" id="locateBtn">Use my location</button><button class="ghost" id="pickRegion">Pick an area</button></div>
+    </div>
+    <ul class="legends" id="legends"></ul>
+    <p class="mute small">Missing your local weather guy? Tap <b>Make your own</b> and type any person with a Wikipedia article.</p>
+    <button class="primary wide" id="makeOwn">Make your own</button>
+    <h3>Hottest near you</h3>
+    <ol class="board" id="nearBoard"></ol>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button id="nav-play" data-tab="play" aria-current="page"><span aria-hidden="true">🔥</span>Play</button>
+  <button id="nav-top" data-tab="top"><span aria-hidden="true">🏆</span>Top</button>
+  <button id="nav-local" data-tab="local"><span aria-hidden="true">📺</span>Local</button>
+  <a href="../" id="nav-map"><span aria-hidden="true">🗺️</span>Map</a>
+</nav>
+
+<!-- Write a portmantown: a better one for a place, or a new one with a local legend -->
+<dialog id="write" aria-labelledby="writeTitle">
+  <form id="writeForm" method="dialog" autocomplete="off">
+    <h2 id="writeTitle">I can do better</h2>
+    <p class="mute" id="writeWhy"></p>
+    <label id="placeLabel">Place<input id="wPlace" maxlength="120" placeholder="Start typing a city"></label>
+    <ul class="sugg" id="placeSugg"></ul>
+    <label>Celebrity<input id="wCeleb" maxlength="120" placeholder="Who’s in it"></label>
+    <ul class="sugg" id="celebSugg"></ul>
+    <div class="ideas" id="ideas" aria-live="polite"></div>
+    <label>Your portmantown<input id="wText" maxlength="120" placeholder="Like Brad Pittsburgh" required></label>
+    <label>Your name<input id="wCredit" maxlength="40" placeholder="Who gets the credit"></label>
+    <p class="msg" id="wMsg" aria-live="polite"></p>
+    <div class="row end"><button type="button" class="ghost" id="wCancel">Cancel</button><button class="primary" id="wSubmit">Add it</button></div>
+  </form>
+</dialog>
+
+<!-- Pick an area -->
+<dialog id="regions" aria-labelledby="regionsTitle">
+  <h2 id="regionsTitle">Your area</h2>
+  <p class="mute small">We only use a rough area, guessed from your time zone or, if you allow it, your location. It stays on your device.</p>
+  <button class="ghost wide" id="locate2">Use my location</button>
+  <ul class="regionList" id="regionList"></ul>
+  <div class="row end"><button class="ghost" id="regionsClose">Close</button></div>
+</dialog>
+
+<script src="../hl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="../store.js"></script>
+<script src="blend.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
