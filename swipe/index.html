@@ -565,7 +565,7 @@ const rag=(()=>{
 })();
 // a photo of the place behind the card: the built-in ones first, otherwise the lead photo of the place's Wikipedia article
 const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',DC:'D.C.'};
-const PLACEPIC={}; try{ Object.assign(PLACEPIC,JSON.parse(sessionStorage.getItem('npt-placepic')||'{}')); }catch{}
+const PLACEPIC={}; try{ Object.assign(PLACEPIC,JSON.parse(sessionStorage.getItem('npt-placepic2')||'{}')); }catch{}
 function titlesFor(place){ const p=String(place).split(',').map(x=>x.trim()).filter(Boolean), out=[];
   if(p[1]&&ST[p[1]]) out.push(`${p[0]}, ${ST[p[1]]}`);
   if(p[1]==='NYC') out.push(`${p[0]}, Manhattan`,p[0]);
@@ -577,11 +577,11 @@ async function placePic(place){
     const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g,'_'))}?redirect=true`); if(!r.ok) continue;
     const d=await r.json(); if(d.type!=='standard') continue;
     const o=d.originalimage, th=d.thumbnail; let src=String((o?.width>1400?th?.source:o?.source)||th?.source||'').replace(/\?.*$/,'');
-    if(o?.width>1400) src=src.replace(/\/\d+px-/,'/1000px-');
+    if(o?.width>1400) src=src.replace(/\/\d+px-/,'/960px-');   // Wikimedia only serves its standard thumbnail widths; 1000px is refused
     if(/\.jpe?g$/i.test(src)&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src)){ hit={img:src,page:d.content_urls?.desktop?.page||`https://en.wikipedia.org/wiki/${d.titles.canonical}`}; }
     break;   // the first article found decides: no lead photo there means no photo
   }catch{ break; } }
-  PLACEPIC[place]=hit; try{ sessionStorage.setItem('npt-placepic',JSON.stringify(PLACEPIC)); }catch{}
+  PLACEPIC[place]=hit; try{ sessionStorage.setItem('npt-placepic2',JSON.stringify(PLACEPIC)); }catch{}
   return hit; }
 let bgFor=null;
 function setBg(d){ bgFor=d; const show=b=>{ if(bgFor!==d) return; $('bg').style.backgroundImage=b?`url("${b.img}")`:''; const c=$('credit'); c.hidden=!b; if(b) c.href=b.page; };
