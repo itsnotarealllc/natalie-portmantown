@@ -12,7 +12,8 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",Helvetica,Arial,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-dialog:focus{outline:none}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+dialog:focus{outline:none}@media (pointer:coarse){.keysonly{display:none}}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
 .phone{container-type:inline-size;position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px 18px}
 @media (min-width:600px){body{min-height:100dvh;display:grid;place-items:center;background:var(--bg)}
  .phone{--vh:min(900px,100dvh);height:var(--vh);min-height:0;width:420px;overflow-y:auto;background:none;scrollbar-width:none}}
@@ -152,9 +153,8 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
   <ol class="board" id="board"></ol>
 </section>
 <dialog id="howto" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
-<p>Judge portmantowns, one card at a time.</p>
-<ul class="dirs"><li><i>↑</i><b>Like it</b> Swipe up</li><li><i>↓</i><b>Hate it</b> Swipe down</li><li><i>←</i><b>Beat it</b> Swipe left and try a better celebrity for that place</li><li><i>→</i><b>Skip it</b> Swipe right</li></ul>
-<p class="small">Arrow keys and a D-pad work too. When two share a place, tap the better one.</p>
+<ul class="dirs"><li><i>↑</i><b>Like it</b> Swipe up</li><li><i>↓</i><b>Hate it</b> Swipe down</li><li><i>←</i><b>Beat it</b> Swipe left to write a better one</li><li><i>→</i><b>Skip it</b> Swipe right</li></ul>
+<p class="small keysonly">Arrow keys work too. In a head-to-head, tap the winner.</p>
 <div class="row"><button type="button" class="primary" id="howGo" style="width:100%">Start swiping</button></div></dialog>
 <dialog id="beat"><form id="beatForm"><h2>Think you can do better?</h2><p id="beatWhy"></p>
 <label>Portmantown<input id="beatText" maxlength="120" required autocomplete="off"></label>
@@ -162,23 +162,23 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <ul class="sugg" id="beatWhoSugg"></ul>
 <label>Place<input id="beatWhere" maxlength="120" required autocomplete="off"></label>
 <ul class="sugg" id="beatWhereSugg"></ul>
-<label>Your name <span class="opt">optional, for credit</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
+<label>Your name <span class="opt">optional</span><input id="beatBy" maxlength="40" autocomplete="nickname"></label>
 <p class="msg" id="beatMsg" role="status"></p>
 <div class="row"><button type="button" class="ghost" id="beatCancel">Cancel</button><button class="primary" id="beatGo">Add it</button></div></form></dialog>
 <dialog id="add" tabindex="-1"><form id="addForm"><h2>New portmantown</h2>
 <button type="button" class="ghost" id="sparkBtn" style="padding:0;min-height:32px;color:var(--pink);font-weight:400">Inspo</button>
 <div id="spark" hidden></div>
-<label>Your portmantown<input id="aText" maxlength="120" required autocomplete="off"></label>
-<label>Celebrity<input id="aWho" maxlength="80" required placeholder="The person" autocomplete="off"></label>
+<label>Portmantown<input id="aText" maxlength="120" required autocomplete="off"></label>
+<label>Person<input id="aWho" maxlength="80" required placeholder="The person" autocomplete="off"></label>
 <ul class="sugg" id="aWhoSugg"></ul>
 <label>Place<input id="aWhere" maxlength="120" required placeholder="The spot" autocomplete="off"></label>
 <ul class="sugg" id="aWhereSugg"></ul>
-<label>Your name <span class="opt">optional, for credit</span><input id="aBy" maxlength="40" autocomplete="nickname"></label>
+<label>Your name <span class="opt">optional</span><input id="aBy" maxlength="40" autocomplete="nickname"></label>
 <p class="msg" id="addMsg" role="status"></p>
 <div class="row"><button type="button" class="ghost" id="addCancel">Cancel</button><button class="primary" id="addGo">Add it</button></div></form></dialog>
 <dialog id="edit"><form id="editForm"><h2>Edit portmantown</h2><p class="small" id="edWhere" style="color:var(--mute)"></p>
 <label>Portmantown<input id="edText" maxlength="120" required autocomplete="off"></label>
-<label>Celebrity<input id="edWho" maxlength="80" required autocomplete="off"></label>
+<label>Person<input id="edWho" maxlength="80" required autocomplete="off"></label>
 <label>Credit<input id="edBy" maxlength="40" autocomplete="off"></label>
 <p class="msg" id="edMsg" role="status"></p>
 <div class="row" style="justify-content:space-between"><button type="button" class="ghost" id="edDel" style="color:var(--no)">Delete</button><button type="button" class="ghost" id="edOk" style="color:var(--yes)" hidden>Approve</button></div>
@@ -244,7 +244,7 @@ let fighting=null;
 function render(){
   const l=deck(), n=Object.keys(R).length;
   const r=rival(l); fighting=r?[l[0],r]:null;
-  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Tap which is better</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Neither, show me both later</button></div>`
+  $('deck').innerHTML = fighting ? `<div class="battle"><h3>Tap which is better</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Skip ‘em</button></div>`
     : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
     : `<div class="empty"><h2>${LIVE&&!loaded?'Loading…':DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
   
@@ -261,7 +261,7 @@ function rate(how,v){
   const d=deck()[0]; if(!d||flying||fighting) return;
   if(how==='work'&&!beatOk){ render(); openBeat(d); return; }   // the card stays put until you add a better one
   const c=$('deck').querySelector('.card:not(.under)');
-  if(how==='skip'){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); $('last').textContent=`Skipped ${d[0]}. It’ll come back.`; }
+  if(how==='skip'){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); $('last').textContent=`Skipped ${d[0]}. It’ll be back.`; }
   else { R[rk(d)]=how; save(); castVote(how,d); lastWork=how==='work'?d:null;
     $('last').innerHTML=`${SAY[how]} <b>${esc(d[0])}</b>`+(how==='work'?` · <button id="beatLast">Beat it</button>`:''); }
   if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches){ render(); return; }
@@ -595,7 +595,7 @@ document.fonts?.ready.then(()=>fit()); document.fonts?.addEventListener?.('loadi
 // after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
 let idleT=0;
 function nudge(){ const c=$('count'); if(!c) return; c.classList.remove('show'); clearTimeout(idleT);
-  idleT=setTimeout(()=>{ if(!document.querySelector('dialog[open]')){ c.textContent=matchMedia('(pointer:coarse)').matches?'Swipe to rank it':'Swipe, or use the arrow keys'; c.classList.add('show'); } },15000); }
+  idleT=setTimeout(()=>{ if(!document.querySelector('dialog[open]')){ c.textContent=matchMedia('(pointer:coarse)').matches?'Swipe to rank it':'Swipe or use arrow keys'; c.classList.add('show'); } },15000); }
 addEventListener('pointerdown',nudge,true); addEventListener('keydown',nudge,true); nudge();
 addEventListener('resize',fit);
 // in a battle, swipe one up to make it the winner, or swipe one down to make it the loser (a tap picks it too)
@@ -611,7 +611,7 @@ function hookPicks(){ $('deck').querySelectorAll('.pick').forEach((el,i)=>{ let 
   el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); }); }
 // the winner stays in to face the next one for that place; if none are left it's done. The loser is marked.
 function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
-  if(i<0){ for(const d of [a,b]){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); } $('last').textContent='Both go back in the pile.'; render(); return; }
+  if(i<0){ for(const d of [a,b]){ DECK.splice(DECK.indexOf(d),1); DECK.push(d); } $('last').textContent='Both going back in the pile.'; render(); return; }
   const w=i?b:a, lose=i?a:b; R[rk(lose)]='lost'; save(); castVote('win',w); WINS[w[0]]=(WINS[w[0]]||0)+1; try{localStorage.setItem('npt-nyc-wins',JSON.stringify(WINS))}catch{}
   rag.won(i); const bs=$('deck').querySelectorAll('.pick'); bs[i].classList.add('won'); bs[1-i].classList.add('lost');
   $('last').innerHTML=`<b>${esc(w[0])}</b> beats ${esc(lose[0])}`;
@@ -642,7 +642,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.dataset.celeb!=null){ const i=$(t.dataset.for); if(i) i.value=celebSugg[+t.dataset.celeb]||i.value; t.closest('ul').innerHTML=''; }
   else if(t.dataset.place!=null){ const [k,n]=t.dataset.place.split(':'); pickPlace(k,+n); }
   else if(t.id==='addCancel') $('add').close();
-  else if(t.id==='againBtn'){ R={}; save(); $('last').textContent='Votes reset. Everything’s back in the pile.'; render(); show('play'); }   // only this device forgets: what you voted stays counted on the map until you swipe it again
+  else if(t.id==='againBtn'){ R={}; save(); $('last').textContent='Votes reset'; render(); show('play'); }   // only this device forgets: what you voted stays counted on the map until you swipe it again
   else if(t.id==='sparkBtn'||t.id==='reSpark'){ const p=PEOPLE[Math.random()*PEOPLE.length|0], s=SPOTS[Math.random()*SPOTS.length|0];
     $('spark').hidden=false; $('sparkBtn').hidden=true; $('spark').dataset.p=p[0]; $('spark').dataset.s=s;
     $('spark').innerHTML=`A person: <b>${esc(p[0])}</b> <span style="color:var(--mute)">${esc(p[1])}</span><button type="button" class="use" id="useWho">Use</button><br>A spot: <b>${esc(s)}</b><button type="button" class="use" id="useWhere">Use</button><br><button type="button" id="reSpark">Another</button><button type="button" id="hideSpark" style="color:var(--mute)">Hide</button>`; }
@@ -715,14 +715,14 @@ const fail=err=>{ const m=String(err?.code||err?.message||'');
   return m.includes('rate_limited')?'You’ve added a lot in the last hour. Take a breather and try again later.'
   : m.includes('23505')||/duplicate key|names_text_unique/i.test(m)?'That one is already on the map.'
   : m.includes('blocked_words')?'That has a link or a word the map doesn’t allow. Try another.'
-  : m.includes('needs_wikipedia')?'The celebrity needs a Wikipedia article.'
+  : m.includes('needs_wikipedia')?'The person needs a Wikipedia page.'
   : /row-level security|permission/i.test(m)?'Only the map’s admin can do that.'
   : 'That didn’t save. Check your connection and try again.'; };
 const hlOf=(t,c)=>{ const x=window.hlSpan?.(t,c); return x?[x]:[]; };
 const slug=p=>(p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
 // a quick look before it's added: the portmantown, who (as Wikipedia has them) and where
 function confirmHtml(text,w,place){
-  return `<div class="confirm">${w.thumb?`<img src="${esc(w.thumb)}" alt="">`:''}<div><b>${esc(text)}</b><small>${esc(w.celeb)} × ${esc(place)}</small></div></div><span style="color:var(--mute)">Look right? Tap Add it, or change anything above.</span>`; }
+  return `<div class="confirm">${w.thumb?`<img src="${esc(w.thumb)}" alt="">`:''}<div><b>${esc(text)}</b><small>${esc(w.celeb)} × ${esc(place)}</small></div></div><span style="color:var(--mute)">Look right?</span>`; }
 // ----- place picking, shared by Beat it and New portmantown: places already on the map, then a list of cities, then Photon -----
 let GAZ=null;
 const PF={a:{in:'aWhere',list:'aWhereSugg',picked:null,sugg:[],hits:[],q:'',t:0}, beat:{in:'beatWhere',list:'beatWhereSugg',picked:null,sugg:[],hits:[],q:'',t:0}};
@@ -775,9 +775,9 @@ $('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e
     if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),where,`Yours, against “${d[0]}”`]; MINE.push(m); DECK.splice(DECK.indexOf(d)+1,0,m); saveMine(); R[v]='yes'; save(); }
     else {
       const p=resolvePlace('beat');
-      if(!p){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('beat'); return; }
+      if(!p){ msg.innerHTML='Pick a place from the list, or <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('beat'); return; }
       msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
-      if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
+      if(!w){ msg.textContent=`No Wikipedia page for “${who}”. You spell that right?`; return; }
       if(samePlace&&norm(w.celeb)===norm(d[1])){ msg.textContent=`Try someone other than ${d[1]}, or a different place.`; return; }
       const sig=[v,w.celeb,p.n,by].join('|');
       if(seen.beat!==sig){ seen.beat=sig; msg.innerHTML=confirmHtml(v,w,p.n); label('beatGo',1); return; }   // confirm first
@@ -787,7 +787,7 @@ $('beatForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e
     }
     seen.beat=''; $('beat').close();
     if(deck()[0]===d){ beatOk=true; rate('work'); beatOk=false; } else render();
-    $('last').innerHTML=`Added <b>${esc(v)}</b>`+(LIVE&&!me.isAdmin?'. It goes on the map once it’s approved.':'');
+    $('last').innerHTML=`Added <b>${esc(v)}</b>`+'. Can’t wait to visit.';
   }catch(err){ msg.textContent=fail(err); }
   finally{ delete f.dataset.busy; }
 });
@@ -821,17 +821,17 @@ $('addForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.
   if(!v||!who||!where||dupe('aText',v)) return;
   if(!LIVE){ const m=[v,who,who.replace(/ /g,'_'),where,'Added by you']; MINE.push(m); DECK.push(m); saveMine(); $('add').close(); render(); return; }
   const p=resolvePlace('a');
-  if(!p){ msg.innerHTML='Pick the place from the list. For somewhere that isn’t listed, <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('a'); return; }
+  if(!p){ msg.innerHTML='Pick a place from the list, or <a href="../" style="color:inherit">add it on the map</a>.'; showSugg('a'); return; }
   f.dataset.busy=1;
   try{
     msg.textContent='Checking Wikipedia…'; const w=await wikiLookup(who);
-    if(!w){ msg.textContent=`We couldn’t find a Wikipedia article for “${who}”. Celebrities need one.`; return; }
+    if(!w){ msg.textContent=`No Wikipedia page for “${who}”. You spell that right?`; return; }
     const sig=[v,w.celeb,p.n,by].join('|');
     if(seen.a!==sig){ seen.a=sig; msg.innerHTML=confirmHtml(v,w,p.n); label('addGo',1); return; }
     msg.textContent='Adding…'; remember(by);
     await Store.addName({...placeFor(p),text:v,celeb:w.celeb,hl:hlOf(v,w.celeb),img:w.img,wiki:w.wiki,credit:by,note:'',approved:!!me.isAdmin});
     ownAdds.add(key(v)); $('add').close(); render();
-    $('last').innerHTML=`Added <b>${esc(v)}</b>`+(me.isAdmin?'':'. It goes on the map once it’s approved.');
+    $('last').innerHTML=`Added <b>${esc(v)}</b>`+'. Can’t wait to visit.';
   }catch(err){ msg.textContent=fail(err); }
   finally{ delete f.dataset.busy; }
 });

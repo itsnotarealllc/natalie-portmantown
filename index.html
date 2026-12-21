@@ -152,7 +152,7 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <body>
 <div id="map" role="application" aria-label="Map of portmanteau place names"></div>
 <div class="top">
-  <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search celebrities, places, names or people" autocomplete="off"></div>
+  <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search people, places or names" autocomplete="off"></div>
   <div class="chips"><button id="howBtn" class="how" aria-haspopup="dialog">How to play</button><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
 <dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
@@ -507,9 +507,9 @@ function placeBody(p){
     ${ro?'<p class="note">You can look around, but adding, editing and voting need edit access from the map’s owner.</p>':''}
     <form id="addName">
       <h3 class="formhead">${multi?'A better':'Another'} name for <span class="pin">📍 ${esc(p.place)}</span></h3>
-      <label>Portmantown<input id="newText" placeholder="${esc(p.place.split(/[ ,(]/)[0])} + a celebrity" maxlength="80" required ${ro?'disabled':''}></label>
+      <label>Portmantown<input id="newText" placeholder="${esc(p.place.split(/[ ,(]/)[0])} + a person" maxlength="80" required ${ro?'disabled':''}></label>
       <p class="note" id="guessNote" role="status"></p>
-      <label>Which celebrity?<input id="newCeleb" placeholder="e.g. Natalie Portman" maxlength="60" required autocomplete="off" ${ro?'disabled':''}></label>
+      <label>Person<input id="newCeleb" placeholder="e.g. Natalie Portman" maxlength="60" required autocomplete="off" ${ro?'disabled':''}></label>
       <ul class="list sugg" id="newCelebSugg"></ul>
       <label>Your name<input id="newCredit" maxlength="40" placeholder="Who gets the credit" ${ro?'disabled':''}></label>
       <button class="primary" ${ro?'disabled':''}>${multi?'Add it to the vote':'Add it and start a vote'}</button>
@@ -520,7 +520,7 @@ function placeBody(p){
 function editForm(c){
   return `<li class="cand"><form id="editName" data-id="${esc(c.id)}">
     <label>Portmanteau<input id="edText" value="${esc(c.text)}" maxlength="80" required></label>
-    <label>Celebrity<input id="edCeleb" value="${esc(c.celeb||'')}" maxlength="60"></label>
+    <label>Person<input id="edCeleb" value="${esc(c.celeb||'')}" maxlength="60"></label>
     <label>Credit<input id="edCredit" value="${esc(c.credit||'')}" maxlength="40"></label>
     <label>Place<input id="edPlace" value="${esc(c.place||'')}" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="edSugg"></label>
     <ul class="list sugg" id="edSugg"></ul>
@@ -584,7 +584,7 @@ function renderNewPlace(){
   <form id="newPlace" autocomplete="off" style="border:0;padding:0">
     <label>Portmantown<input id="npText" placeholder="e.g. Kalamazooey Deschanel" maxlength="80" required></label>
     <p class="note" id="guessNote" role="status"></p>
-    <label>Which celebrity?<input id="npCeleb" placeholder="e.g. Zooey Deschanel" maxlength="60" required></label>
+    <label>Person<input id="npCeleb" placeholder="e.g. Zooey Deschanel" maxlength="60" required></label>
     <ul class="list sugg" id="npCelebSugg"></ul>
     <label>Which place?<input id="npPlace" placeholder="Start typing: Kalamazoo" maxlength="60" required role="combobox" aria-autocomplete="list" aria-controls="sugg"></label>
     <ul class="list sugg" id="sugg"></ul>
@@ -813,7 +813,7 @@ const fail = err => { const m=String(err?.code||err?.message||'');
   return m.includes('rate_limited') ? `You’ve added ${PER_HOUR} names in the last hour. Take a breather and try again later.`
   : m.includes('23505') || /duplicate key|names_text_unique/i.test(m) ? 'That name is already on the map.'
   : m.includes('blocked_words') ? 'That has a link or a word the map doesn’t allow. Try another.'
-  : m.includes('needs_wikipedia') ? 'The celebrity needs a Wikipedia article. Pick one from the list.'
+  : m.includes('needs_wikipedia') ? 'The person needs a Wikipedia page. Pick one from the list.'
   : /row-level security|permission/i.test(m) ? 'Only the map’s admin can do that.'
   : 'That didn’t save. Check your connection and try again.'; };
 const remember = c => { try{ localStorage.setItem('npt-credit',c); }catch{} };
@@ -931,7 +931,7 @@ async function onSubmit(f){
     }
     remember(credit); say('Checking Wikipedia…');
     const w = await wikiLookup(celeb);
-    if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
+    if (!w){ say(`No Wikipedia page for “${celeb}”. You spell that right?`); return; }
     say('Adding…');
     try{ await Store.addName({placeId:p.id,place:p.place,lat:p.lat,lng:p.lng,tier:p.tier,text,celeb:w.celeb,hl:hlFor(text,w.celeb),img:w.img,wiki:w.wiki,credit,note:'',approved:!!me.isAdmin}); $('newText').value=''; $('newCeleb').value=''; say('Added!'); }
     catch(err){ say(fail(err)); }
@@ -971,7 +971,7 @@ async function onSubmit(f){
     { const g=guard(place,text,celeb,credit); if(g){ say(g); return; } }
     remember(credit); say('Checking Wikipedia…');
     const w = await wikiLookup(celeb);
-    if (!w){ say(`We couldn’t find a Wikipedia article for “${celeb}”. Celebrities need one. Pick a name from the list.`); return; }
+    if (!w){ say(`No Wikipedia page for “${celeb}”. You spell that right?`); return; }
     const same = pending.existing ? P.get(pending.existing) : null;
     const pid = same ? same.id : (place.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'place')+'-'+Math.random().toString(36).slice(2,7);
     const at = same ? {lat:same.lat,lng:same.lng,tier:same.tier,place:same.place} : {lat:pending.lat,lng:pending.lng,tier:pending.tier||3,place};
@@ -1027,13 +1027,13 @@ function autoGuess(textId){
     const seq=++guessSeq, main=textId==='npText', celebId=main?'npCeleb':'newCeleb', placeId='npPlace';
     const free=id=>{ const el=$(id); return el && (!el.value.trim() || el.value===autoFilled[id]); };
     if (!free(celebId) && !(main && free(placeId))) return;
-    const note=$('guessNote'); if (note) note.textContent='Guessing the celebrity'+(main?' and place…':'…');
+    const note=$('guessNote'); if (note) note.textContent='Guessing the person'+(main?' and place…':'…');
     let place=null, celeb=null;
     if (main){ await loadGaz(); ({place, celeb} = await guessBoth(text)); }
     else { const p=P.get(selected), T=letters(text).s, h=p?placeHit(T, letters(p.place.split(/[,(]/)[0]).s):null; celeb=await guessCeleb(text, h?{hit:h}:null); }
     if (seq!==guessSeq || ($(textId)?.value.trim()||'')!==text) return;
     const said=[];
-    if (celeb && free(celebId)){ const v=celeb.title; $(celebId).value=v; autoFilled[celebId]=v; if(main) draft[celebId]=v; $(celebId+'Sugg') && ($(celebId+'Sugg').innerHTML=''); said.push('celebrity'); }
+    if (celeb && free(celebId)){ const v=celeb.title; $(celebId).value=v; autoFilled[celebId]=v; if(main) draft[celebId]=v; $(celebId+'Sugg') && ($(celebId+'Sugg').innerHTML=''); said.push('person'); }
     if (main && place && free(placeId)){ pickPlace(place); autoFilled[placeId]=$(placeId).value; said.push('place'); }
     const n=$('guessNote'); if (n) n.textContent = said.length ? `We guessed the ${said.join(' and ')} from your portmantown. Change ${said.length>1?'them':'it'} if we got it wrong.` : '';
   }, 900);
