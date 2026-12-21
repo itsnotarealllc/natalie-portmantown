@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .card.go-yes{box-shadow:0 0 0 2px var(--yes),0 0 40px #00933c66}.card.go-no{box-shadow:0 0 0 2px var(--no),0 0 40px #ee352e66}
 .card.go-work{box-shadow:0 0 0 2px var(--work),0 0 40px #fccc0a55}.card.go-skip{box-shadow:0 0 0 2px #888}
 header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 2px 14px}.listing header{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding-left:20px;padding-right:20px;box-shadow:0 1px 0 var(--line)}
-h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursive;color:var(--pink)}
+h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursive;color:var(--pink)}h1 .home{color:inherit;text-decoration:none}
 .navs{display:flex;gap:14px;align-items:center;white-space:nowrap;margin-left:12px}a.navbtn{display:inline-flex;align-items:center;text-decoration:none}
 .navbtn{font-weight:500;font-size:15px;color:var(--mute);min-height:44px;padding:0 4px}
 .navbtn b{color:var(--ink);font-weight:700}
@@ -140,7 +140,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:5px;padd
 <body>
 <div class="phone">
 <div id="bg"></div><a id="credit" target="_blank" rel="noopener" hidden>Photo: Wikimedia Commons</a>
-<header><h1>Portmantown</h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How-to" title="How-to">?</button><a class="navbtn" href="../">Map</a><button class="navbtn" id="navBtn">Rankings</button></nav></header>
+<header><h1><a class="home" href="../" title="Back to the map">Portmantown</a></h1><nav class="navs"><button class="navbtn" id="howBtn" aria-label="How-to" title="How-to">📖</button><a class="navbtn" href="../">Map</a><button class="navbtn" id="navBtn">Rankings</button></nav></header>
 <canvas id="rag" aria-hidden="true"></canvas>
 <section class="stage" id="play">
   <div class="deck" id="deck"></div>
@@ -629,7 +629,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
   setTimeout(render,650); }
-function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; if(which==='all') renderBoard(false); $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
+function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; if(which==='all') renderBoard(false); $('navBtn').textContent=which==='all'?'Resume':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
