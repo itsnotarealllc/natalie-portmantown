@@ -52,7 +52,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .bullet img{width:100%;height:100%;object-fit:cover}
 .floor{flex:none;height:78px;margin-bottom:10px;border-bottom:1px solid #ffffff1f}
 .pick .floor{margin-bottom:4px;height:70px}
-.pin{display:block;flex:none;width:84px;height:auto;margin:10px auto 0;overflow:hidden;border-radius:6px;background:#ffffff08}.pin path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pin .c{fill:#ffffff10;stroke:#ffffff40}.pin .h{fill:#ffffff30;stroke:#ffffffa0}
+.pin{display:block;overflow:hidden;border-radius:6px;background:#ffffff08}.pin path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pin .c{fill:#ffffff10;stroke:#ffffff40}.pin .h{fill:#ffffff30;stroke:#ffffffa0}
 .pin circle{fill:var(--pink)}.pin .ring{fill:none;stroke:var(--pink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.6}
 .name{font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
 .parts{margin-top:8px;font-size:13px;color:#c9cbd2}
@@ -219,7 +219,7 @@ const FLY={yes:'translateY(-160%) rotate(-25deg) scale(.7)',no:'translateY(150%)
 const POP={yes:['😂','🤣','💯','🙌'],no:['😐','🥱','💀','🙅'],work:['🔧','🛠️','✏️','🧐'],skip:['💨','👋','🫥']};
 let beatTarget=null, lastWork=null;
 
-// a small outline map with a pin: zoomed to the metro for big markets (New York, the Bay Area, Chicago, the Twin Cities, DC),
+// an outline map with a pin, shown only in an open Rankings entry: zoomed to the metro for big markets (New York, the Bay Area, Chicago, the Twin Cities, DC),
 // the lower 48 for other US places, and the country (with its neighbours) everywhere else
 function pin(d){ const g=PLACE_GEO[d[3]]||GEO[d[0]], m=g&&MAPS[g[0]]; if(!m) return ''; const [w]=m.v.split(' '), r=w/40;
   return `<svg class="pin" viewBox="0 0 ${m.v}" role="img" aria-label="${esc(d[3])} on a map"><path class="c" d="${m.c}"/><path class="h" d="${g[3]||m.h}"/><circle class="ring" cx="${g[1]}" cy="${g[2]}" r="${r*1.9}"/><circle cx="${g[1]}" cy="${g[2]}" r="${r}"/></svg>`; }
@@ -590,7 +590,7 @@ function setBg(d){ bgFor=d; const show=b=>{ if(bgFor!==d) return; $('bg').style.
 // one line, shrunk to fit, so the whole name reads at a glance
 function fit(){ for(const n of document.querySelectorAll('.card .name')){   // the biggest size at which the whole name shows, on one line or wrapped
   const c=n.closest('.card'), ok=()=>n.scrollWidth<=n.clientWidth && c.scrollHeight<=c.clientHeight+1;
-  const p=c.querySelector('.parts'), m=c.querySelector('.pin'); if(p) p.style.fontSize=''; if(m){ m.style.display=''; m.style.width=''; } let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; if(m){ m.style.width=f<20?'44px':f<28?'60px':''; if(f<14) m.style.display='none'; } n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }   // a smaller map before a smaller name; no map only as a last resort
+  const p=c.querySelector('.parts'); if(p) p.style.fontSize=''; let f=34; for(;f>=13;f--){ n.style.fontSize=f+'px'; if(p&&f<20) p.style.fontSize='11.5px'; n.style.whiteSpace=''; if(ok()) break; n.style.whiteSpace='normal'; if(ok()) break; } } }
 document.fonts?.ready.then(()=>fit()); document.fonts?.addEventListener?.('loadingdone',()=>fit()); document.fonts?.load?.('800 28px "Inter Tight"').then(()=>fit(),()=>{}); addEventListener('load',()=>fit()); addEventListener('resize',()=>fit());   // the web font can land after the first fit: fit again when it does
 // after 15 seconds without a swipe, tap or key, a quiet reminder of how to play
 let idleT=0;
