@@ -629,7 +629,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
   setTimeout(render,650); }
-function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; boardOrder=null; if(which==='all') renderBoard(); $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
+function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; if(which==='all') renderBoard(); $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
@@ -848,7 +848,7 @@ $('addForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.
   }catch(err){ msg.textContent=fail(err); }
   finally{ delete f.dataset.busy; }
 });
-// ----- Rankings: every portmantown, best first; tap one to open it, with the same votes as on the map -----
+// ----- Rankings: every portmantown, A to Z; tap one to open it, with the same votes as on the map -----
 var VOTES={}, openRow=null;
 const CELEBK=d=>{ const n=d[5]||{}; let k=/\/wiki\/([^?#]+)/.exec(n.wiki||'')?.[1]||d[1]||''; try{ k=decodeURIComponent(k); }catch{} k=k.replace(/_/g,' ').trim().toLowerCase(); return k?'celeb:'+k.slice(0,200):''; };
 function tallies(){ const t={vote:{},like:{},hate:{},celeb:{}}, all={...VOTES}; if(me.uid) all[me.uid]=ballot;
@@ -872,11 +872,9 @@ function detail(d,t){ const i=DECK.indexOf(d), n=d[5], mine=R[rk(d)];
       h+=`<h3 class="formhead">Which ${esc(d[1])} is best?</h3><ol class="cands">${same.map((e,j)=>`<li class="cand${j===0&&t.celeb[e[5].id]?' lead':''}">${face(e)}<b>${esc(e[0])}</b><small>${esc(e[3])}</small><span class="vote"><button data-cvote="${DECK.indexOf(e)}" aria-pressed="${my===e[5].id}">${my===e[5].id?'Voted':'Vote'}${cnt(t.celeb[e[5].id]||0)}</button></span></li>`).join('')}</ol>`; }
   }
   return h+'</div>'; }
-let boardOrder=null;   // while the list is on screen its order holds still, so votes coming in (yours too) never move rows under your finger
-function renderBoard(){ const t=tallies(), on=!$('all').hidden;
-  let rows=DECK.filter(seeable).map(d=>[d,scoreOf(d,t)]).sort((a,b)=>b[1]-a[1]||a[0][0].localeCompare(b[0][0]));
-  if(on&&boardOrder){ const at=new Map(boardOrder.map((d,i)=>[d,i])); rows.sort((a,b)=>(at.get(a[0])??1e9)-(at.get(b[0])??1e9)); }   // new ones go at the end
-  boardOrder=on?rows.map(([d])=>d):null;
+const ABC=new Intl.Collator('en',{sensitivity:'base',ignorePunctuation:true});
+function renderBoard(){ const t=tallies();
+  const rows=DECK.filter(seeable).map(d=>[d,scoreOf(d,t)]).sort((a,b)=>ABC.compare(a[0][0],b[0][0]));   // A to Z, always: rows never move
   $('board').innerHTML=rows.map(([d])=>{ const i=DECK.indexOf(d), open=openRow&&rk(openRow)===rk(d);
     return `<li class="${open?'open':''}"><button class="row" data-open="${i}" aria-expanded="${open}"><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></span><i class="chev">›</i></button>${open?detail(d,t):''}</li>`; }).join(''); }
 function openInfo(d){ openRow=d; show('all'); renderBoard(); const li=$('board').querySelector('li.open'); li?.scrollIntoView({block:'start'}); }   // straight there: a long smooth scroll can be cut short
