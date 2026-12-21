@@ -110,6 +110,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .cand .vote{grid-row:1/span 2;grid-column:3}.cand .vote button{min-height:36px;padding:0 14px;min-width:76px;border-radius:999px;background:#1d1f25;color:#fff;font-weight:600;font-size:14px}.cand .vote button[aria-pressed=true]{background:var(--pink)}
 .formhead{margin:16px 0 4px;font-size:15px;font-weight:700}
 .board .dacts button,.board .cand .vote button{color:#fff}.board .row{color:var(--ink)}.board>li{scroll-margin-top:72px}
+.listing #bg,.listing #credit{display:none}   /* the list sits on plain black */
 .infobtn{position:absolute;bottom:10px;right:12px;z-index:3;width:15px;height:15px;min-height:0;padding:0;border-radius:50%;border:1px solid #8a8d96;color:#c9cbd2;background:none;font:italic 700 10px/1 Georgia,serif;display:grid;place-items:center}
 .infobtn::after{content:'';position:absolute;inset:-12px}   /* a bigger target than it looks */
 .board .mk{font-size:13px;text-align:center}.mk.yes{color:var(--yes)}.mk.no{color:var(--no)}.mk.work{color:var(--work)}
@@ -632,7 +633,9 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.id==='addBtn'||t.id==='addBtn2') openAdd();
   else if(t.dataset.edit!=null) openEdit(DECK[+t.dataset.edit]);
   else if(t.dataset.info!=null) openInfo(DECK[+t.dataset.info]);
-  else if(t.dataset.open!=null){ const d=DECK[+t.dataset.open]; openRow=openRow===d?null:d; renderBoard(); }
+  else if(t.dataset.open!=null){ const d=DECK[+t.dataset.open], y0=t.getBoundingClientRect().top; openRow=openRow===d?null:d; renderBoard();
+    const b=$('board').querySelector(`[data-open="${t.dataset.open}"]`), dy=b?b.getBoundingClientRect().top-y0:0;   // keep the tapped row where it was, even when an open row above it closes
+    if(dy){ scrollBy(0,dy); document.querySelector('.phone').scrollTop+=dy; } }
   else if(t.dataset.rate) listRate(DECK[+t.dataset.i],t.dataset.rate);
   else if(t.dataset.pvote!=null){ const d=DECK[+t.dataset.pvote]; if(d?.[5]) toggleKey(d[5].placeId,d[5].id); }
   else if(t.dataset.cvote!=null){ const d=DECK[+t.dataset.cvote]; if(d?.[5]) toggleKey(CELEBK(d),d[5].id); }
