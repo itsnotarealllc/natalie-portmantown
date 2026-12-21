@@ -156,7 +156,7 @@ body.adding .banner{display:block}body.adding #map{cursor:crosshair}
 <div id="map" role="application" aria-label="Map of portmanteau place names"></div>
 <div class="top">
   <div class="bar"><h1>Natalie Portmantown</h1><input id="search" type="search" placeholder="Search" aria-label="Search people, places or names" autocomplete="off"></div>
-  <div class="chips"><button id="howBtn" class="how" aria-haspopup="dialog">How to play</button><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
+  <div class="chips"><button id="howBtn" class="how" aria-haspopup="dialog">How-to</button><button data-v="usa">USA</button><button data-v="nyc">New York City</button><button data-v="europe">Europe</button><button data-v="world">World</button></div>
 </div>
 <dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2>
   <p>Make a portmanteau of a person and a place, like <b>Brad Pittsburgh</b>.</p>
@@ -565,7 +565,7 @@ function renderList(v){
     v.innerHTML = `${!me.isAdmin&&location.hash==='#admin'?`<div class="note"><form id="adminLogin" style="border:0;padding:0"><label>Admin email<input id="adminEmail" type="email" autocomplete="username"></label><label>Password<input id="adminPass" type="password" autocomplete="current-password"></label><button class="primary">Sign in</button></form><button type="button" class="lnk" id="adminSend">Or email me a sign-in link</button><p id="adminMsg" role="status"></p></div>`:''}
     ${me.isAdmin?`<details id="stats"${statsOpen?' open':''}><summary>Stats</summary><div id="statsBody"></div></details>`:''}
     <div id="queue"></div>
-    <div class="head"><button class="primary addcta" id="playBtn" aria-haspopup="dialog">Play</button><div class="sorts" id="sorts" role="group" aria-label="Sort the list">${SORTS.map(([k,l,a])=>`<button data-sort="${k}" aria-label="${a}" aria-pressed="false">${l}</button>`).join('')}</div><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
+    <div class="head"><button class="primary addcta" id="playBtn" aria-haspopup="dialog">Rank ’em</button><div class="sorts" id="sorts" role="group" aria-label="Sort the list">${SORTS.map(([k,l,a])=>`<button data-sort="${k}" aria-label="${a}" aria-pressed="false">${l}</button>`).join('')}</div><div id="addSlot"></div><h2 id="cnt"></h2><p class="place" id="sub"></p></div>
     <ul class="list" id="plist"></ul>
     <p class="credits">Maps: Natural Earth, US Census, Esri, HERE, Garmin, © OpenStreetMap contributors. Places: GeoNames, Photon. Photos: Wikipedia. <a href="about.html">About &amp; privacy</a>. ${me.isAdmin?`Signed in as admin · <button class="lnk" id="signOut">sign out</button>`:''}</p>`;
 
