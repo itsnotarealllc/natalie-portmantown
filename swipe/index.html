@@ -629,7 +629,7 @@ function pick(i){ if(!fighting) return; const [a,b]=fighting; fighting=null;
   if(deck().some(e=>e!==w&&spot(e)===spot(w))){ DECK.splice(DECK.indexOf(w),1); const nx=deck()[0]; DECK.splice(nx?DECK.indexOf(nx):DECK.length,0,w); }
   else { R[rk(w)]='won'; save(); }
   setTimeout(render,650); }
-function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; if(which==='all') renderBoard(); $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
+function show(which){ $('play').hidden=which!=='play'; $('all').hidden=which!=='all'; if(which==='all') renderBoard(false); $('navBtn').textContent=which==='all'?'Resume game':'Rankings'; document.querySelector('.phone').classList.toggle('listing',which==='all'); document.querySelector('.phone').scrollTop=0; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.pick!=null){ if(performance.now()-swiped>400&&!rag.tap(e.clientX,e.clientY)) pick(+t.dataset.pick); }
   else if(t.dataset.dir) rate(t.dataset.dir);
@@ -643,7 +643,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   else if(t.id==='addBtn'||t.id==='addBtn2') openAdd();
   else if(t.dataset.edit!=null) openEdit(DECK[+t.dataset.edit]);
   else if(t.dataset.info!=null) openInfo(DECK[+t.dataset.info]);
-  else if(t.dataset.open!=null){ const d=DECK[+t.dataset.open], y0=t.getBoundingClientRect().top; openRow=openRow===d?null:d; renderBoard();
+  else if(t.dataset.open!=null){ const d=DECK[+t.dataset.open], y0=t.getBoundingClientRect().top; openRow=openRow===d?null:d; renderBoard(false);
     const b=$('board').querySelector(`[data-open="${t.dataset.open}"]`), dy=b?b.getBoundingClientRect().top-y0:0;   // keep the tapped row where it was, even when an open row above it closes
     if(dy){ scrollBy(0,dy); document.querySelector('.phone').scrollTop+=dy; } }
   else if(t.dataset.rate) listRate(DECK[+t.dataset.i],t.dataset.rate);
@@ -873,17 +873,31 @@ function detail(d,t){ const i=DECK.indexOf(d), n=d[5], mine=R[rk(d)];
   }
   return h+'</div>'; }
 const ABC=new Intl.Collator('en',{sensitivity:'base',ignorePunctuation:true});
-function renderBoard(){ const t=tallies();
+// the row you're looking at stays put on screen whenever the list redraws (a vote, yours or anyone's): browsers without
+// scroll anchoring, like Safari on iPhone, would otherwise leave you somewhere else in the list
+function holdRow(){ const b=$('board'); if(b.closest('[hidden]')) return ()=>{};
+  const li=[...b.children].find(e=>e.getBoundingClientRect().bottom>80); if(!li) return ()=>{};
+  const k=li.dataset.k, y=li.getBoundingClientRect().top;
+  const fix=()=>{ const n=b.querySelector(`li[data-k="${CSS.escape(k)}"]`), dy=n?n.getBoundingClientRect().top-y:0;
+    if(Math.abs(dy)>1){ scrollBy(0,dy); document.querySelector('.phone').scrollTop+=dy; } };
+  return ()=>{ fix(); requestAnimationFrame(fix); }; }
+function renderBoard(hold=true){ const t=tallies(), back=hold?holdRow():()=>{};
   const rows=DECK.filter(seeable).map(d=>[d,scoreOf(d,t)]).sort((a,b)=>ABC.compare(a[0][0],b[0][0]));   // A to Z, always: rows never move
-  $('board').innerHTML=rows.map(([d])=>{ const i=DECK.indexOf(d), open=openRow&&rk(openRow)===rk(d);
-    return `<li class="${open?'open':''}"><button class="row" data-open="${i}" aria-expanded="${open}"><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></span><i class="chev">›</i></button>${open?detail(d,t):''}</li>`; }).join(''); }
-function openInfo(d){ openRow=d; show('all'); renderBoard(); const li=$('board').querySelector('li.open'); li?.scrollIntoView({block:'start'}); }   // straight there: a long smooth scroll can be cut short
+  $('board').innerHTML=rows.map(([d])=>rowHtml(d,t)).join(''); back(); }
+function rowHtml(d,t){ const i=DECK.indexOf(d), open=openRow&&rk(openRow)===rk(d);
+  return `<li class="${open?'open':''}" data-k="${esc(String(rk(d)))}"><button class="row" data-open="${i}" aria-expanded="${open}"><span class="mk ${R[rk(d)]||''}">${MARK[R[rk(d)]]||''}</span><span><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></span><i class="chev">›</i></button>${open?detail(d,t):''}</li>`; }
+// a vote from inside an open entry redraws only that entry, so nothing else on the page moves
+function redrawOpen(){ const li=openRow&&$('board').querySelector(`li[data-k="${CSS.escape(String(rk(openRow)))}"]`); if(!li) return renderBoard();
+  const y=li.getBoundingClientRect().top; li.outerHTML=rowHtml(openRow,tallies());
+  const n=$('board').querySelector(`li[data-k="${CSS.escape(String(rk(openRow)))}"]`), dy=n?n.getBoundingClientRect().top-y:0;
+  if(Math.abs(dy)>1){ scrollBy(0,dy); document.querySelector('.phone').scrollTop+=dy; } }
+function openInfo(d){ openRow=d; show('all'); renderBoard(false); const li=$('board').querySelector('li.open'); li?.scrollIntoView({block:'start'}); }   // straight there: a long smooth scroll can be cut short
 // change your mind from the list: tap again to take a vote back
 function listRate(d,how){ const k=rk(d), n=d[5];
   if(R[k]===how){ delete R[k]; if(n){ delete ballot[(how==='yes'?'like:':'hate:')+n.id]; saveBallot(); } }
   else { R[k]=how; castVote(how,d); }
-  save(); renderBoard(); }
-function toggleKey(key,id){ if(ballot[key]===id) delete ballot[key]; else ballot[key]=id; saveBallot(); renderBoard(); }
+  save(); redrawOpen(); }
+function toggleKey(key,id){ if(ballot[key]===id) delete ballot[key]; else ballot[key]=id; saveBallot(); redrawOpen(); }
 function saveBallot(){ if(!LIVE||!me.uid) return; const snap={...ballot}; ballotChain=ballotChain.then(()=>Store.setMyVotes(snap)).catch(()=>{}); }
 // ----- admin: edit, approve or delete right here (sign in on the map first, at natalieportmantown.com/#admin) -----
 let editing=null;
