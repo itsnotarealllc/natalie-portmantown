@@ -45,7 +45,7 @@ h1{margin:0;white-space:nowrap;font:400 clamp(17px,6cqi,22px)/1 Shrikhand,cursiv
 .deck{position:relative;flex:none;width:66%;margin:auto auto 44px;height:clamp(240px,calc(var(--vh) * .44),340px)}
 .card{position:absolute;inset:0;background:#0d0e11;border-radius:22px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;padding:30px 18px 18px;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s ease;overflow:hidden}
 .card::before{content:"";position:absolute;left:18px;right:18px;top:16px;height:3px;background:#fff;border-radius:2px}
-.card.under{transform:scale(.95) translateY(12px);opacity:.5}.card.under>*{visibility:hidden}
+.card.under{transform:scale(.95) translateY(12px);opacity:.5}.card.under:not(.up)>*{visibility:hidden}
 .card.drag{transition:none}
 .bullet{width:76px;height:76px;box-shadow:0 0 0 3px var(--pink);border-radius:50%;background:var(--pink);display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;overflow:hidden;margin-bottom:16px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.3) rotate(-20deg)}}
@@ -229,7 +229,7 @@ function card(d,under){
     <div class="floor"></div>${me.isAdmin&&d[5]&&!under?`<button class="edbtn" data-edit="${DECK.indexOf(d)}">Edit</button>`:''}
     <div class="name">${esc(d[0])}</div>
     <div class="parts"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(d[2])}" target="_blank" rel="noopener">${esc(d[1])}</a> × ${esc(d[3])}${pending(d)?'<i class="tag">NEW</i>':''}</div>
-    ${pin(d)}${under?'':`<button class="infobtn" data-info="${DECK.indexOf(d)}" aria-label="More about this one">i</button>`}
+    ${under?'':`<button class="infobtn" data-info="${DECK.indexOf(d)}" aria-label="More about this one">i</button>`}
   </article>`;
 }
 const EDGES=`<button class="edge e-yes" data-dir="yes" tabindex="-1"><i>↑</i>Like it</button>
@@ -245,7 +245,7 @@ function render(){
   const l=deck(), n=Object.keys(R).length;
   const r=rival(l); fighting=r?[l[0],r]:null;
   $('deck').innerHTML = fighting ? `<div class="battle"><h3>Tap which is better</h3><div class="pair">${fighting.map((d,i)=>`<button class="pick" data-pick="${i}"><div class="floor"></div><b>${esc(d[0])}</b><small>${esc(d[1])} × ${esc(d[3])}</small></button>`).join('')}</div><button class="neither" data-pick="-1">Skip ‘em</button></div>`
-    : l[0] ? (l[1]?card(l[1],1):'')+card(l[0])+EDGES
+    : l[0] ? (l[1]&&!rival(l.slice(1))?card(l[1],1):'')+card(l[0])+EDGES   // no card underneath when a battle comes next
     : `<div class="empty"><h2>${LIVE&&!loaded?'Loading…':DECK.length?'You’ve seen them all':'Nothing here yet'}</h2><button class="primary" id="addBtn">Add a portmantown</button></div>`;
   
   hook($('deck').querySelector('.card:not(.under)')); hookPicks();
@@ -274,7 +274,7 @@ function rate(how,v){
     if(t-start<650) requestAnimationFrame(step); else { flying=false; render(); } };
   requestAnimationFrame(step);
   // the next card bounces up into place
-  const u=$('deck').querySelector('.card.under'); if(u){ u.style.transition='transform .5s cubic-bezier(.3,1.7,.5,1),opacity .3s'; u.style.transform='none'; u.style.opacity=1; }
+  const u=$('deck').querySelector('.card.under'); if(u){ u.style.transition='transform .5s cubic-bezier(.3,1.7,.5,1),opacity .3s'; u.style.transform='none'; u.style.opacity=1; u.classList.add('up'); }   // show its words as it rises, so nothing pops in after
 }
 function hook(c){
   if(!c) return; let x0=null,y0=0,dx=0,dy=0,tx=0,ty=0,id,trail=[];
